@@ -3,7 +3,7 @@ import { DayPlan, legText } from '../components/DayPlan';
 import { KIND_NAME, KindIcon } from '../components/icons';
 import { DayTabs, Dot, Sheet, VenueSelect } from '../components/ui';
 import { type Stop, fitCandidate } from '../lib/clash';
-import { costText, matches } from '../lib/programme';
+import { BOOKING, costText, matches } from '../lib/programme';
 import type { CostFilter } from '../lib/programme';
 import { MIN, atTime, clock, dayLabel, festivalDay } from '../lib/time';
 import { onDay, togglePick, useApp } from '../state';
@@ -40,6 +40,10 @@ function OwnPlan({ onClose }: { onClose: () => void }) {
   );
 }
 
+const BookLink = ({ to, children }: { to: string; children: string }) => (
+  <a href={to} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">{children} (needs signal)</a>
+);
+
 interface RowProps { e: Event; venue: string; time: string; picked: boolean; going: CrewMember[]; note: string; level: 'bad' | 'tight' | 'ok'; onToggle: (id: string) => void }
 
 // There are about 270 sessions a day, so a row redraws only when something in it changes.
@@ -53,6 +57,7 @@ const Row = memo(function Row({ e, venue, time, picked, going, note, level, onTo
         {e.with && <p className="text-[15px]">{e.with}</p>}
         <p>{venue}, {time}</p>
         <p className="mt-0.5 text-[15px]"><b>{costText(e)}</b>{tags.length > 0 && `. ${tags.join('. ')}`}</p>
+        {e.bookOnline && <BookLink to={BOOKING.workshops}>Check places and book</BookLink>}
         {e.note && <p className="text-[15px] text-soft">{e.note}</p>}
         {note && <p className={`mt-1 text-[15px] ${level === 'bad' ? 'inline-block rounded bg-warn px-1.5 py-0.5 font-medium text-on-warn' : level === 'tight' ? 'font-semibold' : 'text-soft'}`}>{note}</p>}
         {going.length > 0 && <p className="mt-1.5 flex gap-1" aria-label={`Going: ${going.map((m) => m.name).join(', ')}`}>{going.map((m) => <Dot key={m.id} colour={m.colour}>{m.name[0]}</Dot>)}</p>}
@@ -128,11 +133,18 @@ export function PickVenues() {
           <p className="flex flex-wrap items-center gap-1.5">Also on{elsewhere.map((d) => <button key={d} className="min-h-11 rounded-lg bg-panel px-3 font-semibold" onClick={() => setDay(d)}>{dayLabel(d).week} ({found.get(d)!.length})</button>)}</p>
         )}
         {list === shown && past.length > 0 && <button className="btn w-full" onClick={() => setEarlier(!earlier)}>{earlier ? 'Hide finished sessions' : `Show ${past.length} finished sessions`}</button>}
+        {(cost === 'paid' || cost === 'paid-workshops') && (
+          <div className="rounded-lg bg-panel p-3">
+            <p>Paid workshops can sell out, and this app can’t tell. Check before you count on one.</p>
+            <BookLink to={BOOKING.workshops}>Festival workshops page</BookLink>
+          </div>
+        )}
         {swims.map((x) => (
           <div key={x.title} className="rounded-lg bg-panel p-3">
             <p className="font-bold">{x.title}</p>
             <p>{x.detail} {x.hours}.</p>
             <p>{Object.entries(x.pricesAud).map(([who, aud]) => `${who} $${aud}`).join(', ')}.</p>
+            <BookLink to={BOOKING.swims}>Book a swim</BookLink>
           </div>
         ))}
         {[...hours].map(([hour, rows]) => (

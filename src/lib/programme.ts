@@ -1,5 +1,11 @@
 import type { Event, Kind } from '../types';
 
+/** The festival's own booking pages. They need signal, so nothing in the app may depend on them. */
+export const BOOKING = {
+  workshops: 'https://woodfordfolkfestival.com/workshops/',
+  swims: 'https://woodfordfolkfestival.com/lake-gkula/tickets',
+};
+
 export type CostFilter = 'any' | 'included' | 'paid' | 'workshops' | 'free-workshops' | 'paid-workshops';
 
 export function costText(e: Event) {
