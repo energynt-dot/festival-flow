@@ -72,8 +72,8 @@ export function readRecord(text: string, lobbyId: string, memberId: string, now:
   return { member, checkIn: crew.checkIns[0] ?? null, pins };
 }
 
-export const send = async (url: string, room: Room, memberId: string, text: string) => {
-  const signal = AbortSignal.timeout(20_000);
+export const send = async (url: string, room: Room, memberId: string, text: string, stopped?: AbortSignal) => {
+  const signal = AbortSignal.any([AbortSignal.timeout(20_000), ...(stopped ? [stopped] : [])]);
   const r = await fetch(`${url}/crews/${room.path}/${memberId}.json?print=silent`, { method: 'PUT', body: JSON.stringify(await room.lock(memberId, text)), signal });
   if (!r.ok) throw new Error(`Live updates refused the change (${r.status}).`);
 };
@@ -105,6 +105,7 @@ export function goLive({ url, room, memberId, onRecord, onStatus }: Options) {
   let want: string | null = null;
   let have: string | null | undefined; // the server's copy of our record. undefined: not known
   let queue = Promise.resolve();
+  const stopped = new AbortController();
 
   const status = () => !over && onStatus(source && have !== undefined && have === want ? 'live' : 'waiting');
 
@@ -133,7 +134,7 @@ export function goLive({ url, room, memberId, onRecord, onStatus }: Options) {
     const text = want;
     const via = source;
     try {
-      await send(url, room, memberId, text);
+      await send(url, room, memberId, text, stopped.signal);
       if (source === via && have !== undefined) have = text;
     } catch {
       if (source === via) retry();
@@ -192,8 +193,11 @@ export function goLive({ url, room, memberId, onRecord, onStatus }: Options) {
       tries = 0;
       connect();
     },
+    /** The phone says it has no signal: stop trusting the open connection. */
+    lost: retry,
     stop() {
       over = true;
+      stopped.abort();
       drop();
       clearTimeout(again);
     },

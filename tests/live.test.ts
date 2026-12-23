@@ -1,10 +1,11 @@
 import 'fake-indexeddb/auto';
+import { liveQuery } from 'dexie';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FestivalDb, db, start } from '../src/db';
 import { makeCheckIn } from '../src/lib/checkins';
 import { goLive, newKey, openRoom, readRecord, writeGoodbye, writeRecord } from '../src/lib/live';
 import { decodeShared, encodeCrew, mergeCrew } from '../src/lib/share';
-import { applyRecord, togglePick } from '../src/state';
+import { applyRecord, leaveLobby, togglePick } from '../src/state';
 import type { CrewLobby, CrewMember, Pin } from '../src/types';
 
 const now = Date.parse('2026-12-28T12:00:00+10:00');
@@ -88,6 +89,18 @@ describe('a record from the crew', () => {
     await apply('bo', writeGoodbye(now));
     expect(await names()).toEqual(['me']);
     expect((await db.pins.toArray()).map((p) => p.id)).toEqual(['mine']);
+  });
+  it('is never sent for a crew you are halfway out of', async () => {
+    const settings = { ...(await db.settings.get('me'))!, memberId: 'me', lobbyId: 'crew1' };
+    await db.settings.put(settings);
+    await db.checkIns.put(makeCheckIn('me', 'crew1', 'blue', 2, now)!);
+    const seen: string[] = [];
+    const watch = liveQuery(async () => `${(await db.settings.get('me'))!.lobbyId} ${await db.checkIns.count()}`).subscribe((v) => void seen.push(v));
+    await vi.waitFor(() => expect(seen).toEqual(['crew1 1']));
+    await leaveLobby({ settings, lobby: crew(member('me')) });
+    await vi.waitFor(() => expect(seen.at(-1)).toBe('null 0'));
+    watch.unsubscribe();
+    expect(seen).toEqual(['crew1 1', 'null 0']);
   });
   it('does not stop picks being saved with no signal', async () => {
     const settings = { ...(await db.settings.get('me'))!, memberId: 'me' };

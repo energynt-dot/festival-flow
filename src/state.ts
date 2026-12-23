@@ -110,13 +110,17 @@ export const saveSettings = (change: Partial<Settings>) => db.settings.update('m
 export async function checkIn(s: Mine, venueId: string, hours: number) {
   const c = makeCheckIn(s.settings.memberId, s.lobby.id, venueId, hours, Date.now());
   if (!c) return false;
-  await db.checkIns.put(c);
-  await changeMe(s, () => {});
+  await db.transaction('rw', db.checkIns, db.lobbies, async () => {
+    await db.checkIns.put(c);
+    await changeMe(s, () => {});
+  });
   return true;
 }
 export async function checkOut(s: Mine) {
-  await db.checkIns.delete(s.settings.memberId);
-  await changeMe(s, () => {});
+  await db.transaction('rw', db.checkIns, db.lobbies, async () => {
+    await db.checkIns.delete(s.settings.memberId);
+    await changeMe(s, () => {});
+  });
 }
 
 /** Starts a crew, or joins one from a code. Your picks come with you when you change crew. */
@@ -219,7 +223,9 @@ export function useLive(app: { settings: Settings; lobby: CrewLobby | null; chec
     let over = false;
     let live: ReturnType<typeof goLive> | undefined;
     const wake = () => live?.wake();
+    const lost = () => live?.lost();
     addEventListener('online', wake);
+    addEventListener('offline', lost);
     void openRoom(key).then((room) => {
       if (over) return;
       live = goLive({ url: LIVE_URL, room, memberId, onStatus: setStatus, onRecord: (id, t) => applyRecord(lobbyId, memberId, id, t) });
@@ -228,6 +234,7 @@ export function useLive(app: { settings: Settings; lobby: CrewLobby | null; chec
     return () => {
       over = true;
       removeEventListener('online', wake);
+      removeEventListener('offline', lost);
       live?.stop();
       setLink(null);
       setStatus('waiting');
@@ -248,9 +255,12 @@ export function useLive(app: { settings: Settings; lobby: CrewLobby | null; chec
 }
 
 export async function leaveLobby(s: Mine) {
-  await sayGoodbye(s.lobby);
-  await db.checkIns.where('lobbyId').equals(s.lobby.id).delete();
-  await saveSettings({ lobbyId: null });
+  // All at once, so live updates never sees a half-left crew and sends it after the goodbye.
+  await db.transaction('rw', db.settings, db.pins, db.checkIns, async () => {
+    await sayGoodbye(s.lobby);
+    await db.checkIns.where('lobbyId').equals(s.lobby.id).delete();
+    await saveSettings({ lobbyId: null });
+  });
 }
 
 export const shareLink = (code: string) => (__PREVIEW__ ? code : `${location.origin}${location.pathname}#${code}`);
