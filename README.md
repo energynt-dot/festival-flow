@@ -12,7 +12,7 @@ npm run build:preview  # one HTML file with no service worker, in dist-preview/
 npm run data           # rebuild the sample map and programme
 ```
 
-To install it on a phone, put `dist/` on any static host with HTTPS and open it once with signal.
+Every push to `main` runs the tests and publishes to https://energynt-dot.github.io/festival-flow/ through GitHub Pages. To install it on a phone, open that address once with signal and add it to the home screen.
 
 ## The data is a sample
 
