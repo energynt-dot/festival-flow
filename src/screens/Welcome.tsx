@@ -3,14 +3,14 @@ import { db } from '../db';
 import { demoCrew } from '../lib/demo';
 import { newId } from '../lib/share';
 import { enterLobby, saveSettings } from '../state';
-import type { Settings } from '../types';
+import type { FestivalData, Settings } from '../types';
 
-export function Welcome({ settings, onScan }: { settings: Settings; onScan: () => void }) {
+export function Welcome({ data, settings, onScan }: { data: FestivalData; settings: Settings; onScan: () => void }) {
   const [name, setName] = useState('');
   const [crew, setCrew] = useState('');
   const start = () => enterLobby(settings, { id: newId(), name: crew.trim(), members: [] }, name.trim(), null);
   const sample = async () => {
-    await db.lobbies.put(demoCrew(settings.memberId, Date.now()));
+    await db.lobbies.put(demoCrew(data, settings.memberId, Date.now()));
     await saveSettings({ lobbyId: 'sample' });
   };
   return (

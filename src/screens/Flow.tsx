@@ -39,11 +39,14 @@ export function Flow() {
   }, [playing, to]);
 
   const traces: Trace[] = shown.flatMap((r, i) =>
-    r.legs.flatMap((l) => l.route ? [{ key: `${r.member.id}${l.to.key}`, colour: r.member.colour, line: routeLine(l.route), broken: isClash(l), shift: (i - (shown.length - 1) / 2) * 5 }] : []),
+    r.legs.flatMap((l) => l.route?.steps.length ? [{ key: `${r.member.id}${l.to.key}`, colour: r.member.colour, line: routeLine(l.route), broken: isClash(l), shift: (i - (shown.length - 1) / 2) * 5 }] : []),
   );
-  const stops: Marker[] = one ? one.stops.map((s, i) => ({
-    key: s.key, at: venues.get(s.venueId)!.at, colour: one.member.colour, label: `${i + 1}`, warn: one.legs.some((l) => l.to.key === s.key && isClash(l)),
-  })) : [];
+  const stops: Marker[] = useMemo(() => one ? one.stops.flatMap((s, i) => {
+    const at = venues.get(s.venueId)!.at;
+    return at ? [{
+    key: s.key, at, colour: one.member.colour, label: `${i + 1}`, warn: one.legs.some((l) => l.to.key === s.key && isClash(l)),
+    }] : [];
+  }) : [], [one, venues]);
   const places = shown.flatMap((r) => {
     const w = whereAt(t, r.stops, r.legs, venues);
     return w ? [{ r, w }] : [];
@@ -74,7 +77,7 @@ export function Flow() {
         </div>
         <MapView
           data={data} dark={isDark(t)} traces={traces} stops={stops} pins={pins} me={data.surveyed ? fix?.at : null}
-          people={places.map(({ r, w }) => ({ key: r.member.id, at: w!.at, colour: r.member.colour, label: r.member.name[0]! }))}
+          people={places.flatMap(({ r, w }) => (w.at ? [{ key: r.member.id, at: w.at, colour: r.member.colour, label: r.member.name[0]! }] : []))}
           className="-mx-4 h-[clamp(20rem,calc(100dvh-24.5rem),34rem)] lg:mx-0 lg:h-[calc(100dvh-20rem)] lg:min-h-96 lg:rounded-2xl"
         />
         <div className="flex items-center gap-3">
@@ -85,13 +88,13 @@ export function Flow() {
         </div>
         <ul className="min-h-7 space-y-1">
           {places.map(({ r, w }) => (
-            <li key={r.member.id}><b>{r.member.name}</b> {w!.state === 'walking' ? 'walking to' : w!.state === 'waiting' ? 'free, next at' : 'at'} {venues.get(w!.stop.venueId)!.name}{w!.state === 'waiting' && `, ${clock(w!.stop.start)}`}</li>
+            <li key={r.member.id}><b>{r.member.name}</b> {w.state === 'walking' ? 'walking to' : w.state === 'waiting' ? 'free, next at' : 'at'} {venues.get(w.stop.venueId)!.name}{w.state === 'waiting' && `, ${clock(w.stop.start)}`}</li>
           ))}
         </ul>
-        <p className="text-soft">These are plans, not live locations. Dotted paths have steps. A broken trace is a walk that won’t fit.</p>
+        <p className="text-soft">These are plans, not live locations. {data.edges.some((e) => e.stepFree === false) && 'Dotted paths have steps. '}A broken trace is a walk that won’t fit.</p>
         <button className="btn w-full" aria-pressed={gps} onClick={() => setGps(!gps)}><Icon name="me" />{gps ? 'Stop using my location' : 'Show me on the map'}</button>
         {gps && <p role="status">{!fix ? 'Getting a location…' : data.surveyed ? `Accurate to about ${Math.round(fix.accuracyM)} m, updated ${clock(fix.time)}. Checks once a minute.`
-          : `Your phone has a location, accurate to about ${Math.round(fix.accuracyM)} m. This sample map isn’t matched to the real site, so your dot is hidden rather than shown in the wrong place.`}</p>}
+          : `Your phone has a location, accurate to about ${Math.round(fix.accuracyM)} m. This map is drawn from the printed one and isn’t matched to GPS yet, so your dot is hidden rather than shown in the wrong place.`}</p>}
       </section>
       <aside className="space-y-3">
         {one ? (

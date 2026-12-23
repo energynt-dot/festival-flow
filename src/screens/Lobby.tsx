@@ -43,7 +43,7 @@ function Board({ onOpen }: { onOpen: (memberId: string) => void }) {
               const height = Math.max(25, ((s.end - s.start) / 36e5) * HOUR_PX - 3);
               const bad = leg && isClash(leg);
               return (
-                <button key={s.key} onClick={() => onOpen(r.member.id)} className="absolute inset-x-0.5 overflow-hidden rounded-md border-l-[6px] bg-panel px-1.5 text-left text-[14px] font-semibold leading-[1.15]"
+                <button key={s.key} onClick={() => onOpen(r.member.id)} className={`absolute inset-x-0.5 overflow-hidden rounded-md border-l-[6px] px-1.5 ${s.dropIn ? 'z-0 border-dashed bg-bg' : 'bg-panel'} text-left text-[14px] font-semibold leading-[1.15]`}
                   style={{ top: y(s.start), height, borderColor: `var(--m${r.member.colour})`, ...(bad && { background: 'var(--warn)', color: 'var(--on-warn)' }) }}
                   aria-label={`${r.member.name}: ${venues.get(s.venueId)!.name}, ${clock(s.start)} to ${clock(s.end)}${bad ? ', clash' : ''}`}>
                   {venues.get(s.venueId)!.name}

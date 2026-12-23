@@ -7,10 +7,11 @@ const PATHS: Record<Kind, string> = {
   circus: 'M3 11c5-1 8-4 9-8 1 4 4 7 9 8zM5 11v10h14V11M12 11v10',
   kids: 'M12 14a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 14c-2 3 2 4 0 8',
   lake: 'M3 9c3-3 6-3 9 0s6 3 9 0M3 15c3-3 6-3 9 0s6 3 9 0',
+  arts: 'M12 3a9 9 0 1 0 0 18c2 0 2-1.5 1.5-2.5s0-2.5 1.5-2.5h2.5a4 4 0 0 0 3.5-4c0-5-4-9-9-9zM7.5 12v.01M9.5 7.5v.01M14.5 7.5v.01',
   service: 'M12 3l9 8h-3v9h-4v-6h-4v6H6v-9H3z',
 };
 export const KIND_NAME: Record<Kind, string> = {
-  music: 'Music', talks: 'Talks', yoga: 'Yoga', circus: 'Circus', kids: 'Kids', lake: 'Lake Gkula', service: 'Around the site',
+  music: 'Music', talks: 'Talks', yoga: 'Yoga', circus: 'Circus', kids: 'Kids', lake: 'Lake Gkula', arts: 'Arts', service: 'Around the site',
 };
 
 const Svg = ({ d, size = 20 }: { d: string; size?: number }) => (

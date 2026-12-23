@@ -11,7 +11,7 @@ import type { LonLat, Pin } from '../types';
 export function Pins({ onScan }: { onScan: () => void }) {
   const { data, pins, routeAt, now, venues, say } = useApp();
   const [spot, setSpot] = useState<LonLat | null>(null);
-  const [label, setLabel] = useState('Our camp');
+  const [label, setLabel] = useState('Meet here');
   const [sharing, setSharing] = useState<Pin | null>(null);
   const [to, setTo] = useState('amphi');
   const save = async () => {
@@ -23,7 +23,7 @@ export function Pins({ onScan }: { onScan: () => void }) {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <section className="space-y-3">
-        <p className="text-lg font-semibold">Tap the map to drop a pin for your camp or a meeting spot.</p>
+        <p className="text-lg font-semibold">Tap the map to drop a pin for a meeting spot. Camping is off this map, so for camp, pin the gate you walk in by.</p>
         <MapView data={data} dark={isDark(now)} pins={pins} onTap={setSpot} className="-mx-4 h-[min(58dvh,34rem)] lg:mx-0 lg:h-[calc(100dvh-14rem)] lg:min-h-96 lg:rounded-2xl" />
       </section>
       <aside className="space-y-4">
@@ -36,7 +36,7 @@ export function Pins({ onScan }: { onScan: () => void }) {
                 const route = routeAt(p.nodeId, to, now);
                 return (
                   <li key={p.id} className="space-y-2 border-t border-line py-3">
-                    <p><b>{p.label}</b>. {route ? `${route.minutes} min to ${venues.get(to)!.name} from the nearest path.` : `No usable path to ${venues.get(to)!.name}.`}</p>
+                    <p><b>{p.label}</b>. {route ? `${route.minutes} min to ${venues.get(to)!.name} from the nearest path.` : `Walking time to ${venues.get(to)!.name} isn’t known.`}</p>
                     <div className="flex gap-2">
                       <button className="btn grow" onClick={() => setSharing(p)}>Share</button>
                       <button className="btn grow" onClick={async () => (await db.pins.delete(p.id), say(`${p.label} deleted.`))}>Delete</button>

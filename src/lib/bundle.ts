@@ -1,12 +1,12 @@
 import mapJson from '../data/map.json';
 import programmeJson from '../data/programme.json';
-import type { Area, Event, FestivalData, Kind, LonLat, PathEdge } from '../types';
+import type { Area, Event, FestivalData, LonLat, PathEdge, Venue } from '../types';
 
 /** Changes whenever either bundled file does, so phones refresh their saved copy. */
 export const DATA_VERSION = `${mapJson.version}.${programmeJson.version}`;
 
 interface MapFeature {
-  geometry: { coordinates: unknown };
+  geometry: { coordinates: unknown } | null;
   properties: Record<string, unknown> & { layer: string; id: string };
 }
 
@@ -19,12 +19,17 @@ export function readBundle(): FestivalData {
     surveyed: mapJson.surveyed,
     days: programmeJson.festival.days,
     events: programmeJson.events as Event[],
-    venues: layer('venue').map((f) => ({ id: f.properties.id, name: f.properties.name as string, kind: f.properties.kind as Kind, at: f.geometry.coordinates as LonLat })),
-    junctions: layer('junction').map((f) => ({ id: f.properties.id, at: f.geometry.coordinates as LonLat })),
+    venues: layer('venue').map((f) => {
+      const { layer: _, ...rest } = f.properties;
+      return { ...rest, at: f.geometry?.coordinates ?? null } as unknown as Venue;
+    }),
+    junctions: layer('junction').map((f) => ({ id: f.properties.id, at: f.geometry!.coordinates as LonLat })),
     edges: layer('path').map((f) => {
       const { layer: _, ...rest } = f.properties;
-      return { ...rest, line: f.geometry.coordinates } as unknown as PathEdge;
+      return { ...rest, line: f.geometry!.coordinates } as unknown as PathEdge;
     }),
-    areas: layer('area').map((f) => ({ id: f.properties.id, kind: f.properties.kind as Area['kind'], ring: (f.geometry.coordinates as LonLat[][])[0]! })),
+    areas: layer('area').map((f) => ({ id: f.properties.id, kind: f.properties.kind as Area['kind'], ring: (f.geometry!.coordinates as LonLat[][])[0]! })),
+    untimed: programmeJson.untimed,
+    extras: programmeJson.extras,
   };
 }

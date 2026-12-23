@@ -32,6 +32,16 @@ describe('walking buffers', () => {
   it('flags a venue with no usable path', () => {
     expect(fits(stop('a', '10:00', '11:00'), stop('x', '13:00', '14:00'))).toEqual(['no-route']);
   });
+  it('says when a walking time is not known, without calling it a clash', () => {
+    const legs = planLegs([stop('a', '10:00', '11:00'), stop('b', '11:10', '12:00')], 5, () => undefined);
+    expect(legs[0]).toMatchObject({ fit: 'unmapped', walkMin: 0 });
+  });
+  it('never clashes with a drop-in', () => {
+    const open = { ...stop('b', '09:00', '17:00'), dropIn: true };
+    expect(fits(stop('a', '10:00', '11:00'), open, stop('a', '12:00', '13:00'))).toEqual(['ok']);
+    expect(fitCandidate(open, [stop('a', '10:00', '11:00')], 5, tenMin).fit).toBe('ok');
+    expect(fitCandidate(stop('a', '10:00', '11:00'), [open], 5, tenMin).clashWith).toBeNull();
+  });
   it('handles midnight as one night', () => {
     expect(fits(stop('a', '23:00', '23:55'), stop('b', '00:02', '01:00'))).toEqual(['late']);
     expect(festivalDay(t('01:00'))).toBe('2026-12-28');
@@ -57,7 +67,7 @@ it('counts picks this programme does not know instead of losing them silently', 
 });
 
 it('places a crew member at a venue, walking, then waiting', () => {
-  const venues = new Map<string, Venue>([['a', { id: 'a', name: 'A', kind: 'music', at: [0, 0] }], ['b', { id: 'b', name: 'B', kind: 'music', at: [10, 0] }]]);
+  const venues = new Map<string, Venue>([['a', { id: 'a', name: 'A', kind: 'music', at: [0, 0], node: 'a', big: true }], ['b', { id: 'b', name: 'B', kind: 'music', at: [10, 0], node: 'b', big: true }]]);
   const stops = [stop('a', '10:00', '11:00'), stop('b', '12:00', '13:00')];
   const legs = planLegs(stops, 5, tenMin);
   const state = (hhmm: string) => whereAt(t(hhmm), stops, legs, venues);

@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { db, dropExpiredCheckIns } from './db';
 import { isLive, makeCheckIn } from './lib/checkins';
 import { type Leg, type Stop, pickKey, planLegs, resolvePicks } from './lib/clash';
-import { type RouteAt, makeRouter } from './lib/graph';
+import { type RouteAt, makeRouter, stepsAreMapped } from './lib/graph';
 import { freeColour, mergeCrew } from './lib/share';
 import type { Shared } from './lib/share';
 import { festivalDay } from './lib/time';
@@ -61,7 +61,7 @@ export function useAppData(data: FestivalData) {
   const events = useMemo(() => new Map(data.events.map((e) => [e.id, e])), [data]);
   const { ground, pace, stepFreeOnly, bufferMin } = stored?.settings ?? {};
   const routeAt = useMemo(
-    () => makeRouter(data.edges, { ground: ground ?? 'dry', pace: pace ?? 'steady', stepFreeOnly: stepFreeOnly ?? false }),
+    () => makeRouter(data.edges, data.venues, { ground: ground ?? 'dry', pace: pace ?? 'steady', stepFreeOnly: (stepFreeOnly ?? false) && stepsAreMapped(data.edges) }),
     [data, ground, pace, stepFreeOnly],
   );
   const plans = useMemo(

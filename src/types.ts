@@ -1,12 +1,19 @@
-export type Kind = 'music' | 'talks' | 'yoga' | 'circus' | 'kids' | 'lake' | 'service';
+export type Kind = 'music' | 'talks' | 'yoga' | 'circus' | 'kids' | 'lake' | 'arts' | 'service';
 export type LonLat = [number, number];
 
-/** A place you can go to. Its `id` is also its node in the path graph. */
+/** A place you can go to. */
 export interface Venue {
   id: string;
   name: string;
   kind: Kind;
-  at: LonLat;
+  /** Null when it is not on the festival's map. */
+  at: LonLat | null;
+  /** Its node in the path graph. Null when no path to it is known, so no walking time can be given. */
+  node: string | null;
+  /** Main venues keep their name on the map when space is short. */
+  big: boolean;
+  /** One name for several rooms that share a spot on the map. */
+  mapLabel?: string;
 }
 
 /** A session in the programme. Import it by name: it shadows the DOM's own `Event`. */
@@ -18,21 +25,35 @@ export interface Event {
   /** ISO time with the Queensland offset, +10:00 */
   start: string;
   end: string;
+  /** `included`: no price is printed. `unknown`: it must be booked but no price is printed. */
+  cost: 'included' | 'extra' | 'unknown';
+  priceAud?: number;
+  priceUnit?: string;
+  bookOnline?: boolean;
+  ages?: string;
+  with?: string;
+  workshop?: boolean;
+  /** Open for hours, come and go. Never clashes. */
+  dropIn?: boolean;
+  seasonCampersOnly?: boolean;
+  note?: string;
 }
 
-/** One walkable stretch between two nodes (venues or junctions). */
+/** One walkable stretch between two nodes. Null means nobody has checked it yet. */
 export interface PathEdge {
   id: string;
   from: string;
   to: string;
   distanceM: number;
   /** Positive is uphill going from `from` to `to`. */
-  slopePct: number;
-  surface: 'sealed' | 'gravel' | 'grass' | 'dirt';
+  slopePct: number | null;
+  surface: 'sealed' | 'gravel' | 'grass' | 'dirt' | null;
   /** 0 never gets muddy, 1 turns to slop */
-  mud: number;
-  lit: boolean;
-  stepFree: boolean;
+  mud: number | null;
+  lit: boolean | null;
+  stepFree: boolean | null;
+  /** A lane on the map, or the last few steps to a venue. */
+  kind: 'lane' | 'door';
   line: LonLat[];
 }
 
@@ -100,4 +121,8 @@ export interface FestivalData {
   edges: PathEdge[];
   junctions: { id: string; at: LonLat }[];
   areas: Area[];
+  /** Street acts with only a part of the day printed. */
+  untimed: { day: string; where: string; period: string; acts: string[] }[];
+  /** Things you can pay for that are not sessions, such as lake swims. */
+  extras: { title: string; venueId: string; detail: string; hours: string; pricesAud: Record<string, number> }[];
 }

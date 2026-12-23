@@ -111,7 +111,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
     </>
   );
 
-  if (!lobby || !me) return <><Welcome settings={app.settings} onScan={() => setOpen('scan')} />{sheets}</>;
+  if (!lobby || !me) return <><Welcome data={data} settings={app.settings} onScan={() => setOpen('scan')} />{sheets}</>;
 
   return (
     <AppContext value={{ ...app, lobby, me, day, setDay, say }}>
@@ -124,12 +124,10 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
           <button className="grid size-12 shrink-0 place-items-center rounded-full border-2 border-current" aria-label="Walking and display settings" onClick={() => setOpen('settings')}><Icon name="settings" /></button>
         </div>
       </header>
-      {(data.sample || !saved) && (
-        <p className="bg-panel px-4 py-2 text-center text-[15px]">
-          {data.sample && 'Sample times and map. Only venue names are real.'}
+      <p className="bg-panel px-4 py-2 text-center text-[15px]">
+          Official programme as printed. Walks are estimates.
           {!saved && ' This browser won’t let the app save, so picks are lost when you close it.'}
         </p>
-      )}
       <main className="mx-auto max-w-6xl px-4 pb-32 pt-4">
         {tab === 'lobby' && <Lobby onScan={() => setOpen('scan')} onPick={() => setTab('pick')} />}
         {tab === 'pick' && <PickVenues />}

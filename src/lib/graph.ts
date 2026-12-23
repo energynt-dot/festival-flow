@@ -1,4 +1,4 @@
-import type { Ground, LonLat, Pace, PathEdge } from '../types';
+import type { Ground, LonLat, Pace, PathEdge, Venue } from '../types';
 import { isDark } from './time';
 
 export interface WalkConditions {
@@ -27,6 +27,8 @@ export interface Route {
 const METRES_PER_MIN: Record<Pace, number> = { easy: 50, steady: 72, brisk: 88 };
 const MUD_DRAG: Record<Ground, number> = { dry: 0, damp: 0.3, muddy: 0.8 };
 const UNLIT_AT_NIGHT = 1.25;
+/** For paths nobody has checked: some mud, and no lights after dark. */
+const UNKNOWN_MUD = 0.5;
 
 /** Tobler's hiking function, scaled so flat ground is 1 and never quicker than flat. */
 export function slopeFactor(slopePct: number) {
@@ -36,9 +38,9 @@ export function slopeFactor(slopePct: number) {
 
 /** Minutes to walk one edge, or Infinity when it can't be used. */
 export function edgeMinutes(edge: PathEdge, reversed: boolean, c: WalkConditions) {
-  if (c.stepFreeOnly && !edge.stepFree) return Infinity;
-  const slope = slopeFactor(reversed ? -edge.slopePct : edge.slopePct);
-  const mud = 1 + edge.mud * MUD_DRAG[c.ground];
+  if (c.stepFreeOnly && edge.stepFree !== true) return Infinity; // unchecked is not step-free
+  const slope = slopeFactor((edge.slopePct ?? 0) * (reversed ? -1 : 1));
+  const mud = 1 + (edge.mud ?? UNKNOWN_MUD) * MUD_DRAG[c.ground];
   const light = c.dark && !edge.lit ? UNLIT_AT_NIGHT : 1;
   return (edge.distanceM / METRES_PER_MIN[c.pace]) * slope * mud * light;
 }
@@ -78,8 +80,8 @@ export function findRoute(edges: PathEdge[], from: string, to: string, c: WalkCo
     steps,
     minutes: Math.max(0, Math.ceil(best.get(to)! - 1e-9)),
     distanceM: steps.reduce((sum, s) => sum + s.edge.distanceM, 0),
-    unlit: c.dark && steps.some((s) => !s.edge.lit),
-    muddy: c.ground !== 'dry' && steps.some((s) => s.edge.mud >= 0.5),
+    unlit: c.dark && steps.some((s) => s.edge.lit === false),
+    muddy: c.ground !== 'dry' && steps.some((s) => (s.edge.mud ?? 0) >= 0.5),
   };
 }
 
@@ -103,12 +105,18 @@ export function pointAlong(route: Route, minutes: number): LonLat | null {
   return last ? stepLine(last).at(-1)! : null;
 }
 
-export type RouteAt = (from: string, to: string, leavingAt: number) => Route | null;
+/** Takes venue or node ids. Null means no usable path, undefined that a venue is not on the path map. */
+export type RouteAt = (from: string, to: string, leavingAt: number) => Route | null | undefined;
+
+export const stepsAreMapped = (edges: PathEdge[]) => edges.some((e) => e.stepFree === true);
 
 /** A router for one crew member's settings. It works out darkness from when they set off. */
-export function makeRouter(edges: PathEdge[], c: Omit<WalkConditions, 'dark'>): RouteAt {
+export function makeRouter(edges: PathEdge[], venues: Venue[], c: Omit<WalkConditions, 'dark'>): RouteAt {
+  const nodes = new Map(venues.map((v) => [v.id, v.node]));
   const cache = new Map<string, Route | null>();
-  return (from, to, leavingAt) => {
+  return (fromPlace, toPlace, leavingAt) => {
+    const [from, to] = [fromPlace, toPlace].map((p) => (nodes.has(p) ? nodes.get(p)! : p));
+    if (!from || !to) return undefined;
     const dark = isDark(leavingAt);
     const key = `${from}>${to}>${dark}`;
     if (!cache.has(key)) cache.set(key, findRoute(edges, from, to, { ...c, dark }));

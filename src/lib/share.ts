@@ -5,8 +5,8 @@ import { MIN } from './time';
 // A share code is a letter and base64url JSON: `c.…` for a crew, `p.…` for a pin. It travels in the
 // part of a link after #, which browsers never send to a server. Times are minutes from EPOCH.
 const EPOCH = Date.parse('2026-12-01T00:00:00+10:00');
-const VERSION = 1;
-const MAX = { members: 20, picks: 80, name: 24, title: 40, code: 12_000 };
+const VERSION = 2;
+const MAX = { members: 20, picks: 80, name: 24, title: 80, code: 12_000 };
 
 const mins = (ms: number) => Math.round((ms - EPOCH) / MIN);
 const fromMins = (m: number) => EPOCH + m * MIN;
@@ -28,7 +28,9 @@ export function encodeCrew(lobby: CrewLobby, checkIns: CrewCheckIn[], now: numbe
     lobby.name,
     lobby.members.map((m) => {
       const c = live.get(m.id);
-      const picks = m.picks.map((p) => ('eventId' in p ? p.eventId : [p.venueId, mins(p.start), (p.end - p.start) / MIN, p.title]));
+      const sessions = m.picks.flatMap((p) => ('eventId' in p ? [p.eventId] : []));
+      const own = m.picks.flatMap((p) => ('eventId' in p ? [] : [[p.venueId, mins(p.start), (p.end - p.start) / MIN, p.title]]));
+      const picks = [sessions.join('.'), ...own]; // one string, to keep the QR code small
       return [m.id, m.name, m.colour, Math.floor(m.updatedAt / 1000), picks, c ? [c.venueId, mins(c.at), mins(c.expiresAt)] : 0];
     }),
   ])}`;
@@ -49,11 +51,17 @@ const int = (v: unknown, lo: number, hi: number) => (Number.isInteger(v) && (v a
 const list = (v: unknown, max: number): unknown[] => (Array.isArray(v) && v.length <= max ? v : fail());
 const YEAR = 525_600;
 
-function readPick(v: unknown): Pick {
-  if (typeof v === 'string') return { eventId: id(v) };
+function readOwnPick(v: unknown): Pick {
   const [venueId, start, length, title] = list(v, 4);
   const from = fromMins(int(start, 0, YEAR));
   return { venueId: id(venueId), start: from, end: from + int(length, 1, 1440) * MIN, title: text(title, MAX.title) };
+}
+
+function readPicks(v: unknown): Pick[] {
+  const [sessions, ...own] = list(v, MAX.picks + 1);
+  if (typeof sessions !== 'string') return fail();
+  const ids = list(sessions ? sessions.split('.') : [], MAX.picks);
+  return [...ids.map((s) => ({ eventId: id(s) })), ...own.map(readOwnPick)];
 }
 
 /** Reads a code, or any link or text that contains one. */
@@ -90,7 +98,7 @@ export function decodeShared(input: string, now: number): Shared {
       colour: int(colour, 0, 7),
       // A phone with a fast clock must not be able to block later updates.
       updatedAt: Math.min(int(updated, 0, 1e10) * 1000, now),
-      picks: list(picks, MAX.picks).map(readPick),
+      picks: readPicks(picks),
     };
   });
   return { type: 'crew', lobby: { id: lobbyId, name: text(body[2], MAX.name), members }, checkIns };
@@ -112,7 +120,9 @@ export function freeColour(members: CrewMember[]) {
   return [0, 1, 2, 3, 4, 5, 6, 7].reduce((a, b) => (used(b) < used(a) ? b : a), 0);
 }
 
-export const nearestNode = (at: Pin['at'], data: FestivalData) =>
-  [...data.venues, ...data.junctions].reduce((a, b) => (gap(at, b.at) < gap(at, a.at) ? b : a)).id;
+export function nearestNode(at: Pin['at'], data: FestivalData) {
+  const venues = data.venues.flatMap((v) => (v.at && v.node ? [{ id: v.node, at: v.at }] : []));
+  return [...venues, ...data.junctions].reduce((a, b) => (gap(at, b.at) < gap(at, a.at) ? b : a)).id;
+}
 // Only used to choose which path point a pin joins. Walk times always come from the path graph.
 const gap = (a: Pin['at'], b: Pin['at']) => ((a[0] - b[0]) * Math.cos((a[1] * Math.PI) / 180)) ** 2 + (a[1] - b[1]) ** 2;

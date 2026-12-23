@@ -1,11 +1,13 @@
-import { useMemo, useState } from 'react';
+import { memo, useDeferredValue, useMemo, useState } from 'react';
 import { DayPlan, legText } from '../components/DayPlan';
 import { KIND_NAME, KindIcon } from '../components/icons';
 import { DayTabs, Dot, Sheet, VenueSelect } from '../components/ui';
 import { type Stop, fitCandidate } from '../lib/clash';
-import { MIN, atTime, clock, festivalDay } from '../lib/time';
+import { costText, matches } from '../lib/programme';
+import type { CostFilter } from '../lib/programme';
+import { MIN, atTime, clock, dayLabel, festivalDay } from '../lib/time';
 import { onDay, togglePick, useApp } from '../state';
-import type { Kind } from '../types';
+import type { CrewMember, Event, Kind } from '../types';
 
 function OwnPlan({ onClose }: { onClose: () => void }) {
   const app = useApp();
@@ -38,71 +40,136 @@ function OwnPlan({ onClose }: { onClose: () => void }) {
   );
 }
 
+interface RowProps { e: Event; venue: string; time: string; picked: boolean; going: CrewMember[]; note: string; level: 'bad' | 'tight' | 'ok'; onToggle: (id: string) => void }
+
+// There are about 270 sessions a day, so a row redraws only when something in it changes.
+const Row = memo(function Row({ e, venue, time, picked, going, note, level, onToggle }: RowProps) {
+  const tags = [e.workshop && 'Workshop', e.ages, e.bookOnline && 'Book online', e.seasonCampersOnly && 'Season campers only', e.dropIn && 'Drop in any time'].filter(Boolean);
+  return (
+    <li className="flex items-center gap-3 border-b border-line py-3 [contain-intrinsic-size:auto_110px] [content-visibility:auto]">
+      <KindIcon kind={e.kind} />
+      <div className="min-w-0 grow leading-snug">
+        <p className="text-[17px] font-bold">{e.title}</p>
+        {e.with && <p className="text-[15px]">{e.with}</p>}
+        <p>{venue}, {time}</p>
+        <p className="mt-0.5 text-[15px]"><b>{costText(e)}</b>{tags.length > 0 && `. ${tags.join('. ')}`}</p>
+        {e.note && <p className="text-[15px] text-soft">{e.note}</p>}
+        {note && <p className={`mt-1 text-[15px] ${level === 'bad' ? 'inline-block rounded bg-warn px-1.5 py-0.5 font-medium text-on-warn' : level === 'tight' ? 'font-semibold' : 'text-soft'}`}>{note}</p>}
+        {going.length > 0 && <p className="mt-1.5 flex gap-1" aria-label={`Going: ${going.map((m) => m.name).join(', ')}`}>{going.map((m) => <Dot key={m.id} colour={m.colour}>{m.name[0]}</Dot>)}</p>}
+      </div>
+      <button aria-pressed={picked} aria-label={`${picked ? 'Picked' : 'Pick'} ${e.title}`} onClick={() => onToggle(e.id)} className={`btn min-w-20 shrink-0 px-3 ${picked ? 'btn-main' : ''}`}>{picked ? 'Picked' : 'Pick'}</button>
+    </li>
+  );
+}, (a, b) => a.e === b.e && a.picked === b.picked && a.note === b.note && a.level === b.level && a.onToggle === b.onToggle && a.going.map((m) => m.id + m.name).join() === b.going.map((m) => m.id + m.name).join());
+
 export function PickVenues() {
   const app = useApp();
-  const { data, day, plans, me, venues, routeAt, settings } = app;
+  const { data, day, setDay, plans, me, venues, routeAt, settings, now, lobby } = app;
   const [kind, setKind] = useState<Kind | 'all'>('all');
+  const [cost, setCost] = useState<CostFilter>('any');
+  const [venueId, setVenueId] = useState('');
+  const [typed, setTyped] = useState('');
+  const [earlier, setEarlier] = useState(false);
   const [adding, setAdding] = useState(false);
+  const search = useDeferredValue(typed);
   const mine = plans.find((p) => p.member.id === me.id)!;
-  const today = onDay(mine, day);
+  const today = useMemo(() => onDay(mine, day), [mine, day]);
+  const filtering = Boolean(search.trim() || venueId || kind !== 'all' || cost !== 'any');
 
-  const hours = useMemo(() => {
-    const list = data.events
-      .map((e) => ({ e, start: Date.parse(e.start), end: Date.parse(e.end) }))
-      .filter((x) => festivalDay(x.start) === day && (kind === 'all' || x.e.kind === kind))
-      .sort((a, b) => a.start - b.start);
-    return Map.groupBy(list, (x) => Math.floor(x.start / 36e5) * 36e5);
-  }, [data, day, kind]);
+  const found = useMemo(() => {
+    const byDay = new Map<string, { e: Event; start: number; end: number }[]>(data.days.map((d) => [d, []]));
+    for (const e of data.events)
+      if (matches(e, venues.get(e.venueId)!.name, { search, kind, cost, venueId })) {
+        const start = Date.parse(e.start);
+        byDay.get(festivalDay(start))?.push({ e, start, end: Date.parse(e.end) });
+      }
+    for (const list of byDay.values()) list.sort((a, b) => a.start - b.start || a.e.title.localeCompare(b.e.title));
+    return byDay;
+  }, [data, venues, search, kind, cost, venueId]);
+
+  const all = found.get(day) ?? [];
+  const past = all.filter((x) => x.end <= now);
+  const shown = earlier ? all : all.filter((x) => x.end > now);
+  const list = shown.length || !past.length ? shown : all; // a day that is over still shows its sessions
+  const hours = Map.groupBy(list, (x) => Math.floor(x.start / 36e5) * 36e5);
+  const elsewhere = filtering ? data.days.filter((d) => d !== day && found.get(d)!.length) : [];
+  const toggle = useMemo(() => (id: string) => void togglePick({ lobby, settings }, { eventId: id }), [lobby.id, settings.memberId]);
+  const swims = kind === 'lake' || venueId === 'lake' ? data.extras : [];
+  const street = !filtering || kind === 'arts' ? data.untimed.filter((u) => u.day === day) : [];
 
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <section className="space-y-4">
         <DayTabs />
+        <input id="search" type="search" aria-label="Search acts, workshops and venues" placeholder="Search acts, workshops, venues" className="field" value={typed} onChange={(e) => setTyped(e.target.value)} />
         <div role="group" aria-label="Type" className="scroller -mx-4 flex gap-1.5 px-4">
-          {(['all', 'music', 'talks', 'yoga', 'circus', 'kids', 'lake'] as const).map((k) => (
+          {(['all', 'music', 'talks', 'yoga', 'circus', 'kids', 'arts', 'lake'] as const).map((k) => (
             <button key={k} aria-pressed={k === kind} onClick={() => setKind(k)} className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-3 font-medium ${k === kind ? 'bg-ink text-bg' : 'bg-panel'}`}>
               {k !== 'all' && <KindIcon kind={k} size={18} />}{k === 'all' ? 'Everything' : KIND_NAME[k]}
             </button>
           ))}
         </div>
-        {[...hours].map(([hour, list]) => (
+        <div className="grid grid-cols-2 gap-2">
+          <select id="cost" aria-label="Cost" className="field" value={cost} onChange={(e) => setCost(e.target.value as CostFilter)}>
+            <option value="any">Free and paid</option>
+            <option value="included">Included in ticket</option>
+            <option value="paid">Costs extra</option>
+            <option value="workshops">All workshops</option>
+            <option value="free-workshops">Included workshops</option>
+            <option value="paid-workshops">Paid workshops</option>
+          </select>
+          <select id="venue" aria-label="Venue" className="field" value={venueId} onChange={(e) => setVenueId(e.target.value)}>
+            <option value="">All venues</option>
+            {data.venues.filter((v) => data.events.some((e) => e.venueId === v.id)).sort((a, b) => a.name.localeCompare(b.name)).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+          </select>
+        </div>
+        <p role="status" className="text-soft">{all.length} {all.length === 1 ? 'session' : 'sessions'} on {dayLabel(day).week} {dayLabel(day).date}. “Included” means no price is printed.</p>
+        {elsewhere.length > 0 && (
+          <p className="flex flex-wrap items-center gap-1.5">Also on{elsewhere.map((d) => <button key={d} className="min-h-11 rounded-lg bg-panel px-3 font-semibold" onClick={() => setDay(d)}>{dayLabel(d).week} ({found.get(d)!.length})</button>)}</p>
+        )}
+        {list === shown && past.length > 0 && <button className="btn w-full" onClick={() => setEarlier(!earlier)}>{earlier ? 'Hide finished sessions' : `Show ${past.length} finished sessions`}</button>}
+        {swims.map((x) => (
+          <div key={x.title} className="rounded-lg bg-panel p-3">
+            <p className="font-bold">{x.title}</p>
+            <p>{x.detail} {x.hours}.</p>
+            <p>{Object.entries(x.pricesAud).map(([who, aud]) => `${who} $${aud}`).join(', ')}.</p>
+          </div>
+        ))}
+        {[...hours].map(([hour, rows]) => (
           <div key={hour}>
             <h2 className="border-b-2 border-ink pb-1 text-xl">{clock(hour).replace(':00', '')}</h2>
             <ul>
-              {list.map(({ e, start, end }) => {
-                const stop: Stop = { key: e.id, eventId: e.id, venueId: e.venueId, title: e.title, start, end };
-                const picked = mine.stops.some((s) => s.key === e.id);
-                const going = plans.filter((p) => p.stops.some((s) => s.key === e.id));
+              {rows.map(({ e, start, end }) => {
+                const stop: Stop = { key: e.id, eventId: e.id, venueId: e.venueId, title: e.title, start, end, dropIn: e.dropIn };
                 const check = fitCandidate(stop, today.stops, settings.bufferMin, routeAt);
-                const bad = check.fit !== 'ok' && check.fit !== 'tight';
+                const leg = check.leg;
                 const note = check.clashWith ? `Overlaps ${check.clashWith.title}.`
-                  : check.leg?.route ? `${check.leg.to.key === e.id ? `From ${check.leg.from.title}: ` : `Then ${check.leg.to.title}: `}${legText(check.leg, settings.stepFreeOnly)}`
-                  : check.leg && check.fit === 'no-route' ? legText(check.leg, settings.stepFreeOnly) : '';
+                  : leg ? `${leg.to.key === e.id ? `From ${leg.from.title}: ` : `Then ${leg.to.title}: `}${legText(leg, settings.stepFreeOnly)}` : '';
                 return (
-                  <li key={e.id} className="flex items-center gap-3 border-b border-line py-3">
-                    <KindIcon kind={e.kind} />
-                    <div className="min-w-0 grow leading-snug">
-                      <p className="text-[17px] font-bold">{venues.get(e.venueId)!.name}</p>
-                      <p>{clock(start)} to {clock(end)}, {e.title}</p>
-                      {note && <p className={`mt-1 text-[15px] ${bad ? 'inline-block rounded bg-warn px-1.5 py-0.5 font-medium text-on-warn' : check.fit === 'tight' ? 'font-semibold' : 'text-soft'}`}>{note}</p>}
-                      {going.length > 0 && <p className="mt-1.5 flex gap-1" aria-label={`Going: ${going.map((p) => p.member.name).join(', ')}`}>{going.map((p) => <Dot key={p.member.id} colour={p.member.colour}>{p.member.name[0]}</Dot>)}</p>}
-                    </div>
-                    <button aria-pressed={picked} aria-label={`${picked ? 'Picked' : 'Pick'} ${e.title}`} onClick={() => togglePick(app, { eventId: e.id })} className={`btn min-w-20 shrink-0 px-3 ${picked ? 'btn-main' : ''}`}>{picked ? 'Picked' : 'Pick'}</button>
-                  </li>
+                  <Row key={e.id} e={e} venue={venues.get(e.venueId)!.name} time={`${clock(start)} to ${clock(end)}`} picked={mine.stops.some((s) => s.key === e.id)}
+                    going={plans.filter((p) => p.stops.some((s) => s.key === e.id)).map((p) => p.member)} note={note}
+                    level={check.fit === 'ok' || check.fit === 'unmapped' ? 'ok' : check.fit === 'tight' ? 'tight' : 'bad'} onToggle={toggle} />
                 );
               })}
             </ul>
           </div>
         ))}
+        {!list.length && <p className="py-6 text-center text-lg">Nothing matches on this day. Try another day, or clear a filter.</p>}
+        {street.length > 0 && (
+          <div className="space-y-2">
+            <h2 className="border-b-2 border-ink pb-1 text-xl">On the streets, no set time</h2>
+            {street.map((u) => <p key={u.period}><b>{u.period}:</b> {u.acts.join(', ')}.</p>)}
+          </div>
+        )}
       </section>
-      <aside className="space-y-4 max-lg:order-first lg:sticky lg:top-20 lg:self-start">
+      <aside className="space-y-3 max-lg:order-first lg:sticky lg:top-6 lg:self-start">
         <details open={today.stops.length > 0 && matchMedia('(min-width: 1024px)').matches} className="space-y-3">
-          <summary className="cursor-pointer py-2 text-xl font-bold">Your day: {today.stops.length} {today.stops.length === 1 ? 'pick' : 'picks'}</summary>
+          <summary className="cursor-pointer py-1 text-xl font-bold">Your day: {today.stops.length} {today.stops.length === 1 ? 'pick' : 'picks'}</summary>
           {today.stops.length ? (
             <DayPlan {...today} colour={me.colour} onRemove={(s) => togglePick(app, s.eventId ? { eventId: s.eventId } : s)} />
           ) : <p className="text-soft">Nothing picked for this day yet.</p>}
+          <button className="btn w-full" onClick={() => setAdding(true)}>Add your own venue and time</button>
         </details>
-        <button className="btn w-full" onClick={() => setAdding(true)}>Add your own venue and time</button>
       </aside>
       {adding && <OwnPlan onClose={() => setAdding(false)} />}
     </div>

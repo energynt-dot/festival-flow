@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FestivalDb, db, dropExpiredCheckIns, loadFestival, start } from '../src/db';
+import { readBundle } from '../src/lib/bundle';
 import { CHECK_INS_END, isLive, makeCheckIn } from '../src/lib/checkins';
 import { pollGps } from '../src/lib/gps';
 import { decodeShared, encodeCrew, encodePin, mergeCrew } from '../src/lib/share';
@@ -62,7 +63,7 @@ describe('sharing by QR or link', () => {
     expect(decodeShared(link, now)).toEqual({ type: 'crew', lobby, checkIns: [check] });
   });
   it('fits a crew of eight with twenty picks each in one QR code', () => {
-    const picks = Array.from({ length: 20 }, (_, i) => ({ eventId: `3${i.toString(36)}` }));
+    const picks = readBundle().events.slice(0, 20).map((e) => ({ eventId: e.id }));
     const code = encodeCrew(crew(...Array.from({ length: 8 }, (_, i) => member(`person${i}`, { picks }))), [], now);
     expect(code.length).toBeLessThan(2300);
   });
@@ -77,7 +78,7 @@ describe('sharing by QR or link', () => {
   });
   it('refuses junk', () => {
     const bad = (v: unknown) => `c.${btoa(JSON.stringify(v))}`.replace(/=+$/, '');
-    for (const code of ['', 'hello', 'c.!!!', 'c.AAAA', bad({}), bad([1, 'crew1', 'x', [['a b', 'n', 0, 0, [], 0]]]), bad([1, 'crew1', 'x', 'nope'])])
+    for (const code of ['', 'hello', 'c.!!!', 'c.AAAA', bad({}), bad([2, 'crew1', 'x', [['a b', 'n', 0, 0, [''], 0]]]), bad([2, 'crew1', 'x', 'nope']), bad([1, 'crew1', 'x', []])])
       expect(() => decodeShared(code, now), code).toThrow();
   });
   it('takes the newest picks for others and never overwrites your own', () => {

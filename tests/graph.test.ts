@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { readBundle } from '../src/lib/bundle';
-import { type WalkConditions, edgeMinutes, findRoute, makeRouter, pointAlong, slopeFactor } from '../src/lib/graph';
+import { type WalkConditions, edgeMinutes, findRoute, makeRouter, pointAlong, slopeFactor, stepsAreMapped } from '../src/lib/graph';
+import { festivalDay } from '../src/lib/time';
 import type { PathEdge } from '../src/types';
 
 const easy: WalkConditions = { ground: 'dry', dark: false, stepFreeOnly: false, pace: 'steady' };
 const edge = (o: Partial<PathEdge>): PathEdge => ({
-  id: 'e', from: 'a', to: 'b', distanceM: 720, slopePct: 0, surface: 'gravel', mud: 0, lit: true, stepFree: true, line: [[0, 0], [1, 0]], ...o,
+  id: 'e', from: 'a', to: 'b', distanceM: 720, slopePct: 0, surface: 'gravel', mud: 0, lit: true, stepFree: true, kind: 'lane', line: [[0, 0], [1, 0]], ...o,
 });
 
 describe('edge weights', () => {
@@ -30,6 +31,12 @@ describe('edge weights', () => {
     expect(edgeMinutes(edge({ lit: false }), false, easy)).toBeCloseTo(10);
     expect(edgeMinutes(edge({ lit: false }), false, { ...easy, dark: true })).toBeCloseTo(12.5);
     expect(edgeMinutes(edge({}), false, { ...easy, dark: true })).toBeCloseTo(10);
+  });
+  it('is cautious about mud and light where a path is unchecked', () => {
+    const unknown = edge({ slopePct: null, mud: null, lit: null, stepFree: null });
+    expect(edgeMinutes(unknown, false, easy)).toBeCloseTo(10);
+    expect(edgeMinutes(unknown, false, { ...easy, dark: true, ground: 'muddy' })).toBeCloseTo(10 * 1.4 * 1.25);
+    expect(edgeMinutes(unknown, false, { ...easy, stepFreeOnly: true })).toBe(Infinity);
   });
   it('rules out steps when step-free is on', () => {
     expect(edgeMinutes(edge({ stepFree: false }), false, { ...easy, stepFreeOnly: true })).toBe(Infinity);
@@ -60,7 +67,7 @@ describe('routes', () => {
     expect(pointAlong(back, 2.5)![0]).toBeCloseTo(0.75);
   });
   it('works out darkness from the time you leave', () => {
-    const routeAt = makeRouter([edge({ lit: false })], easy);
+    const routeAt = makeRouter([edge({ lit: false })], [], easy);
     expect(routeAt('a', 'b', Date.parse('2026-12-28T12:00:00+10:00'))!.minutes).toBe(10);
     expect(routeAt('a', 'b', Date.parse('2026-12-28T21:00:00+10:00'))!.minutes).toBe(13);
   });
@@ -68,14 +75,23 @@ describe('routes', () => {
 
 describe('bundled map', () => {
   const data = readBundle();
-  it('joins every venue to every other, step-free as well', () => {
-    for (const stepFreeOnly of [false, true])
-      for (const v of data.venues) expect(findRoute(data.edges, 'gate', v.id, { ...easy, stepFreeOnly }), v.name).not.toBeNull();
+  it('joins every venue on the path map to every other', () => {
+    for (const v of data.venues) if (v.node) expect(findRoute(data.edges, 'gates', v.node, easy), v.name).not.toBeNull();
+  });
+  it('gives no walking time to places that are not on it', () => {
+    const routeAt = makeRouter(data.edges, data.venues, easy);
+    expect(data.venues.filter((v) => !v.node).map((v) => v.id).sort()).toEqual(['chill', 'hill', 'loop', 'roam', 'sound']);
+    expect(routeAt('amphi', 'hill', 0)).toBeUndefined();
+    expect(routeAt('atelier', 'loft', 0)).toMatchObject({ minutes: 0, steps: [] });
+  });
+  it('never calls an unchecked path step-free', () => {
+    expect(stepsAreMapped(data.edges)).toBe(false);
+    expect(makeRouter(data.edges, data.venues, { ...easy, stepFreeOnly: true })('amphi', 'luna', 0)).toBeNull();
   });
   it('has edges and events that point at real places', () => {
-    const nodes = new Set([...data.venues, ...data.junctions].map((n) => n.id));
+    const nodes = new Set([...data.venues.map((v) => v.node), ...data.junctions.map((j) => j.id)]);
     for (const e of data.edges) expect(nodes.has(e.from) && nodes.has(e.to), e.id).toBe(true);
-    for (const e of data.events) expect(nodes.has(e.venueId) && Date.parse(e.end) > Date.parse(e.start), e.id).toBe(true);
+    for (const e of data.events) expect(data.venues.some((v) => v.id === e.venueId) && data.days.includes(festivalDay(Date.parse(e.start))) && Date.parse(e.end) > Date.parse(e.start), e.id).toBe(true);
     expect(new Set(data.events.map((e) => e.id)).size).toBe(data.events.length);
   });
 });

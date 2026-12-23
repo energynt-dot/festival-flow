@@ -1,5 +1,5 @@
 import { type PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from 'react';
-import type { FestivalData, LonLat, Pin } from '../types';
+import type { FestivalData, LonLat, Pin, Venue } from '../types';
 import { kindPath } from './icons';
 
 export interface Trace { key: string; colour: number; line: LonLat[]; broken: boolean; shift: number }
@@ -20,10 +20,9 @@ interface Props {
 }
 
 const M = 111_320;
-/** Venues whose name reads better below the marker. */
-const LABEL_BELOW = new Set(['camp', 'aid', 'cirq', 'pine']);
+const NONE: never[] = [];
 
-export function MapView({ data, dark, traces = [], stops = [], people = [], pins = [], me, onTap, className = '' }: Props) {
+export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE, pins = NONE, me, onTap, className = '' }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 360, h: 420 });
   const [view, setView] = useState({ zoom: 1, x: 0, y: 0 });
@@ -53,7 +52,7 @@ export function MapView({ data, dark, traces = [], stops = [], people = [], pins
   const clamp = (v: number, span: number, full: number) => (span >= full ? 0 : Math.max(-(full - span) / 2, Math.min((full - span) / 2, v)));
   const left = W / 2 - vw / 2 + clamp(view.x, vw, W);
   const top = H / 2 - vh / 2 + clamp(view.y, vh, H + 20);
-  const zoomTo = (f: number) => setView((v) => ({ ...v, zoom: Math.max(1, Math.min(5, v.zoom * f)) }));
+  const zoomTo = (f: number) => setView((v) => ({ ...v, zoom: Math.max(1, Math.min(8, v.zoom * f)) }));
 
   const touches = useRef(new Map<number, { x: number; y: number }>());
   const moved = useRef(0);
@@ -91,8 +90,44 @@ export function MapView({ data, dark, traces = [], stops = [], people = [], pins
   const path = (line: LonLat[]) => line.map((p, i) => `${i ? 'L' : 'M'}${xy(p).map((n) => n.toFixed(1)).join(' ')}`).join('');
   const px = (n: number) => n * k;
   const text = { fontSize: px(13), fontWeight: 650, fill: 'var(--ink)', stroke: 'var(--halo)', strokeWidth: px(3.5), paintOrder: 'stroke', strokeLinejoin: 'round' as const };
-  const atVenue = new Map<string, Marker[]>();
-  for (const s of stops) atVenue.set(s.at.join(), [...(atVenue.get(s.at.join()) ?? []), s]);
+
+  // One marker per spot. Names are placed one by one, most useful first, and left out where they
+  // would cover something. Zooming in makes room for the rest.
+  const spots = useMemo(() => {
+    const seen = new Map<string, { v: Venue; name: string; x: number; y: number; r: number; mine: Marker[] }>();
+    for (const v of data.venues) {
+      if (!v.at || seen.has(v.at.join())) continue;
+      const [x, y] = xy(v.at);
+      const mine = stops.filter((s) => s.at.join() === v.at!.join());
+      seen.set(v.at.join(), { v, name: v.mapLabel ?? v.name.replace(' (Tinlids)', ''), x, y, r: v.big || mine.length || view.zoom >= 2 ? 11 : 5, mine });
+    }
+    const list = [...seen.values()].sort((a, b) => +!!b.mine.length - +!!a.mine.length || +b.v.big - +a.v.big);
+    type Box = [number, number, number, number];
+    const hits = ([x0, y0, x1, y1]: Box) => taken.some((t) => x0 < t[2] && t[0] < x1 && y0 < t[3] && t[1] < y1);
+    const taken: Box[] = list.filter((s) => s.r > 8).flatMap(({ x, y, r, mine }): Box[] => [
+      [x - r * k, y - r * k, x + r * k, y + r * k],
+      ...(mine.length ? [[x - mine.length * 10.5 * k, y + r * k, x + mine.length * 10.5 * k, y + (r + 20) * k] as Box] : []),
+    ]);
+    return list.flatMap((spot) => {
+      const { x, y, r, name, mine } = spot;
+      if (r <= 8) {
+        const dot: Box = [x - r * k, y - r * k, x + r * k, y + r * k];
+        if (hits(dot)) return []; // hidden until you zoom in
+        taken.push(dot);
+      }
+      const w = (name.length * 7 + 4) * k;
+      const gap = (r + 4) * k;
+      const places = [
+        { x, y: y - gap, anchor: 'middle', box: [x - w / 2, y - gap - 12 * k, x + w / 2, y - gap + 3 * k] },
+        { x, y: y + gap + 10 * k, anchor: 'middle', box: [x - w / 2, y + gap - 2 * k, x + w / 2, y + gap + 13 * k] },
+        { x: x + gap, y: y + 4.5 * k, anchor: 'start', box: [x + gap, y - 7 * k, x + gap + w, y + 8 * k] },
+        { x: x - gap, y: y + 4.5 * k, anchor: 'end', box: [x - gap - w, y - 7 * k, x - gap, y + 8 * k] },
+      ] as { x: number; y: number; anchor: 'middle' | 'start' | 'end'; box: Box }[];
+      const label = places.find(({ box }, i) => !(i === 1 && mine.length) && box[0] > -30 * k && box[2] < W + 30 * k && !hits(box));
+      if (label) taken.push(label.box);
+      return [{ ...spot, label }];
+    });
+  }, [data, stops, xy, k, W, view.zoom]);
 
   return (
     <div ref={box} className={`relative overflow-hidden bg-bg ${className}`}>
@@ -103,39 +138,32 @@ export function MapView({ data, dark, traces = [], stops = [], people = [], pins
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       >
         {data.areas.map((a) => <path key={a.id} d={`${path(a.ring)}Z`} fill={`var(--map-${a.kind})`} />)}
-        {data.edges.map((e) => <path key={e.id} d={path(e.line)} fill="none" stroke="var(--map-edge)" strokeWidth={px(6)} strokeLinecap="round" />)}
+        {data.edges.map((e) => <path key={e.id} d={path(e.line)} fill="none" stroke="var(--map-edge)" strokeWidth={px(e.kind === 'door' ? 3.5 : 6)} strokeLinecap="round" />)}
         {data.edges.map((e) => (
-          <path key={e.id} d={path(e.line)} fill="none" stroke="var(--map-path)" strokeWidth={px(e.surface === 'sealed' ? 4.5 : 3)} strokeLinecap="round"
-            opacity={dark && !e.lit ? 0.5 : 1} strokeDasharray={e.stepFree ? undefined : `${px(1)} ${px(6)}`} />
+          <path key={e.id} d={path(e.line)} fill="none" stroke="var(--map-path)" strokeWidth={px(e.kind === 'door' ? 1.5 : 4)} strokeLinecap="round"
+            opacity={dark && e.lit === false ? 0.5 : 1} strokeDasharray={e.stepFree !== false ? undefined : `${px(1)} ${px(6)}`} />
         ))}
         {traces.map((t) => (
           <path key={t.key} d={path(t.line)} transform={`translate(${px(t.shift)} ${px(t.shift)})`} fill="none" stroke={`var(--m${t.colour})`}
             strokeWidth={px(5)} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={t.broken ? `${px(2)} ${px(9)}` : undefined} />
         ))}
-        {data.venues.map((v) => {
-          const [x, y] = xy(v.at);
-          const mine = atVenue.get(v.at.join()) ?? [];
-          const below = LABEL_BELOW.has(v.id);
-          const edge = x < 110 ? 'start' : x > W - 110 ? 'end' : 'middle';
-          const tx = edge === 'start' ? x - px(11) : edge === 'end' ? x + px(11) : x;
-          return (
-            <g key={v.id}>
-              <circle cx={x} cy={y} r={px(11)} fill="var(--ink)" stroke="var(--halo)" strokeWidth={px(1.5)} />
-              <path d={kindPath(v.kind)} transform={`translate(${x - px(7)} ${y - px(7)}) scale(${px(14) / 24})`} fill="none" stroke="var(--bg)" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
-              <text x={tx} y={below ? y + px(25) : y - px(16)} textAnchor={edge} {...text}>{v.name}</text>
-              {mine.map((s, i) => {
-                const cx = x + px((i - (mine.length - 1) / 2) * 21);
-                const cy = below ? y - px(20) : y + px(20);
-                return (
-                  <g key={s.key}>
-                    <circle cx={cx} cy={cy} r={px(10)} fill={s.warn ? 'var(--warn)' : `var(--m${s.colour})`} stroke="var(--halo)" strokeWidth={px(1.5)} />
-                    <text x={cx} y={cy + px(4.5)} textAnchor="middle" fontSize={px(13)} fontWeight={800} fill={s.warn ? 'var(--on-warn)' : 'var(--on-m)'}>{s.label}</text>
-                  </g>
-                );
-              })}
-            </g>
-          );
-        })}
+        {spots.map(({ v, name, x, y, r, mine, label }) => (
+          <g key={v.id}>
+            <circle cx={x} cy={y} r={px(r)} fill="var(--ink)" stroke="var(--halo)" strokeWidth={px(1.5)} />
+            {r > 8 && <path d={kindPath(v.kind)} transform={`translate(${x - px(7)} ${y - px(7)}) scale(${px(14) / 24})`} fill="none" stroke="var(--bg)" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />}
+            {label && <text x={label.x} y={label.y} textAnchor={label.anchor} {...text}>{name}</text>}
+            {mine.map((s, i) => {
+              const cx = x + px((i - (mine.length - 1) / 2) * 21);
+              const cy = y + px(r + 10);
+              return (
+                <g key={s.key}>
+                  <circle cx={cx} cy={cy} r={px(10)} fill={s.warn ? 'var(--warn)' : `var(--m${s.colour})`} stroke="var(--halo)" strokeWidth={px(1.5)} />
+                  <text x={cx} y={cy + px(4.5)} textAnchor="middle" fontSize={px(13)} fontWeight={800} fill={s.warn ? 'var(--on-warn)' : 'var(--on-m)'}>{s.label}</text>
+                </g>
+              );
+            })}
+          </g>
+        ))}
         {pins.map((p) => {
           const [x, y] = xy(p.at);
           return (
@@ -158,7 +186,7 @@ export function MapView({ data, dark, traces = [], stops = [], people = [], pins
           );
         })}
       </svg>
-      <div className="absolute bottom-3 right-2 grid gap-1.5">
+      <div className="absolute bottom-3 left-2 grid gap-1.5">
         <button className="btn size-11 p-0 text-xl" aria-label="Zoom in" onClick={() => zoomTo(1.5)}>+</button>
         <button className="btn size-11 p-0 text-xl" aria-label="Zoom out" onClick={() => zoomTo(1 / 1.5)}>−</button>
       </div>
