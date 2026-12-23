@@ -64,6 +64,10 @@ export interface Pin {
   at: LonLat;
   nodeId: string;
   createdAt: number;
+  /** The crew that sees this pin through live updates. Unset: it stays on this phone. */
+  lobbyId?: string;
+  /** The crew member it came from through live updates. Unset: it is yours. */
+  by?: string;
 }
 
 /** Either a programme session, or your own "be at this venue at this time". */
@@ -81,6 +85,8 @@ export interface CrewLobby {
   id: string;
   name: string;
   members: CrewMember[];
+  /** Unlocks the crew's live updates. Only travels in crew codes. Unset: the crew shares by code only. */
+  key?: string;
 }
 
 /** Opt-in "I'm here". Always expires. One per member: `id` is the member's id. */
@@ -104,6 +110,10 @@ export interface Settings {
   pace: Pace;
   stepFreeOnly: boolean;
   bufferMin: number;
+  /** False: this phone sends and receives nothing by itself. */
+  live?: boolean;
+  /** Crews you left that haven't been told yet. */
+  goodbyes?: { key: string; at: number }[];
 }
 
 export interface Area {

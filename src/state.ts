@@ -1,11 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { db, dropExpiredCheckIns } from './db';
-import { isLive, makeCheckIn } from './lib/checkins';
+import { CHECK_INS_END, isLive, makeCheckIn } from './lib/checkins';
 import { type Leg, type Stop, pickKey, planLegs, resolvePicks } from './lib/clash';
 import { type RouteAt, makeRouter, stepsAreMapped } from './lib/graph';
-import { freeColour, mergeCrew } from './lib/share';
+import { MAX_MEMBERS, freeColour, mergeCrew } from './lib/share';
 import type { Shared } from './lib/share';
+import { type LiveStatus, goLive, newKey, openRoom, readRecord, send, writeGoodbye, writeRecord } from './lib/live';
 import { festivalDay } from './lib/time';
 import type { CrewCheckIn, CrewLobby, CrewMember, Event, FestivalData, Pick, Pin, Settings, Venue } from './types';
 
@@ -28,6 +29,8 @@ export interface AppState {
   pins: Pin[];
   routeAt: RouteAt;
   now: number;
+  /** Null when this crew or phone isn't using live updates. */
+  live: LiveStatus | null;
   day: string;
   setDay: (d: string) => void;
   say: (message: string) => void;
@@ -54,7 +57,7 @@ export function useAppData(data: FestivalData) {
       settings,
       lobby: settings.lobbyId ? ((await db.lobbies.get(settings.lobbyId)) ?? null) : null,
       checkIns: await db.checkIns.where('lobbyId').equals(settings.lobbyId ?? '').toArray(),
-      pins: await db.pins.toArray(),
+      pins: await db.pins.filter((p) => !p.by || p.lobbyId === settings.lobbyId).toArray(),
     };
   });
   const venues = useMemo(() => new Map(data.venues.map((v) => [v.id, v])), [data]);
@@ -88,8 +91,11 @@ const changeMe = (s: Mine, change: (me: CrewMember) => void) =>
     const me = lobby.members.find((m) => m.id === s.settings.memberId);
     if (!me) return;
     change(me);
-    me.updatedAt = Date.now();
+    me.updatedAt = Math.max(Date.now(), me.updatedAt + 1);
   });
+/** Empty: live updates are not set up, and crews share by code only. */
+export const LIVE_URL = __PREVIEW__ ? '' : (import.meta.env.VITE_LIVE_URL ?? '').replace(/\/+$/, '');
+
 type Mine = { lobby: CrewLobby; settings: Settings };
 
 export const togglePick = (s: Mine, pick: Pick) =>
@@ -121,9 +127,11 @@ export async function enterLobby(settings: Settings, theirs: CrewLobby, myName: 
   const before = [previous, mine].flatMap((l) => l?.members ?? []).find((m) => m.id === settings.memberId);
   const me: CrewMember = { id: settings.memberId, name: myName, colour: freeColour(others), picks: before?.picks ?? [], updatedAt: Date.now() };
   const members = [me, ...lobby.members.filter((m) => m.id !== me.id)];
-  await db.transaction('rw', db.lobbies, db.settings, async () => {
+  await db.transaction('rw', db.lobbies, db.settings, db.pins, async () => {
+    if (previous && previous.id !== theirs.id) await sayGoodbye(previous);
     await db.lobbies.put({ ...lobby, members });
-    await db.settings.update('me', { lobbyId: theirs.id });
+    const { goodbyes } = (await db.settings.get('me'))!;
+    await db.settings.update('me', { lobbyId: theirs.id, goodbyes: goodbyes?.filter((g) => g.key !== lobby.key) });
   });
 }
 
@@ -142,7 +150,105 @@ export async function updateLobby(s: Mine, shared: Extract<Shared, { type: 'crew
   });
 }
 
+/** Notes that a crew should be told you left, and forgets the pins it shared with you. */
+async function sayGoodbye(lobby: CrewLobby) {
+  const { goodbyes = [] } = (await db.settings.get('me'))!;
+  if (LIVE_URL && lobby.key) await db.settings.update('me', { goodbyes: [...goodbyes, { key: lobby.key, at: Date.now() }] });
+  await db.pins.filter((p) => Boolean(p.by) && p.lobbyId === lobby.id).delete();
+}
+
+/** Tells crews you left. Any that can't be reached stay on the list for next time. */
+export async function sendGoodbyes(url = LIVE_URL) {
+  const { memberId, goodbyes = [] } = (await db.settings.get('me'))!;
+  for (const g of goodbyes) {
+    if (Date.now() < CHECK_INS_END) await send(url, await openRoom(g.key), memberId, writeGoodbye(g.at));
+    await db.settings.where('id').equals('me').modify((s) => void (s.goodbyes = s.goodbyes?.filter((x) => x.key !== g.key)));
+  }
+}
+
+/** Folds one person's live record into the crew you're in. Nobody can change your own. */
+export async function applyRecord(lobbyId: string, myId: string, memberId: string, text: string) {
+  const now = Date.now();
+  if (memberId === myId) return;
+  const r = readRecord(text, lobbyId, memberId, now);
+  await db.transaction('rw', db.lobbies, db.checkIns, db.pins, async () => {
+    const lobby = await db.lobbies.get(lobbyId);
+    if (!lobby) return;
+    const known = lobby.members.find((m) => m.id === memberId);
+    // Codes keep whole seconds, so two changes in one second look the same age. The later one to arrive wins.
+    const age = (ms: number) => Math.floor(ms / 1000);
+    if (known && age('left' in r ? r.left : r.member.updatedAt) < age(known.updatedAt)) return;
+    await db.pins.filter((p) => p.by === memberId && p.lobbyId === lobbyId).delete();
+    if ('left' in r) {
+      await db.checkIns.delete(memberId);
+      await db.lobbies.put({ ...lobby, members: lobby.members.filter((m) => m.id !== memberId) });
+      return;
+    }
+    if (!known && lobby.members.length >= MAX_MEMBERS) return;
+    await db.lobbies.put({ ...lobby, members: known ? lobby.members.map((m) => (m.id === memberId ? r.member : m)) : [...lobby.members, r.member] });
+    await (r.checkIn ? db.checkIns.put(r.checkIn) : db.checkIns.delete(memberId));
+    await db.pins.bulkPut(r.pins);
+  });
+}
+
+export const turnOnLive = async (s: Mine) => {
+  await db.lobbies.where('id').equals(s.lobby.id).modify((l) => void (l.key ??= newKey()));
+  await saveSettings({ live: true });
+};
+
+/** Keeps the crew in step while the app is on screen. Everything else works the same without it. */
+export function useLive(app: { settings: Settings; lobby: CrewLobby | null; checkIns: CrewCheckIn[]; pins: Pin[]; now: number } | null): LiveStatus | null {
+  const [status, setStatus] = useState<LiveStatus>('waiting');
+  const [link, setLink] = useState<ReturnType<typeof goLive> | null>(null);
+  const [visible, setVisible] = useState(() => document.visibilityState === 'visible');
+  const lobby = app?.lobby;
+  const me = lobby?.members.find((m) => m.id === app?.settings.memberId);
+  const memberId = app?.settings.memberId;
+  const lobbyId = lobby?.id;
+  const key = LIVE_URL && app && app.settings.live !== false && app.now < CHECK_INS_END ? lobby?.key : undefined;
+  const text = key && lobby && me ? writeRecord(lobby, me, app!.checkIns, app!.pins, app!.now) : null;
+
+  useEffect(() => {
+    const seen = () => setVisible(document.visibilityState === 'visible');
+    document.addEventListener('visibilitychange', seen);
+    return () => document.removeEventListener('visibilitychange', seen);
+  }, []);
+
+  useEffect(() => {
+    if (!key || !lobbyId || !memberId || !visible) return;
+    let over = false;
+    let live: ReturnType<typeof goLive> | undefined;
+    const wake = () => live?.wake();
+    addEventListener('online', wake);
+    void openRoom(key).then((room) => {
+      if (over) return;
+      live = goLive({ url: LIVE_URL, room, memberId, onStatus: setStatus, onRecord: (id, t) => applyRecord(lobbyId, memberId, id, t) });
+      setLink(live);
+    });
+    return () => {
+      over = true;
+      removeEventListener('online', wake);
+      live?.stop();
+      setLink(null);
+      setStatus('waiting');
+    };
+  }, [key, lobbyId, memberId, visible]);
+
+  useEffect(() => {
+    if (link && text) link.say(text);
+  }, [link, text]);
+
+  // Tried on opening, on leaving a crew, and every half minute while any are waiting.
+  const waiting = LIVE_URL && app?.settings.goodbyes?.length ? app.now : 0;
+  useEffect(() => {
+    if (waiting) void sendGoodbyes().catch(() => undefined);
+  }, [waiting]);
+
+  return key ? status : null;
+}
+
 export async function leaveLobby(s: Mine) {
+  await sayGoodbye(s.lobby);
   await db.checkIns.where('lobbyId').equals(s.lobby.id).delete();
   await saveSettings({ lobbyId: null });
 }

@@ -35,4 +35,11 @@ Raise `version` in either file when you change it, so phones refresh their saved
 
 ## How crews share
 
-There is no server. A crew code holds everyone's picks that a phone knows, so two phones swap plans by scanning each other. The newest picks for each person win, and nobody else's code can change yours. Nothing updates by itself between scans.
+A crew code holds everyone's picks that a phone knows, so two phones swap plans by scanning each other. The newest picks for each person win, and nobody else's code can change yours. 
+
+With signal, crews can also update live (`src/lib/live.ts`). Each phone writes its own picks, check-in and chosen pins to a Firebase Realtime Database, and listens for the others while the app is on screen. The app never waits for it: every change is saved on the phone first, and a phone that was offline sends its latest and collects everyone else's when signal returns.
+
+- The crew's key travels only in crew codes. Records are encrypted with it on the phone (AES-GCM), so the database holds no readable names, picks or places. It does see internet addresses and times, as any server does. Anyone with a crew's link can read that crew, and could write to it.
+- `VITE_LIVE_URL` in `.env` is the database's address. It is not a secret. Leave it empty and live updates disappear from the app.
+- `database.rules.json` is pasted into the Rules tab in the Firebase console. It refuses everything after 2 January 2027. The encrypted records stay until someone deletes the database.
+- The free plan allows 100 phones listening at once. Past that, phones keep retrying and codes still work.

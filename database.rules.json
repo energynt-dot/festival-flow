@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "crews": {
+      "$room": {
+        ".read": "$room.matches(/^[a-f0-9]{32}$/) && now < 1798898400000",
+        "$member": {
+          ".write": "$room.matches(/^[a-f0-9]{32}$/) && $member.matches(/^[a-z0-9]{1,12}$/) && now < 1798898400000",
+          ".validate": "newData.isString() && newData.val().length < 30000"
+        }
+      }
+    }
+  }
+}

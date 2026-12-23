@@ -1,12 +1,14 @@
 import type { CrewCheckIn, CrewLobby, CrewMember, FestivalData, Pick, Pin } from '../types';
 import { isLive } from './checkins';
+import { isKey } from './live';
 import { MIN } from './time';
 
 // A share code is a letter and base64url JSON: `c.…` for a crew, `p.…` for a pin. It travels in the
 // part of a link after #, which browsers never send to a server. Times are minutes from EPOCH.
 const EPOCH = Date.parse('2026-12-01T00:00:00+10:00');
 const VERSION = 2;
-const MAX = { members: 20, picks: 80, name: 24, title: 80, code: 12_000 };
+export const MAX_MEMBERS = 20;
+const MAX = { members: MAX_MEMBERS, picks: 80, name: 24, title: 80, code: 12_000 };
 
 const mins = (ms: number) => Math.round((ms - EPOCH) / MIN);
 const fromMins = (m: number) => EPOCH + m * MIN;
@@ -33,6 +35,7 @@ export function encodeCrew(lobby: CrewLobby, checkIns: CrewCheckIn[], now: numbe
       const picks = [sessions.join('.'), ...own]; // one string, to keep the QR code small
       return [m.id, m.name, m.colour, Math.floor(m.updatedAt / 1000), picks, c ? [c.venueId, mins(c.at), mins(c.expiresAt)] : 0];
     }),
+    ...(lobby.key ? [lobby.key] : []),
   ])}`;
 }
 
@@ -101,7 +104,8 @@ export function decodeShared(input: string, now: number): Shared {
       picks: readPicks(picks),
     };
   });
-  return { type: 'crew', lobby: { id: lobbyId, name: text(body[2], MAX.name), members }, checkIns };
+  const key = body[4] === undefined ? {} : { key: isKey(body[4]) ? body[4] : fail() };
+  return { type: 'crew', lobby: { id: lobbyId, name: text(body[2], MAX.name), members, ...key }, checkIns };
 }
 
 /** Newest version of each person wins, except that nobody else's phone can change your own picks. */
@@ -111,7 +115,9 @@ export function mergeCrew(mine: CrewLobby, theirs: CrewLobby, myId: string): Cre
     const known = members.get(m.id);
     if (m.id !== myId && (!known || m.updatedAt > known.updatedAt)) members.set(m.id, m);
   }
-  return { ...mine, members: [...members.values()].slice(0, MAX.members) };
+  // Two phones may each have turned live updates on. Every phone settles on the same key.
+  const key = [mine.key, theirs.key].filter((k) => k !== undefined).sort()[0];
+  return { ...mine, ...(key && { key }), members: [...members.values()].slice(0, MAX.members) };
 }
 
 /** The colour the fewest crew members use. */

@@ -11,7 +11,7 @@ import { PickVenues } from './screens/PickVenues';
 import { Pins } from './screens/Pins';
 import { SettingsSheet } from './screens/SettingsSheet';
 import { Welcome } from './screens/Welcome';
-import { AppContext, enterLobby, updateLobby, useAppData } from './state';
+import { AppContext, LIVE_URL, enterLobby, updateLobby, useAppData, useLive } from './state';
 import type { FestivalData, Pin } from './types';
 
 const TABS = [['lobby', 'Lobby'], ['pick', 'Pick'], ['map', 'Map'], ['pins', 'Pins']] as const;
@@ -19,6 +19,7 @@ type Tab = (typeof TABS)[number][0];
 
 export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
   const app = useAppData(data);
+  const live = useLive(app);
   const [tab, setTab] = useState<Tab>('lobby');
   const [day, setDay] = useState(() => {
     const today = festivalDay(Date.now());
@@ -51,11 +52,11 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
     if (s.type === 'pin') return setOffered(s.pin);
     if (lobby && settings && s.lobby.id === lobby.id) {
       await updateLobby({ lobby, settings }, s);
-      return say(`${lobby.name} is up to date with that phone. Now show them your code.`);
+      return say(`${lobby.name} is up to date with that phone.${live ? '' : ' Now show them your code.'}`);
     }
     setName(lobby?.members.find((m) => m.id === settings?.memberId)?.name ?? '');
     setJoining(s);
-  }, [lobby, settings, say]);
+  }, [lobby, settings, live, say]);
 
   // Opening a shared link lands here. The code is then removed from the address bar.
   const ready = Boolean(app);
@@ -85,12 +86,13 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
       {joining && (
         <Sheet title={`Join ${joining.lobby.name}?`} onClose={() => setJoining(null)}>
           <p>{joining.lobby.members.map((m) => m.name).join(', ') || 'Nobody'} {joining.lobby.members.length === 1 ? 'is' : 'are'} in this crew.{lobby && ` You’ll leave ${lobby.name}. Your picks come with you.`}</p>
+          {LIVE_URL && joining.lobby.key && <p className="text-soft">This crew uses live updates. Your name, picks and check-ins go to everyone with the crew’s link when you have signal.</p>}
           <form className="space-y-4" onSubmit={async (e) => {
             e.preventDefault();
             await enterLobby(app.settings, joining.lobby, name.trim(), lobby);
             await updateLobby({ lobby: joining.lobby, settings: app.settings }, joining);
             setJoining(null);
-            say('You’re in. Show them your code so they see you too.');
+            say(LIVE_URL && joining.lobby.key && app.settings.live !== false ? 'You’re in. They’ll see you once you have signal.' : 'You’re in. Show them your code so they see you too.');
           }}>
             <label className="block"><span className="mb-1 block font-semibold">Your name</span><input id="join-name" className="field" maxLength={24} value={name} onChange={(e) => setName(e.target.value)} /></label>
             <button className="btn btn-main w-full" disabled={!name.trim()}>Join crew</button>
@@ -114,7 +116,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
   if (!lobby || !me) return <><Welcome data={data} settings={app.settings} onScan={() => setOpen('scan')} />{sheets}</>;
 
   return (
-    <AppContext value={{ ...app, lobby, me, day, setDay, say }}>
+    <AppContext value={{ ...app, live, lobby, me, day, setDay, say }}>
       <header className="border-b-2 border-line bg-band pt-[env(safe-area-inset-top)] text-on-band">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <div className="min-w-0 grow">

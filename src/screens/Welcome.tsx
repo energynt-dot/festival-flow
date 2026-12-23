@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { db } from '../db';
 import { demoCrew } from '../lib/demo';
+import { newKey } from '../lib/live';
 import { newId } from '../lib/share';
-import { enterLobby, saveSettings } from '../state';
+import { LIVE_URL, enterLobby, saveSettings } from '../state';
 import type { FestivalData, Settings } from '../types';
 
 export function Welcome({ data, settings, onScan }: { data: FestivalData; settings: Settings; onScan: () => void }) {
   const [name, setName] = useState('');
   const [crew, setCrew] = useState('');
-  const start = () => enterLobby(settings, { id: newId(), name: crew.trim(), members: [] }, name.trim(), null);
+  const start = () => enterLobby(settings, { id: newId(), name: crew.trim(), members: [], ...(LIVE_URL && { key: newKey() }) }, name.trim(), null);
   const sample = async () => {
     await db.lobbies.put(demoCrew(data, settings.memberId, Date.now()));
     await saveSettings({ lobbyId: 'sample' });
@@ -34,6 +35,7 @@ export function Welcome({ data, settings, onScan }: { data: FestivalData; settin
             <label className="block"><span className="mb-1 block font-semibold">Crew name</span>
               <input id="crew-name" className="field" value={crew} maxLength={24} onChange={(e) => setCrew(e.target.value)} autoComplete="off" /></label>
             <button className="btn btn-main w-full" disabled={!name.trim() || !crew.trim()}>Start a crew</button>
+            {LIVE_URL && <p className="text-[15px] text-soft">With signal, your crew’s changes update live. They’re locked so only people with your crew’s link can read them. You can turn this off in settings.</p>}
           </form>
           <button className="btn w-full" onClick={onScan}>Join with a code</button>
           <button className="min-h-11 w-full font-semibold underline underline-offset-4" onClick={sample}>Look around with a sample crew</button>

@@ -9,7 +9,8 @@ import { useApp } from '../state';
 import type { LonLat, Pin } from '../types';
 
 export function Pins({ onScan }: { onScan: () => void }) {
-  const { data, pins, routeAt, now, venues, say } = useApp();
+  const { data, pins, routeAt, now, venues, say, live, lobby, plans } = useApp();
+  const from = (p: Pin) => plans.find((x) => x.member.id === p.by)?.member.name ?? 'your crew';
   const [spot, setSpot] = useState<LonLat | null>(null);
   const [label, setLabel] = useState('Meet here');
   const [sharing, setSharing] = useState<Pin | null>(null);
@@ -36,11 +37,17 @@ export function Pins({ onScan }: { onScan: () => void }) {
                 const route = routeAt(p.nodeId, to, now);
                 return (
                   <li key={p.id} className="space-y-2 border-t border-line py-3">
-                    <p><b>{p.label}</b>. {route ? `${route.minutes} min to ${venues.get(to)!.name} from the nearest path.` : `Walking time to ${venues.get(to)!.name} isn’t known.`}</p>
+                    <p><b>{p.label}</b>{p.by && ` from ${from(p)}`}. {route ? `${route.minutes} min to ${venues.get(to)!.name} from the nearest path.` : `Walking time to ${venues.get(to)!.name} isn’t known.`}</p>
                     <div className="flex gap-2">
                       <button className="btn grow" onClick={() => setSharing(p)}>Share</button>
-                      <button className="btn grow" onClick={async () => (await db.pins.delete(p.id), say(`${p.label} deleted.`))}>Delete</button>
+                      {!p.by && <button className="btn grow" onClick={async () => (await db.pins.delete(p.id), say(`${p.label} deleted.`))}>Delete</button>}
                     </div>
+                    {live && !p.by && (
+                      <label className="flex min-h-11 items-center gap-3 font-semibold">
+                        <input type="checkbox" className="size-6 accent-brand" checked={p.lobbyId === lobby.id} onChange={(e) => db.pins.update(p.id, { lobbyId: e.target.checked ? lobby.id : undefined })} />
+                        Show to {lobby.name} live
+                      </label>
+                    )}
                   </li>
                 );
               })}
