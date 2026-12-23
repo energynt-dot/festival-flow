@@ -123,11 +123,11 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
         { x: x + gap, y: y + 4.5 * k, anchor: 'start', box: [x + gap, y - 7 * k, x + gap + w, y + 8 * k] },
         { x: x - gap, y: y + 4.5 * k, anchor: 'end', box: [x - gap - w, y - 7 * k, x - gap, y + 8 * k] },
       ] as { x: number; y: number; anchor: 'middle' | 'start' | 'end'; box: Box }[];
-      const label = places.find(({ box }, i) => !(i === 1 && mine.length) && box[0] > -30 * k && box[2] < W + 30 * k && !hits(box));
+      const label = places.find(({ box }, i) => !(i === 1 && mine.length) && box[0] > -30 * k && box[2] < W + 30 * k && box[1] > 0 && box[3] < H && !hits(box));
       if (label) taken.push(label.box);
       return [{ ...spot, label }];
     });
-  }, [data, stops, xy, k, W, view.zoom]);
+  }, [data, stops, xy, k, W, H, view.zoom]);
 
   return (
     <div ref={box} className={`relative overflow-hidden bg-bg ${className}`}>
