@@ -1,0 +1,6 @@
+- App: "Where You Going to Be" (Festival Flow) for Woodford Folk Festival—a lobby where crews join, pick venues by time, see a daily map trace/flow, and check walking buffers (not a static artist list).
+- Core entities: Venue, Event, PathEdge, Pin, CrewLobby, CrewCheckIn.
+- Offline-first: Bundle static programme JSON + GeoJSON/vector map data, cache in IndexedDB, zero network required for core map, schedule, and QR/URL pin sharing.
+- Routing: Graph-based walking ETAs using distance, slope/mud, lighting, and step-free flags (no straight-line distances).
+- Privacy & UX: Expiring opt-in check-ins (auto-expire after 2 Jan), compact URL/QR camp pins, high-contrast OLED night mode, throttled GPS polling.
+- Testing: Unit tests for router weights, clash math, and zero-network fallback states.

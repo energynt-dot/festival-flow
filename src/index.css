@@ -1,0 +1,62 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/grandstander';
+@import '@fontsource-variable/figtree';
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --ink: #161214; --soft: #5c5257; --line: #ddd3d7; --panel: #f6f0f2;
+  --brand: #b3123f; --on-brand: #ffffff; --band: #b3123f; --on-band: #ffffff; --warn: #ffd400; --on-warn: #161214;
+  --m0: #b3123f; --m1: #00629b; --m2: #00705a; --m3: #7a3db8; --m4: #a34a00; --m5: #a3197f; --m6: #4f5e00; --m7: #444444; --on-m: #ffffff;
+  --map-ground: #e2edd3; --map-trees: #aed091; --map-water: #8dd0e8; --map-path: #ffffff; --map-edge: #a3ad97; --halo: #ffffff;
+}
+/* Night mode is true black, so an OLED screen lights only what you need to read. */
+:root[data-mode='night'] {
+  color-scheme: dark;
+  --bg: #000000; --ink: #ffffff; --soft: #bdb5b9; --line: #3b3539; --panel: #141113;
+  --brand: #ff6b8f; --on-brand: #000000; --band: #000000; --on-band: #ff6b8f; --warn: #ffe14d; --on-warn: #000000;
+  --m0: #ff6b8f; --m1: #5cc2ff; --m2: #3ee0b5; --m3: #c39bff; --m4: #ff9d4d; --m5: #ff8be0; --m6: #cfe04a; --m7: #e0e0e0; --on-m: #000000;
+  --map-ground: #0a0d09; --map-trees: #14301a; --map-water: #0b3c54; --map-path: #6c7178; --map-edge: #000000; --halo: #000000;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-panel: var(--panel);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-band: var(--band);
+  --color-on-band: var(--on-band);
+  --color-warn: var(--warn);
+  --color-on-warn: var(--on-warn);
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-sign: 'Grandstander Variable', 'Figtree Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--font-sign); font-weight: 750; line-height: 1.1; text-wrap: balance; }
+  button, select, input, label { touch-action: manipulation; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  dialog { color: var(--ink); background: var(--bg); }
+  dialog::backdrop { background: rgb(0 0 0 / 0.65); }
+}
+
+@utility btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 44px; padding: 0.5rem 1rem; border-radius: 0.6rem; font-weight: 650;
+  border: 2px solid var(--ink); background: var(--bg); color: var(--ink);
+  &:disabled { opacity: 0.45; cursor: default; }
+}
+@utility btn-main {
+  background: var(--brand); color: var(--on-brand); border-color: var(--brand);
+}
+@utility field {
+  width: 100%; min-height: 46px; padding: 0.5rem 0.75rem; border-radius: 0.6rem; font-size: 1rem;
+  border: 2px solid var(--line); background: var(--bg); color: var(--ink);
+}
+@utility scroller {
+  overflow-x: auto; scrollbar-width: none;
+}

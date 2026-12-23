@@ -1,0 +1,118 @@
+import type { CrewCheckIn, CrewLobby, CrewMember, FestivalData, Pick, Pin } from '../types';
+import { isLive } from './checkins';
+import { MIN } from './time';
+
+// A share code is a letter and base64url JSON: `c.…` for a crew, `p.…` for a pin. It travels in the
+// part of a link after #, which browsers never send to a server. Times are minutes from EPOCH.
+const EPOCH = Date.parse('2026-12-01T00:00:00+10:00');
+const VERSION = 1;
+const MAX = { members: 20, picks: 80, name: 24, title: 40, code: 12_000 };
+
+const mins = (ms: number) => Math.round((ms - EPOCH) / MIN);
+const fromMins = (m: number) => EPOCH + m * MIN;
+
+const pack = (value: unknown) => {
+  const bytes = new TextEncoder().encode(JSON.stringify(value));
+  return btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+};
+const unpack = (s: string): unknown =>
+  JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0))));
+
+export const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => (b % 36).toString(36)).join('');
+
+export function encodeCrew(lobby: CrewLobby, checkIns: CrewCheckIn[], now: number) {
+  const live = new Map(checkIns.filter((c) => c.lobbyId === lobby.id && isLive(c, now)).map((c) => [c.id, c]));
+  return `c.${pack([
+    VERSION,
+    lobby.id,
+    lobby.name,
+    lobby.members.map((m) => {
+      const c = live.get(m.id);
+      const picks = m.picks.map((p) => ('eventId' in p ? p.eventId : [p.venueId, mins(p.start), (p.end - p.start) / MIN, p.title]));
+      return [m.id, m.name, m.colour, Math.floor(m.updatedAt / 1000), picks, c ? [c.venueId, mins(c.at), mins(c.expiresAt)] : 0];
+    }),
+  ])}`;
+}
+
+export const encodePin = (p: Pin) =>
+  `p.${pack([VERSION, p.label, Math.round(p.at[0] * 1e5), Math.round(p.at[1] * 1e5), p.nodeId])}`;
+
+export type Shared = { type: 'crew'; lobby: CrewLobby; checkIns: CrewCheckIn[] } | { type: 'pin'; pin: Pin };
+
+// Codes come from other people's phones, so every field is checked before it is used.
+const fail = (): never => {
+  throw new Error('That code is not a crew or a pin from this app.');
+};
+const text = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : fail());
+const id = (v: unknown) => (typeof v === 'string' && /^[a-z0-9]{1,12}$/.test(v) ? v : fail());
+const int = (v: unknown, lo: number, hi: number) => (Number.isInteger(v) && (v as number) >= lo && (v as number) <= hi ? (v as number) : fail());
+const list = (v: unknown, max: number): unknown[] => (Array.isArray(v) && v.length <= max ? v : fail());
+const YEAR = 525_600;
+
+function readPick(v: unknown): Pick {
+  if (typeof v === 'string') return { eventId: id(v) };
+  const [venueId, start, length, title] = list(v, 4);
+  const from = fromMins(int(start, 0, YEAR));
+  return { venueId: id(venueId), start: from, end: from + int(length, 1, 1440) * MIN, title: text(title, MAX.title) };
+}
+
+/** Reads a code, or any link or text that contains one. */
+export function decodeShared(input: string, now: number): Shared {
+  const found = /(?:^|#|\s)([cp])\.([A-Za-z0-9_-]+)\s*$/.exec(input.trim());
+  if (!found || input.length > MAX.code) return fail();
+  let body: unknown[];
+  try {
+    body = list(unpack(found[2]!), 10);
+  } catch {
+    return fail();
+  }
+  if (body[0] !== VERSION) throw new Error('That code came from a different version of the app. Update both phones when you have signal.');
+
+  if (found[1] === 'p') {
+    const [, label, lon, lat, nodeId] = body;
+    const at: Pin['at'] = [int(lon, -180e5, 180e5) / 1e5, int(lat, -90e5, 90e5) / 1e5];
+    return { type: 'pin', pin: { id: newId(), label: text(label, MAX.name), at, nodeId: id(nodeId), createdAt: now } };
+  }
+
+  const lobbyId = id(body[1]);
+  const checkIns: CrewCheckIn[] = [];
+  const members = list(body[3], MAX.members).map((raw): CrewMember => {
+    const [mid, name, colour, updated, picks, check] = list(raw, 6);
+    const memberId = id(mid);
+    if (check) {
+      const [venueId, at, expiresAt] = list(check, 3);
+      const c = { id: memberId, lobbyId, venueId: id(venueId), at: fromMins(int(at, 0, YEAR)), expiresAt: fromMins(int(expiresAt, 0, YEAR)) };
+      if (isLive(c, now)) checkIns.push(c);
+    }
+    return {
+      id: memberId,
+      name: text(name, MAX.name),
+      colour: int(colour, 0, 7),
+      // A phone with a fast clock must not be able to block later updates.
+      updatedAt: Math.min(int(updated, 0, 1e10) * 1000, now),
+      picks: list(picks, MAX.picks).map(readPick),
+    };
+  });
+  return { type: 'crew', lobby: { id: lobbyId, name: text(body[2], MAX.name), members }, checkIns };
+}
+
+/** Newest version of each person wins, except that nobody else's phone can change your own picks. */
+export function mergeCrew(mine: CrewLobby, theirs: CrewLobby, myId: string): CrewLobby {
+  const members = new Map(mine.members.map((m) => [m.id, m]));
+  for (const m of theirs.members) {
+    const known = members.get(m.id);
+    if (m.id !== myId && (!known || m.updatedAt > known.updatedAt)) members.set(m.id, m);
+  }
+  return { ...mine, members: [...members.values()].slice(0, MAX.members) };
+}
+
+/** The colour the fewest crew members use. */
+export function freeColour(members: CrewMember[]) {
+  const used = (c: number) => members.filter((m) => m.colour === c).length;
+  return [0, 1, 2, 3, 4, 5, 6, 7].reduce((a, b) => (used(b) < used(a) ? b : a), 0);
+}
+
+export const nearestNode = (at: Pin['at'], data: FestivalData) =>
+  [...data.venues, ...data.junctions].reduce((a, b) => (gap(at, b.at) < gap(at, a.at) ? b : a)).id;
+// Only used to choose which path point a pin joins. Walk times always come from the path graph.
+const gap = (a: Pin['at'], b: Pin['at']) => ((a[0] - b[0]) * Math.cos((a[1] * Math.PI) / 180)) ** 2 + (a[1] - b[1]) ** 2;

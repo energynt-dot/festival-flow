@@ -1,0 +1,63 @@
+import { useState } from 'react';
+import { MapView } from '../components/MapView';
+import { ShareCode } from '../components/ShareCode';
+import { Sheet, VenueSelect } from '../components/ui';
+import { db } from '../db';
+import { encodePin, nearestNode, newId } from '../lib/share';
+import { isDark } from '../lib/time';
+import { useApp } from '../state';
+import type { LonLat, Pin } from '../types';
+
+export function Pins({ onScan }: { onScan: () => void }) {
+  const { data, pins, routeAt, now, venues, say } = useApp();
+  const [spot, setSpot] = useState<LonLat | null>(null);
+  const [label, setLabel] = useState('Our camp');
+  const [sharing, setSharing] = useState<Pin | null>(null);
+  const [to, setTo] = useState('amphi');
+  const save = async () => {
+    const pin: Pin = { id: newId(), label: label.trim(), at: spot!, nodeId: nearestNode(spot!, data), createdAt: Date.now() };
+    await db.pins.put(pin);
+    setSpot(null);
+    setSharing(pin);
+  };
+  return (
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <section className="space-y-3">
+        <p className="text-lg font-semibold">Tap the map to drop a pin for your camp or a meeting spot.</p>
+        <MapView data={data} dark={isDark(now)} pins={pins} onTap={setSpot} className="-mx-4 h-[min(58dvh,34rem)] lg:mx-0 lg:h-[calc(100dvh-14rem)] lg:min-h-96 lg:rounded-2xl" />
+      </section>
+      <aside className="space-y-4">
+        <h2 className="text-2xl">Your pins</h2>
+        {pins.length > 0 ? (
+          <>
+            <label className="block"><span className="mb-1 block font-semibold">Walk from each pin to</span><VenueSelect id="pin-to" value={to} onChange={setTo} /></label>
+            <ul>
+              {pins.map((p) => {
+                const route = routeAt(p.nodeId, to, now);
+                return (
+                  <li key={p.id} className="space-y-2 border-t border-line py-3">
+                    <p><b>{p.label}</b>. {route ? `${route.minutes} min to ${venues.get(to)!.name} from the nearest path.` : `No usable path to ${venues.get(to)!.name}.`}</p>
+                    <div className="flex gap-2">
+                      <button className="btn grow" onClick={() => setSharing(p)}>Share</button>
+                      <button className="btn grow" onClick={async () => (await db.pins.delete(p.id), say(`${p.label} deleted.`))}>Delete</button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        ) : <p className="text-soft">No pins yet. They stay on this phone unless you share one.</p>}
+        <button className="btn w-full" onClick={onScan}>Scan or paste a pin</button>
+      </aside>
+      {spot && (
+        <Sheet title="Name this pin" onClose={() => setSpot(null)}>
+          <form className="space-y-4" onSubmit={(e) => (e.preventDefault(), save())}>
+            <input id="pin-label" aria-label="Pin name" className="field" maxLength={24} value={label} onChange={(e) => setLabel(e.target.value)} />
+            <button className="btn btn-main w-full" disabled={!label.trim()}>Save pin</button>
+          </form>
+        </Sheet>
+      )}
+      {sharing && <Sheet title={sharing.label} onClose={() => setSharing(null)}><ShareCode code={encodePin(sharing)} level="M" /></Sheet>}
+    </div>
+  );
+}

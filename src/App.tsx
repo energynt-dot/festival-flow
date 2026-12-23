@@ -1,0 +1,152 @@
+import { useCallback, useEffect, useState } from 'react';
+import { ReadCode } from './components/ReadCode';
+import { Icon } from './components/icons';
+import { Sheet } from './components/ui';
+import { db } from './db';
+import { type Shared, decodeShared } from './lib/share';
+import { festivalDay, isDark } from './lib/time';
+import { Flow } from './screens/Flow';
+import { Lobby } from './screens/Lobby';
+import { PickVenues } from './screens/PickVenues';
+import { Pins } from './screens/Pins';
+import { SettingsSheet } from './screens/SettingsSheet';
+import { Welcome } from './screens/Welcome';
+import { AppContext, enterLobby, updateLobby, useAppData } from './state';
+import type { FestivalData, Pin } from './types';
+
+const TABS = [['lobby', 'Lobby'], ['pick', 'Pick'], ['map', 'Map'], ['pins', 'Pins']] as const;
+type Tab = (typeof TABS)[number][0];
+
+export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
+  const app = useAppData(data);
+  const [tab, setTab] = useState<Tab>('lobby');
+  const [day, setDay] = useState(() => {
+    const today = festivalDay(Date.now());
+    return data.days.includes(today) ? today : data.days[0]!;
+  });
+  const [open, setOpen] = useState<'scan' | 'settings' | null>(null);
+  const [joining, setJoining] = useState<Extract<Shared, { type: 'crew' }> | null>(null);
+  const [offered, setOffered] = useState<Pin | null>(null);
+  const [name, setName] = useState('');
+  const [message, setMessage] = useState('');
+  const say = useCallback((m: string) => setMessage(m), []);
+
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(''), 5000);
+    return () => clearTimeout(timer);
+  }, [message]);
+
+  const theme = app?.settings.theme;
+  const night = theme === 'night' || (theme !== 'day' && isDark(app?.now ?? Date.now()));
+  useEffect(() => {
+    document.documentElement.dataset.mode = night ? 'night' : 'day';
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', night ? '#000000' : '#b3123f');
+  }, [night]);
+
+  const settings = app?.settings;
+  const lobby = app?.lobby ?? null;
+  const receive = useCallback(async (s: Shared) => {
+    setOpen(null);
+    if (s.type === 'pin') return setOffered(s.pin);
+    if (lobby && settings && s.lobby.id === lobby.id) {
+      await updateLobby({ lobby, settings }, s);
+      return say(`${lobby.name} is up to date with that phone. Now show them your code.`);
+    }
+    setName(lobby?.members.find((m) => m.id === settings?.memberId)?.name ?? '');
+    setJoining(s);
+  }, [lobby, settings, say]);
+
+  // Opening a shared link lands here. The code is then removed from the address bar.
+  const ready = Boolean(app);
+  useEffect(() => {
+    if (!ready) return;
+    const read = () => {
+      if (!/^#[cp]\./.test(location.hash)) return;
+      const hash = location.hash;
+      history.replaceState(null, '', location.pathname + location.search);
+      try {
+        void receive(decodeShared(hash, Date.now()));
+      } catch (e) {
+        say((e as Error).message);
+      }
+    };
+    read();
+    addEventListener('hashchange', read);
+    return () => removeEventListener('hashchange', read);
+  }, [ready, receive, say]);
+
+  if (!app) return null;
+  const me = lobby?.members.find((m) => m.id === app.settings.memberId);
+
+  const sheets = (
+    <>
+      {open === 'scan' && <ReadCode onRead={receive} onClose={() => setOpen(null)} />}
+      {joining && (
+        <Sheet title={`Join ${joining.lobby.name}?`} onClose={() => setJoining(null)}>
+          <p>{joining.lobby.members.map((m) => m.name).join(', ') || 'Nobody'} {joining.lobby.members.length === 1 ? 'is' : 'are'} in this crew.{lobby && ` You’ll leave ${lobby.name}. Your picks come with you.`}</p>
+          <form className="space-y-4" onSubmit={async (e) => {
+            e.preventDefault();
+            await enterLobby(app.settings, joining.lobby, name.trim(), lobby);
+            await updateLobby({ lobby: joining.lobby, settings: app.settings }, joining);
+            setJoining(null);
+            say('You’re in. Show them your code so they see you too.');
+          }}>
+            <label className="block"><span className="mb-1 block font-semibold">Your name</span><input id="join-name" className="field" maxLength={24} value={name} onChange={(e) => setName(e.target.value)} /></label>
+            <button className="btn btn-main w-full" disabled={!name.trim()}>Join crew</button>
+          </form>
+        </Sheet>
+      )}
+      {offered && (
+        <Sheet title="Save this pin?" onClose={() => setOffered(null)}>
+          <p className="text-lg"><b>{offered.label}</b></p>
+          <button className="btn btn-main w-full" onClick={async () => {
+            await db.pins.put(offered);
+            setOffered(null);
+            setTab('pins');
+          }}>Save to my map</button>
+        </Sheet>
+      )}
+      {message && <div role="status" className="fixed inset-x-3 bottom-24 z-50 mx-auto max-w-md rounded-xl bg-ink px-4 py-3 font-medium text-bg">{message}</div>}
+    </>
+  );
+
+  if (!lobby || !me) return <><Welcome settings={app.settings} onScan={() => setOpen('scan')} />{sheets}</>;
+
+  return (
+    <AppContext value={{ ...app, lobby, me, day, setDay, say }}>
+      <header className="border-b-2 border-line bg-band pt-[env(safe-area-inset-top)] text-on-band">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+          <div className="min-w-0 grow">
+            <h1 className="text-[1.45rem] md:text-4xl">Where you going to be?</h1>
+            <p className="truncate font-medium">{lobby.name}, {lobby.members.length} {lobby.members.length === 1 ? 'person' : 'people'}</p>
+          </div>
+          <button className="grid size-12 shrink-0 place-items-center rounded-full border-2 border-current" aria-label="Walking and display settings" onClick={() => setOpen('settings')}><Icon name="settings" /></button>
+        </div>
+      </header>
+      {(data.sample || !saved) && (
+        <p className="bg-panel px-4 py-2 text-center text-[15px]">
+          {data.sample && 'Sample times and map. Only venue names are real.'}
+          {!saved && ' This browser won’t let the app save, so picks are lost when you close it.'}
+        </p>
+      )}
+      <main className="mx-auto max-w-6xl px-4 pb-32 pt-4">
+        {tab === 'lobby' && <Lobby onScan={() => setOpen('scan')} onPick={() => setTab('pick')} />}
+        {tab === 'pick' && <PickVenues />}
+        {tab === 'map' && <Flow />}
+        {tab === 'pins' && <Pins onScan={() => setOpen('scan')} />}
+      </main>
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-bg pb-[env(safe-area-inset-bottom)]">
+        <div className="mx-auto grid max-w-lg grid-cols-4">
+          {TABS.map(([id, label]) => (
+            <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => (setTab(id), scrollTo(0, 0))} className={`grid min-h-16 place-items-center content-center gap-0.5 font-semibold ${tab === id ? 'text-brand' : 'text-soft'}`}>
+              <Icon name={id} size={24} />{label}
+            </button>
+          ))}
+        </div>
+      </nav>
+      {open === 'settings' && <SettingsSheet onClose={() => setOpen(null)} />}
+      {sheets}
+    </AppContext>
+  );
+}
