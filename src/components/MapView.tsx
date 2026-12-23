@@ -1,6 +1,7 @@
-import { type PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { type PointerEvent as ReactPointerEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { FestivalData, LonLat, Pin, Venue } from '../types';
-import { kindPath } from './icons';
+import { type Point, type View, frame } from '../lib/viewport';
+import { Icon, kindPath } from './icons';
 
 export interface Trace { key: string; colour: number; line: LonLat[]; broken: boolean; shift: number }
 export interface Marker { key: string; at: LonLat; colour: number; label: string; warn?: boolean }
@@ -21,11 +22,14 @@ interface Props {
 
 const M = 111_320;
 const NONE: never[] = [];
+const MAX_ZOOM = 8;
+/** Pixels a finger can wander and still count as a tap. */
+const TAP_SLOP = 8;
 
 export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE, pins = NONE, me, onTap, className = '' }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 360, h: 420 });
-  const [view, setView] = useState({ zoom: 1, x: 0, y: 0 });
+  const [view, setView] = useState<View>({ zoom: 1, cx: null, cy: 0 });
 
   useEffect(() => {
     const ro = new ResizeObserver(([e]) => e!.contentRect.width && setSize({ w: e!.contentRect.width, h: e!.contentRect.height }));
@@ -47,45 +51,92 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
     };
   }, [data]);
 
-  const k = Math.max(W / size.w, (H + 20) / size.h) / view.zoom; // metres per screen pixel
-  const [vw, vh] = [size.w * k, size.h * k];
-  const clamp = (v: number, span: number, full: number) => (span >= full ? 0 : Math.max(-(full - span) / 2, Math.min((full - span) / 2, v)));
-  const left = W / 2 - vw / 2 + clamp(view.x, vw, W);
-  const top = H / 2 - vh / 2 + clamp(view.y, vh, H + 20);
-  const zoomTo = (f: number) => setView((v) => ({ ...v, zoom: Math.max(1, Math.min(8, v.zoom * f)) }));
+  const { k, left, top, vw, vh, zoom } = frame(view, size, W, H);
 
-  const touches = useRef(new Map<number, { x: number; y: number }>());
-  const moved = useRef(0);
+  // While fingers are down, the drawn map is only moved and stretched, which a phone can do smoothly.
+  // It is redrawn at the new size, with its names laid out afresh, once they lift.
+  const svg = useRef<SVGSVGElement>(null);
+  const live = useRef<View | null>(null);
+  const fingers = useRef(new Map<number, Point>());
+  const travel = useRef(0);
+  const lastTap = useRef({ time: 0, x: 0, y: 0 });
+  const settle = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  /** Zooms by `by` while keeping the place under `from` under `to`. Both are pixels from the map's corner. */
+  const nudge = (from: Point, to: Point, by: number) => {
+    const now = frame(live.current ?? view, size, W, H);
+    const next = Math.max(1, Math.min(MAX_ZOOM, now.zoom * by));
+    const k2 = (now.k * now.zoom) / next;
+    const [x, y] = [now.left + from.x * now.k, now.top + from.y * now.k];
+    live.current = { zoom: next, cx: x - to.x * k2 + (size.w * k2) / 2, cy: y - to.y * k2 + (size.h * k2) / 2 };
+    const f = frame(live.current, size, W, H);
+    svg.current!.style.transform = `translate(${(left - f.left) / f.k}px, ${(top - f.top) / f.k}px) scale(${k / f.k})`;
+  };
+  const redraw = () => {
+    clearTimeout(settle.current);
+    if (!live.current) return;
+    const f = frame(live.current, size, W, H);
+    live.current = null;
+    setView({ zoom: f.zoom, cx: f.left + f.vw / 2, cy: f.top + f.vh / 2 });
+  };
+  useLayoutEffect(() => {
+    if (!live.current) svg.current!.style.transform = '';
+  }, [view]);
+  useEffect(() => () => clearTimeout(settle.current), []);
+
+  const middle = { x: size.w / 2, y: size.h / 2 };
+  const step = (by: number) => (nudge(middle, middle, by), redraw());
+  const spot = (e: { clientX: number; clientY: number }): Point => {
+    const r = box.current!.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+  /** The point between the fingers, and how far apart they are. */
+  const grip = () => {
+    const [a, b] = [...fingers.current.values()];
+    return b ? { at: { x: (a!.x + b.x) / 2, y: (a!.y + b.y) / 2 }, apart: Math.hypot(a!.x - b.x, a!.y - b.y) } : { at: a!, apart: 0 };
+  };
+
   const down = (e: ReactPointerEvent) => {
-    if (!touches.current.size) moved.current = 0;
-    touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.current.size >= 2) return;
+    if (!fingers.current.size) travel.current = 0;
+    else travel.current = 99; // two fingers are never a tap
+    fingers.current.set(e.pointerId, spot(e));
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const move = (e: ReactPointerEvent) => {
-    const was = touches.current.get(e.pointerId);
-    if (!was) return;
-    const is = { x: e.clientX, y: e.clientY };
-    moved.current += Math.hypot(is.x - was.x, is.y - was.y);
-    const other = [...touches.current].find(([id]) => id !== e.pointerId)?.[1];
-    touches.current.set(e.pointerId, is);
-    if (other) {
-      moved.current = 99;
-      zoomTo(Math.hypot(is.x - other.x, is.y - other.y) / Math.max(1, Math.hypot(was.x - other.x, was.y - other.y)));
-    } else {
-      setView((v) => ({
-        ...v,
-        x: clamp(clamp(v.x, vw, W) - (is.x - was.x) * k, vw, W),
-        y: clamp(clamp(v.y, vh, H + 20) - (is.y - was.y) * k, vh, H + 20),
-      }));
-    }
+    if (!fingers.current.has(e.pointerId)) return;
+    const was = grip();
+    fingers.current.set(e.pointerId, spot(e));
+    const is = grip();
+    travel.current += Math.hypot(is.at.x - was.at.x, is.at.y - was.at.y);
+    if (travel.current >= TAP_SLOP) nudge(was.at, is.at, was.apart > 20 && is.apart > 20 ? is.apart / was.apart : 1);
   };
   const up = (e: ReactPointerEvent) => {
-    if (!touches.current.delete(e.pointerId) || e.type === 'pointercancel') return;
-    if (!touches.current.size && moved.current < 8 && onTap) {
-      const r = box.current!.getBoundingClientRect();
-      onTap(back(left + (e.clientX - r.left) * k, top + (e.clientY - r.top) * k));
-    }
+    if (!fingers.current.delete(e.pointerId) || fingers.current.size) return;
+    redraw();
+    if (travel.current >= TAP_SLOP || e.type === 'pointercancel') return;
+    const at = spot(e);
+    if (onTap) return onTap(back(left + at.x * k, top + at.y * k));
+    const again = e.timeStamp - lastTap.current.time < 350 && Math.hypot(at.x - lastTap.current.x, at.y - lastTap.current.y) < 30;
+    lastTap.current = again ? { time: 0, x: 0, y: 0 } : { time: e.timeStamp, ...at };
+    if (again) (nudge(at, at, 2), redraw());
   };
+
+  // React's own wheel handler can't stop the page scrolling, so this one is added by hand.
+  const wheel = useRef<(e: WheelEvent) => void>(() => {});
+  wheel.current = (e) => {
+    e.preventDefault();
+    const at = spot(e);
+    nudge(at, at, Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 250));
+    clearTimeout(settle.current);
+    settle.current = setTimeout(redraw, 150);
+  };
+  useEffect(() => {
+    const el = box.current!;
+    const listen = (e: WheelEvent) => wheel.current(e);
+    el.addEventListener('wheel', listen, { passive: false });
+    return () => el.removeEventListener('wheel', listen);
+  }, []);
 
   const path = (line: LonLat[]) => line.map((p, i) => `${i ? 'L' : 'M'}${xy(p).map((n) => n.toFixed(1)).join(' ')}`).join('');
   const px = (n: number) => n * k;
@@ -99,7 +150,7 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
       if (!v.at || seen.has(v.at.join())) continue;
       const [x, y] = xy(v.at);
       const mine = stops.filter((s) => s.at.join() === v.at!.join());
-      seen.set(v.at.join(), { v, name: v.mapLabel ?? v.name.replace(' (Tinlids)', ''), x, y, r: v.big || mine.length || view.zoom >= 2 ? 11 : 5, mine });
+      seen.set(v.at.join(), { v, name: v.mapLabel ?? v.name.replace(' (Tinlids)', ''), x, y, r: v.big || mine.length || zoom >= 2 ? 11 : 5, mine });
     }
     const list = [...seen.values()].sort((a, b) => +!!b.mine.length - +!!a.mine.length || +b.v.big - +a.v.big);
     type Box = [number, number, number, number];
@@ -127,13 +178,14 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
       if (label) taken.push(label.box);
       return [{ ...spot, label }];
     });
-  }, [data, stops, xy, k, W, H, view.zoom]);
+  }, [data, stops, xy, k, W, H, zoom]);
 
   return (
     <div ref={box} className={`relative overflow-hidden bg-bg ${className}`}>
       <svg
+        ref={svg}
         width={size.w} height={size.h} viewBox={`${left} ${top} ${vw} ${vh}`}
-        className="absolute inset-0 touch-none select-none"
+        className="absolute inset-0 origin-top-left touch-none select-none overflow-visible"
         role="img" aria-label="Festival map"
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       >
@@ -187,8 +239,9 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
         })}
       </svg>
       <div className="absolute bottom-3 left-2 grid gap-1.5">
-        <button className="btn size-11 p-0 text-xl" aria-label="Zoom in" onClick={() => zoomTo(1.5)}>+</button>
-        <button className="btn size-11 p-0 text-xl" aria-label="Zoom out" onClick={() => zoomTo(1 / 1.5)}>−</button>
+        <button className="btn size-11 p-0 text-xl" aria-label="Zoom in" disabled={zoom >= MAX_ZOOM} onClick={() => step(1.6)}>+</button>
+        <button className="btn size-11 p-0 text-xl" aria-label="Zoom out" disabled={zoom <= 1} onClick={() => step(1 / 1.6)}>−</button>
+        {zoom > 1 && <button className="btn size-11 p-0" aria-label="Show the whole map" onClick={() => setView({ zoom: 1, cx: null, cy: 0 })}><Icon name="fit" /></button>}
       </div>
     </div>
   );
