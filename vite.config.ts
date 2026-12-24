@@ -20,8 +20,8 @@ export default defineConfig(({ mode }) => ({
           includeAssets: ['icon.svg', 'apple-touch-icon.png'],
           workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,webmanifest}'] },
           manifest: {
-            name: 'Where You Going to Be',
-            short_name: 'Where You',
+            name: 'Feeling I Might…',
+            short_name: 'I Might…',
             description: 'Pick venues with your crew, see the day on a map and check the walk. Works offline.',
             theme_color: '#b3123f',
             background_color: '#000000',

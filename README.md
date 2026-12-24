@@ -1,4 +1,4 @@
-# Where You Going to Be (Festival Flow)
+# Feeling I Might… (Festival Flow)
 
 A crew planner for Woodford Folk Festival that works with no signal. The project rules are in [CLAUDE.md](CLAUDE.md).
 

@@ -124,7 +124,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
       <header className="border-b-2 border-line bg-band pt-[env(safe-area-inset-top)] text-on-band">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <div className="min-w-0 grow">
-            <h1 className="text-[1.45rem] md:text-4xl">Where you going to be?</h1>
+            <h1 className="text-[1.45rem] md:text-4xl">Feeling I might…</h1>
             <p className="truncate font-medium">{lobby.name}, {lobby.members.length} {lobby.members.length === 1 ? 'person' : 'people'}</p>
           </div>
           <button className="grid size-12 shrink-0 place-items-center rounded-full border-2 border-current" aria-label="Walking and display settings" onClick={() => setOpen('settings')}><Icon name="settings" /></button>
