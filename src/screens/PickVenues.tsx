@@ -42,7 +42,7 @@ function OwnPlan({ onClose }: { onClose: () => void }) {
 }
 
 const BookLink = ({ to, children }: { to: string; children: string }) => (
-  <a href={to} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">{children} (needs signal)</a>
+  <a href={to} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">{children} (needs internet)</a>
 );
 
 interface RowProps { e: Event; venue: string; time: string; picked: boolean; going: CrewMember[]; note: string; level: 'bad' | 'tight' | 'ok'; onToggle: (id: string) => void }
