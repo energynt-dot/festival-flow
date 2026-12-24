@@ -105,6 +105,8 @@ export const togglePick = (s: Mine, pick: Pick) =>
     me.picks = without.length < me.picks.length ? without : [...me.picks, pick];
   });
 
+export const rename = (s: Mine, name: string) => changeMe(s, (me) => void (me.name = name));
+
 export const saveSettings = (change: Partial<Settings>) => db.settings.update('me', change);
 
 export async function checkIn(s: Mine, venueId: string, hours: number) {

@@ -30,9 +30,9 @@ export function demoCrew(data: FestivalData, myId: string, now: number): CrewLob
     id: 'sample',
     name: 'Sample crew',
     members: [
-      member(myId, 'You', 0, ['yoga', 'talks', 'circus', 'music', 'music'], true),
-      member('asha', 'Asha', 1, ['kids', 'arts', 'talks', 'music', 'circus'], false),
-      member('theo', 'Theo', 2, ['music', 'music', 'arts', 'music', 'music', 'music'], false),
+      member(myId, 'You 🦘', 0, ['yoga', 'talks', 'circus', 'music', 'music'], true),
+      member('asha', 'Asha 🦜', 1, ['kids', 'arts', 'talks', 'music', 'circus'], false),
+      member('theo', 'Theo 🐙', 2, ['music', 'music', 'arts', 'music', 'music', 'music'], false),
     ],
   };
 }

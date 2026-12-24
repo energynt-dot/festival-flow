@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ReadCode } from './components/ReadCode';
+import { ProfileFields } from './components/ProfileFields';
 import { Icon } from './components/icons';
 import { Sheet } from './components/ui';
 import { db } from './db';
+import { type Profile, freshProfile, joinName, randomAvatar, splitName } from './lib/profile';
 import { type Shared, decodeShared } from './lib/share';
 import { festivalDay, isDark } from './lib/time';
 import { Flow } from './screens/Flow';
@@ -28,7 +30,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
   const [open, setOpen] = useState<'scan' | 'settings' | null>(null);
   const [joining, setJoining] = useState<Extract<Shared, { type: 'crew' }> | null>(null);
   const [offered, setOffered] = useState<Pin | null>(null);
-  const [name, setName] = useState('');
+  const [profile, setProfile] = useState<Profile>({ name: '', avatar: null });
   const [message, setMessage] = useState('');
   const say = useCallback((m: string) => setMessage(m), []);
 
@@ -54,7 +56,9 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
       await updateLobby({ lobby, settings }, s);
       return say(`${lobby.name} is up to date with that phone.${live ? '' : ' Now show them your code.'}`);
     }
-    setName(lobby?.members.find((m) => m.id === settings?.memberId)?.name ?? '');
+    const mine = lobby?.members.find((m) => m.id === settings?.memberId);
+    const before = mine && splitName(mine.name);
+    setProfile(before ? { ...before, avatar: before.avatar ?? randomAvatar() } : freshProfile());
     setJoining(s);
   }, [lobby, settings, live, say]);
 
@@ -89,13 +93,13 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
           {LIVE_URL && joining.lobby.key && <p className="text-soft">This crew uses live updates. Your name, picks and check-ins go to everyone with the crew’s link when you have signal.</p>}
           <form className="space-y-4" onSubmit={async (e) => {
             e.preventDefault();
-            await enterLobby(app.settings, joining.lobby, name.trim(), lobby);
+            await enterLobby(app.settings, joining.lobby, joinName(profile), lobby);
             await updateLobby({ lobby: joining.lobby, settings: app.settings }, joining);
             setJoining(null);
             say(LIVE_URL && joining.lobby.key && app.settings.live !== false ? 'You’re in. They’ll see you once you have signal.' : 'You’re in. Show them your code so they see you too.');
           }}>
-            <label className="block"><span className="mb-1 block font-semibold">Your name</span><input id="join-name" className="field" maxLength={24} value={name} onChange={(e) => setName(e.target.value)} /></label>
-            <button className="btn btn-main w-full" disabled={!name.trim()}>Join crew</button>
+            <ProfileFields id="join-name" value={profile} onChange={setProfile} />
+            <button className="btn btn-main w-full" disabled={!profile.name.trim()}>Join crew</button>
           </form>
         </Sheet>
       )}

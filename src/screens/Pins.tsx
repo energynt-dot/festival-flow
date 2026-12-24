@@ -3,6 +3,7 @@ import { MapView } from '../components/MapView';
 import { ShareCode } from '../components/ShareCode';
 import { Sheet, VenueSelect } from '../components/ui';
 import { db } from '../db';
+import { splitName } from '../lib/profile';
 import { encodePin, nearestNode, newId } from '../lib/share';
 import { isDark } from '../lib/time';
 import { useApp } from '../state';
@@ -10,7 +11,7 @@ import type { LonLat, Pin } from '../types';
 
 export function Pins({ onScan }: { onScan: () => void }) {
   const { data, pins, routeAt, now, venues, say, live, lobby, plans } = useApp();
-  const from = (p: Pin) => plans.find((x) => x.member.id === p.by)?.member.name ?? 'your crew';
+  const from = (p: Pin) => splitName(plans.find((x) => x.member.id === p.by)?.member.name ?? 'your crew').name;
   const [spot, setSpot] = useState<LonLat | null>(null);
   const [label, setLabel] = useState('Meet here');
   const [sharing, setSharing] = useState<Pin | null>(null);

@@ -1,15 +1,17 @@
 import { useState } from 'react';
+import { ProfileFields } from '../components/ProfileFields';
 import { db } from '../db';
 import { demoCrew } from '../lib/demo';
 import { newKey } from '../lib/live';
+import { type Profile, freshProfile, joinName } from '../lib/profile';
 import { newId } from '../lib/share';
 import { LIVE_URL, enterLobby, saveSettings } from '../state';
 import type { FestivalData, Settings } from '../types';
 
 export function Welcome({ data, settings, onScan }: { data: FestivalData; settings: Settings; onScan: () => void }) {
-  const [name, setName] = useState('');
+  const [profile, setProfile] = useState<Profile>(freshProfile);
   const [crew, setCrew] = useState('');
-  const start = () => enterLobby(settings, { id: newId(), name: crew.trim(), members: [], ...(LIVE_URL && { key: newKey() }) }, name.trim(), null);
+  const start = () => enterLobby(settings, { id: newId(), name: crew.trim(), members: [], ...(LIVE_URL && { key: newKey() }) }, joinName(profile), null);
   const sample = async () => {
     await db.lobbies.put(demoCrew(data, settings.memberId, Date.now()));
     await saveSettings({ lobbyId: 'sample' });
@@ -30,11 +32,11 @@ export function Welcome({ data, settings, onScan }: { data: FestivalData; settin
         </div>
         <div className="space-y-4 rounded-2xl border-2 border-line bg-bg p-5 text-ink">
           <form className="space-y-4" onSubmit={(e) => (e.preventDefault(), start())}>
-            <label className="block"><span className="mb-1 block font-semibold">Your name</span>
-              <input id="my-name" className="field" value={name} maxLength={24} onChange={(e) => setName(e.target.value)} autoComplete="given-name" /></label>
+            <ProfileFields id="my-name" value={profile} onChange={setProfile} />
             <label className="block"><span className="mb-1 block font-semibold">Crew name</span>
               <input id="crew-name" className="field" value={crew} maxLength={24} onChange={(e) => setCrew(e.target.value)} autoComplete="off" /></label>
-            <button className="btn btn-main w-full" disabled={!name.trim() || !crew.trim()}>Start a crew</button>
+            <p className="text-[15px] text-soft">No account, email, phone number or photo needed.</p>
+            <button className="btn btn-main w-full" disabled={!profile.name.trim() || !crew.trim()}>Start a crew</button>
             {LIVE_URL && <p className="text-[15px] text-soft">With signal, your crew’s changes update live. They’re locked so only people with your crew’s link can read them. You can turn this off in settings.</p>}
           </form>
           <button className="btn w-full" onClick={onScan}>Join with a code</button>

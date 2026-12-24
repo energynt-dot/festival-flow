@@ -4,6 +4,7 @@ import { KIND_NAME, KindIcon } from '../components/icons';
 import { DayTabs, Dot, Sheet, VenueSelect } from '../components/ui';
 import { type Stop, fitCandidate } from '../lib/clash';
 import { BOOKING, costText, matches } from '../lib/programme';
+import { face, splitName } from '../lib/profile';
 import type { CostFilter } from '../lib/programme';
 import { MIN, atTime, clock, dayLabel, festivalDay } from '../lib/time';
 import { onDay, togglePick, useApp } from '../state';
@@ -60,7 +61,7 @@ const Row = memo(function Row({ e, venue, time, picked, going, note, level, onTo
         {e.bookOnline && <BookLink to={BOOKING.workshops}>Check places and book</BookLink>}
         {e.note && <p className="text-[15px] text-soft">{e.note}</p>}
         {note && <p className={`mt-1 text-[15px] ${level === 'bad' ? 'inline-block rounded bg-warn px-1.5 py-0.5 font-medium text-on-warn' : level === 'tight' ? 'font-semibold' : 'text-soft'}`}>{note}</p>}
-        {going.length > 0 && <p className="mt-1.5 flex gap-1" aria-label={`Going: ${going.map((m) => m.name).join(', ')}`}>{going.map((m) => <Dot key={m.id} colour={m.colour}>{m.name[0]}</Dot>)}</p>}
+        {going.length > 0 && <p className="mt-1.5 flex gap-1" aria-label={`Going: ${going.map((m) => splitName(m.name).name).join(', ')}`}>{going.map((m) => <Dot key={m.id} colour={m.colour}>{face(m.name)}</Dot>)}</p>}
       </div>
       <button aria-pressed={picked} aria-label={`${picked ? 'Picked' : 'Pick'} ${e.title}`} onClick={() => onToggle(e.id)} className={`btn min-w-20 shrink-0 px-3 ${picked ? 'btn-main' : ''}`}>{picked ? 'Picked' : 'Pick'}</button>
     </li>

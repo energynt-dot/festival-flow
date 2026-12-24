@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { DayPlan, LegNote, isClash } from '../components/DayPlan';
+import { ProfileFields } from '../components/ProfileFields';
 import { ShareCode } from '../components/ShareCode';
 import { Choice, DayTabs, Dot, Sheet, VenueSelect } from '../components/ui';
 import { CHECK_INS_END } from '../lib/checkins';
+import { type Profile, face, joinName, randomAvatar, splitName } from '../lib/profile';
 import { encodeCrew } from '../lib/share';
 import { clock, dayStart, festivalDay } from '../lib/time';
-import { LIVE_URL, checkIn, checkOut, onDay, turnOnLive, useApp } from '../state';
+import { LIVE_URL, checkIn, checkOut, onDay, rename, turnOnLive, useApp } from '../state';
 
 const HOUR_PX = 58;
 
@@ -28,7 +30,7 @@ function Board({ onOpen }: { onOpen: (memberId: string) => void }) {
         <span />
         {rows.map((r) => (
           <button key={r.member.id} onClick={() => onOpen(r.member.id)} className="mx-0.5 mb-2 min-h-11 truncate rounded-lg px-2 font-bold" style={{ background: `var(--m${r.member.colour})`, color: 'var(--on-m)' }}>
-            {r.member.name}
+            {splitName(r.member.name).avatar} {splitName(r.member.name).name}
           </button>
         ))}
         <div className="relative" style={{ height: (to - from) * HOUR_PX + 20 }}>
@@ -45,7 +47,7 @@ function Board({ onOpen }: { onOpen: (memberId: string) => void }) {
               return (
                 <button key={s.key} onClick={() => onOpen(r.member.id)} className={`absolute inset-x-0.5 overflow-hidden rounded-md border-l-[6px] px-1.5 ${s.dropIn ? 'z-0 border-dashed bg-bg' : 'bg-panel'} text-left text-[14px] font-semibold leading-[1.15]`}
                   style={{ top: y(s.start), height, borderColor: `var(--m${r.member.colour})`, ...(bad && { background: 'var(--warn)', color: 'var(--on-warn)' }) }}
-                  aria-label={`${r.member.name}: ${venues.get(s.venueId)!.name}, ${clock(s.start)} to ${clock(s.end)}${bad ? ', clash' : ''}`}>
+                  aria-label={`${splitName(r.member.name).name}: ${venues.get(s.venueId)!.name}, ${clock(s.start)} to ${clock(s.end)}${bad ? ', clash' : ''}`}>
                   {venues.get(s.venueId)!.name}
                   {height > 48 && <span className="block text-[13px] font-normal">{clock(s.start)}</span>}
                 </button>
@@ -56,6 +58,34 @@ function Board({ onOpen }: { onOpen: (memberId: string) => void }) {
         ))}
       </div>
     </div>
+  );
+}
+
+/** Your avatar and name, and the way to change them. */
+function Me() {
+  const app = useApp();
+  const now = splitName(app.me.name);
+  const [draft, setDraft] = useState<Profile | null>(null);
+  return (
+    <>
+      <button className="flex min-h-14 w-full items-center gap-3 rounded-lg bg-panel px-3 py-2 text-left" onClick={() => setDraft({ ...now, avatar: now.avatar ?? randomAvatar() })}>
+        <span className="grid size-10 shrink-0 place-items-center rounded-full text-[22px] font-bold leading-none" style={{ background: `var(--m${app.me.colour})`, color: 'var(--on-m)' }}>{face(app.me.name)}</span>
+        <span className="min-w-0 grow truncate text-lg font-bold">{now.name}</span>
+        <span className="shrink-0 font-semibold text-brand underline underline-offset-4">{now.avatar ? 'Change' : 'Go undercover'}</span>
+      </button>
+      {draft && (
+        <Sheet title="Your avatar and name" onClose={() => setDraft(null)}>
+          <form className="space-y-4" onSubmit={async (e) => {
+            e.preventDefault();
+            await rename(app, joinName(draft));
+            setDraft(null);
+          }}>
+            <ProfileFields id="profile-name" value={draft} onChange={setDraft} />
+            <button className="btn btn-main w-full" disabled={!draft.name.trim()}>Save</button>
+          </form>
+        </Sheet>
+      )}
+    </>
   );
 }
 
@@ -76,8 +106,8 @@ function CheckIns() {
             const m = plans.find((p) => p.member.id === c.id)?.member;
             return m && (
               <li key={c.id} className="flex items-center gap-3">
-                <Dot colour={m.colour}>{m.name[0]}</Dot>
-                <span><b>{m.name}</b> at {venues.get(c.venueId)!.name}, {clock(c.at)}. Disappears {clock(c.expiresAt)}.</span>
+                <Dot colour={m.colour}>{face(m.name)}</Dot>
+                <span><b>{splitName(m.name).name}</b> at {venues.get(c.venueId)!.name}, {clock(c.at)}. Disappears {clock(c.expiresAt)}.</span>
               </li>
             );
           })}
@@ -136,6 +166,7 @@ export function Lobby({ onScan, onPick }: { onScan: () => void; onPick: () => vo
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <section className="space-y-4">
+        <Me />
         <DayTabs />
         {clashes.length > 0 && (
           <div className="space-y-2">
@@ -167,7 +198,7 @@ export function Lobby({ onScan, onPick }: { onScan: () => void; onPick: () => vo
         </Sheet>
       )}
       {opened && openedDay && (
-        <Sheet title={`${opened.member.name}’s day`} onClose={() => setOpenId(null)}>
+        <Sheet title={`${splitName(opened.member.name).name}’s day`} onClose={() => setOpenId(null)}>
           {openedDay.stops.length ? <DayPlan {...openedDay} colour={opened.member.colour} /> : <p>No picks for this day yet.</p>}
           {opened.unknown > 0 && <p className="text-soft">{opened.unknown} of their picks are not in this phone’s programme.</p>}
         </Sheet>

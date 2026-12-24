@@ -6,6 +6,7 @@ import { DayTabs, Dot } from '../components/ui';
 import { whereAt } from '../lib/clash';
 import { type Fix, pollGps } from '../lib/gps';
 import { routeLine } from '../lib/graph';
+import { face, splitName } from '../lib/profile';
 import { MIN, clock, dayStart, festivalDay, isDark } from '../lib/time';
 import { onDay, useApp } from '../state';
 
@@ -70,14 +71,14 @@ export function Flow() {
         <div role="group" aria-label="Whose day" className="scroller -mx-4 flex gap-1.5 px-4">
           {plans.map(({ member: m }) => (
             <button key={m.id} aria-pressed={who === m.id} onClick={() => setWho(m.id)} className={`flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 font-semibold ${who === m.id ? 'bg-ink text-bg' : 'bg-panel'}`}>
-              <Dot colour={m.colour}>{m.name[0]}</Dot>{m.name}
+              <Dot colour={m.colour}>{face(m.name)}</Dot>{splitName(m.name).name}
             </button>
           ))}
           {plans.length > 1 && <button aria-pressed={who === 'all'} onClick={() => setWho('all')} className={`min-h-11 shrink-0 rounded-lg px-4 font-semibold ${who === 'all' ? 'bg-ink text-bg' : 'bg-panel'}`}>Everyone</button>}
         </div>
         <MapView
           data={data} dark={isDark(t)} traces={traces} stops={stops} pins={pins} me={data.surveyed ? fix?.at : null}
-          people={places.flatMap(({ r, w }) => (w.at ? [{ key: r.member.id, at: w.at, colour: r.member.colour, label: r.member.name[0]! }] : []))}
+          people={places.flatMap(({ r, w }) => (w.at ? [{ key: r.member.id, at: w.at, colour: r.member.colour, label: face(r.member.name) }] : []))}
           className="-mx-4 h-[clamp(20rem,calc(100dvh-24.5rem),34rem)] lg:mx-0 lg:h-[calc(100dvh-20rem)] lg:min-h-96 lg:rounded-2xl"
         />
         <div className="flex items-center gap-3">
@@ -88,7 +89,7 @@ export function Flow() {
         </div>
         <ul className="min-h-7 space-y-1">
           {places.map(({ r, w }) => (
-            <li key={r.member.id}><b>{r.member.name}</b> {w.state === 'walking' ? 'walking to' : w.state === 'waiting' ? 'free, next at' : 'at'} {venues.get(w.stop.venueId)!.name}{w.state === 'waiting' && `, ${clock(w.stop.start)}`}</li>
+            <li key={r.member.id}><b>{splitName(r.member.name).name}</b> {w.state === 'walking' ? 'walking to' : w.state === 'waiting' ? 'free, next at' : 'at'} {venues.get(w.stop.venueId)!.name}{w.state === 'waiting' && `, ${clock(w.stop.start)}`}</li>
           ))}
         </ul>
         <p className="text-soft">These are plans, not live locations. {data.edges.some((e) => e.stepFree === false) && 'Dotted paths have steps. '}A broken trace is a walk that won’t fit.</p>
@@ -99,7 +100,7 @@ export function Flow() {
       <aside className="space-y-3">
         {one ? (
           <>
-            <h2 className="text-2xl">{one.member.id === me.id ? 'Your day' : `${one.member.name}’s day`}</h2>
+            <h2 className="text-2xl">{one.member.id === me.id ? 'Your day' : `${splitName(one.member.name).name}’s day`}</h2>
             {one.stops.length ? <DayPlan stops={one.stops} legs={one.legs} colour={one.member.colour} /> : <p className="text-soft">No picks for this day yet, so there is nothing to trace.</p>}
           </>
         ) : <p className="text-soft">Choose one person to see their numbered stops.</p>}
