@@ -89,9 +89,9 @@ const blob = (cx, cy, rx, ry, seed) => Array.from({ length: 25 }, (_, i) => {
   return ll([cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w]);
 });
 const feature = (type, coordinates, properties) => ({ type: 'Feature', geometry: { type, coordinates }, properties });
-const area = (id, kind, ring) => feature('Polygon', [ring], { layer: 'area', id, kind });
-const path = (id, from, to, pts, kind) => feature('LineString', pts.map(ll), {
-  layer: 'path', id, from, to, kind, distanceM: Math.max(1, Math.round(metres(pts))), slopePct: null, surface: null, mud: null, lit: null, stepFree: null,
+const area = (id, kind, ring, extra) => feature('Polygon', [ring], { layer: 'area', id, kind, ...extra });
+const path = (id, from, to, pts, kind, extra) => feature('LineString', pts.map(ll), {
+  layer: 'path', id, from, to, kind, distanceM: Math.max(1, Math.round(metres(pts))), slopePct: null, surface: null, mud: null, lit: null, stepFree: null, ...extra,
 });
 
 const ground = [[180, 640], [330, 610], [520, 400], [700, 300], [1040, 280], [1190, 330], [1330, 640], [1385, 900], [1340, 1400], [1330, 1750], [1290, 1985], [900, 1985], [860, 1780], [890, 1560], [740, 1250], [620, 1080], [420, 1010], [200, 900]];
@@ -99,13 +99,13 @@ const outline = (pts) => smooth([...pts, pts[0]].map(toPrecinct)).map(ll);
 const slug = (name) => name.toLowerCase().replaceAll(' ', '-');
 const map = {
   type: 'FeatureCollection',
-  version: 3,
+  version: 4,
   surveyed: false,
   note: 'Traced by eye from the printed 2026/27 precinct and camping maps. Coordinates sit near Woodford but are not matched to the real site. null means the printed map does not say.',
   features: [
-    area('camp-ground', 'ground', outline(campGround)),
-    ...campgrounds.map(([name, ...pts]) => feature('Polygon', [outline(pts)], { layer: 'area', id: slug(name), kind: 'camp', name })),
-    ...campWater.map(([id, ...pts]) => area(id, 'water', outline(pts))),
+    area('camp-ground', 'ground', outline(campGround), { camp: true }),
+    ...campgrounds.map(([name, ...pts]) => feature('Polygon', [outline(pts)], { layer: 'area', id: slug(name), kind: 'camp', name, camp: true })),
+    ...campWater.map(([id, ...pts]) => area(id, 'water', outline(pts), { camp: true })),
     area('ground', 'ground', smooth([...ground, ground[0]]).map(ll)),
     area('lake-gkula', 'water', blob(1120, 1955, 72, 32, 1)),
     area('pond', 'water', blob(935, 975, 42, 45, 2)),
@@ -114,7 +114,7 @@ const map = {
     ...[[720, 450, 42, 34], [640, 610, 62, 50], [440, 900, 48, 34], [690, 960, 40, 52], [1240, 760, 38, 90], [1000, 1100, 28, 26], [1270, 1000, 22, 80], [1020, 1370, 14, 34], [880, 1640, 26, 60], [1150, 1430, 24, 22], [1290, 1610, 26, 52], [530, 640, 40, 26]].map(
       ([x, y, rx, ry], i) => area(`trees${i}`, 'trees', blob(x, y, rx, ry, i)),
     ),
-    ...allLanes.map(([from, to, ...bends]) => path(`${from}-${to}`, from, to, smooth([at[from], ...bends, at[to]]), 'lane')),
+    ...allLanes.map(([from, to, ...bends]) => path(`${from}-${to}`, from, to, smooth([at[from], ...bends, at[to]]), 'lane', (from in camp || to in camp) && { camp: true })),
     ...Object.entries(doors).flatMap(([id, ends]) => ends.map((end) => path(`${end}-${id}`, end, id, [at[end], at[id]], 'door'))),
     ...Object.entries({ ...junctions, ...camp }).map(([id, p]) => feature('Point', ll(p), { layer: 'junction', id })),
     ...venues.map((v) => ({ type: 'Feature', geometry: at[v.id] ? { type: 'Point', coordinates: ll(at[v.id]) } : null, properties: { layer: 'venue', ...v } })),

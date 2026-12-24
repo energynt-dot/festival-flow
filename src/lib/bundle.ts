@@ -28,7 +28,7 @@ export function readBundle(): FestivalData {
       const { layer: _, ...rest } = f.properties;
       return { ...rest, line: f.geometry!.coordinates } as unknown as PathEdge;
     }),
-    areas: layer('area').map((f) => ({ id: f.properties.id, kind: f.properties.kind as Area['kind'], ...(f.properties.name ? { name: f.properties.name as string } : {}), ring: (f.geometry!.coordinates as LonLat[][])[0]! })),
+    areas: layer('area').map((f) => ({ id: f.properties.id, kind: f.properties.kind as Area['kind'], ...(f.properties.camp ? { camp: true } : {}), ...(f.properties.name ? { name: f.properties.name as string } : {}), ring: (f.geometry!.coordinates as LonLat[][])[0]! })),
     untimed: programmeJson.untimed,
     extras: programmeJson.extras,
   };

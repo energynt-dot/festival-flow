@@ -54,6 +54,8 @@ export interface PathEdge {
   stepFree: boolean | null;
   /** A lane on the map, or the last few steps to a venue. */
   kind: 'lane' | 'door';
+  /** Outside the festival zone, on the way to a campground. */
+  camp?: boolean;
   line: LonLat[];
 }
 
@@ -110,6 +112,8 @@ export interface Settings {
   pace: Pace;
   stepFreeOnly: boolean;
   bufferMin: number;
+  /** The map shows the campgrounds as well as the festival zone. */
+  camping?: boolean;
   /** False: this phone sends and receives nothing by itself. */
   live?: boolean;
   /** Crews you left that haven't been told yet. */
@@ -119,6 +123,8 @@ export interface Settings {
 export interface Area {
   id: string;
   kind: 'ground' | 'water' | 'trees' | 'camp';
+  /** Outside the festival zone. Only drawn while camping is on. */
+  camp?: boolean;
   /** Campgrounds only. */
   name?: string;
   ring: LonLat[];

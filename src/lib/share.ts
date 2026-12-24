@@ -77,7 +77,7 @@ export function decodeShared(input: string, now: number): Shared {
   } catch {
     return fail();
   }
-  if (body[0] !== VERSION) throw new Error('That code came from a different version of the app. Update both phones when you have signal.');
+  if (body[0] !== VERSION) throw new Error('That code came from a different version of the app. Update both phones when you have internet.');
 
   if (found[1] === 'p') {
     const [, label, lon, lat, nodeId] = body;

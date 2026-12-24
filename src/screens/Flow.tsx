@@ -8,10 +8,10 @@ import { type Fix, pollGps } from '../lib/gps';
 import { routeLine } from '../lib/graph';
 import { face, splitName } from '../lib/profile';
 import { MIN, clock, dayStart, festivalDay, isDark } from '../lib/time';
-import { onDay, useApp } from '../state';
+import { onDay, saveSettings, useApp } from '../state';
 
 export function Flow() {
-  const { data, plans, me, day, venues, pins, now, say } = useApp();
+  const { data, plans, me, day, venues, pins, now, say, settings } = useApp();
   const [who, setWho] = useState<string>(me.id);
   const [playing, setPlaying] = useState(false);
   const rows = useMemo(() => plans.map((p) => ({ ...p, ...onDay(p, day) })), [plans, day]);
@@ -77,7 +77,7 @@ export function Flow() {
           {plans.length > 1 && <button aria-pressed={who === 'all'} onClick={() => setWho('all')} className={`min-h-11 shrink-0 rounded-lg px-4 font-semibold ${who === 'all' ? 'bg-ink text-bg' : 'bg-panel'}`}>Everyone</button>}
         </div>
         <MapView
-          data={data} dark={isDark(t)} traces={traces} stops={stops} pins={pins} me={data.surveyed ? fix?.at : null}
+          data={data} dark={isDark(t)} camping={settings.camping ?? false} onCamping={(camping) => saveSettings({ camping })} traces={traces} stops={stops} pins={pins} me={data.surveyed ? fix?.at : null}
           people={places.flatMap(({ r, w }) => (w.at ? [{ key: r.member.id, at: w.at, colour: r.member.colour, label: face(r.member.name) }] : []))}
           className="-mx-4 h-[clamp(20rem,calc(100dvh-24.5rem),34rem)] lg:mx-0 lg:h-[calc(100dvh-20rem)] lg:min-h-96 lg:rounded-2xl"
         />

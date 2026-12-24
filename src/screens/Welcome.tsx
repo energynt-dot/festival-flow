@@ -21,7 +21,7 @@ export function Welcome({ data, settings, onScan }: { data: FestivalData; settin
       <div className="mx-auto grid max-w-5xl gap-8 px-5 pb-10 pt-[max(3rem,env(safe-area-inset-top))] md:grid-cols-2 md:items-center md:pt-20">
         <div>
           <h1 className="text-[clamp(2.75rem,13vw,5rem)] leading-[0.98]">Feeling I might…</h1>
-          <p className="mt-4 max-w-[34ch] text-lg">Pick venues by time with your crew at Woodford. See the day on a map, and know if you can walk it. Works with no signal.</p>
+          <p className="mt-4 max-w-[34ch] text-lg">Pick venues by time with your crew at Woodford. See the day on a map, and know if you can walk it. Works with no internet.</p>
           <svg viewBox="0 0 400 120" className="mt-6 w-full max-w-md" aria-hidden>
             <path d="M20 96C90 96 90 30 165 40s70 60 130 40 40-50 80-54" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeDasharray="1 16" />
             {[[20, 96, '1'], [165, 40, '2'], [295, 80, '3']].map(([x, y, n]) => (
@@ -37,7 +37,7 @@ export function Welcome({ data, settings, onScan }: { data: FestivalData; settin
               <input id="crew-name" className="field" value={crew} maxLength={24} onChange={(e) => setCrew(e.target.value)} autoComplete="off" /></label>
             <p className="text-[15px] text-soft">No account, email, phone number or photo needed.</p>
             <button className="btn btn-main w-full" disabled={!profile.name.trim() || !crew.trim()}>Start a crew</button>
-            {LIVE_URL && <p className="text-[15px] text-soft">With signal, your crew’s changes update live. They’re locked so only people with your crew’s link can read them. You can turn this off in settings.</p>}
+            {LIVE_URL && <p className="text-[15px] text-soft">With internet, your crew’s changes update live. They’re locked so only people with your crew’s link can read them. You can turn this off in settings.</p>}
           </form>
           <button className="btn w-full" onClick={onScan}>Join with a code</button>
           <button className="min-h-11 w-full font-semibold underline underline-offset-4" onClick={sample}>Look around with a sample crew</button>

@@ -17,7 +17,10 @@ interface Props {
   pins?: Pin[];
   me?: LonLat | null;
   onTap?: (at: LonLat) => void;
-  /** Move to this outline. A new one moves the map again. */
+  /** Show the campgrounds too, not only the festival zone. */
+  camping: boolean;
+  onCamping: (on: boolean) => void;
+  /** While camping is on, move to this outline. A new one moves the map again. */
   focus?: LonLat[] | null;
   className?: string;
 }
@@ -29,9 +32,10 @@ const CLOSEST = 8;
 /** Pixels a finger can wander and still count as a tap. */
 const TAP_SLOP = 8;
 
-export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE, pins = NONE, me, onTap, focus, className = '' }: Props) {
+export function MapView({ data, dark, camping, onCamping, traces = NONE, stops = NONE, people = NONE, pins = NONE, me, onTap, focus, className = '' }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 360, h: 420 });
+  const live = useRef<View | null>(null); // where the fingers have moved it to
   const [view, setView] = useState<View | null>(null); // null is all the stages
 
   useEffect(() => {
@@ -40,9 +44,12 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
     return () => ro.disconnect();
   }, []);
 
-  // Longitude and latitude to metres from the top left of the site.
+  const areas = useMemo(() => data.areas.filter((a) => camping || !a.camp), [data, camping]);
+  const edges = useMemo(() => data.edges.filter((e) => camping || !e.camp), [data, camping]);
+
+  // Longitude and latitude to metres from the top left of what is shown.
   const { xy, back, W, H } = useMemo(() => {
-    const pts = data.areas.flatMap((a) => a.ring);
+    const pts = areas.flatMap((a) => a.ring);
     const [west, east] = [Math.min(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[0]))];
     const [south, north] = [Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[1]))];
     const kx = M * Math.cos((north * Math.PI) / 180);
@@ -52,7 +59,7 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
       W: (east - west) * kx,
       H: (north - south) * M,
     };
-  }, [data]);
+  }, [areas]);
 
   const fitted = (ring: LonLat[]) => {
     const pts = ring.map(xy);
@@ -63,15 +70,15 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
   const furthestIn = stages.zoom * CLOSEST;
   const { k, left, top, vw, vh, zoom } = frame(view ?? stages, size, W, H);
   const closeness = zoom / stages.zoom;
-  const wide = closeness < 0.7; // the campgrounds are in view, and the stages are too small to name
+  const wide = camping && closeness < 0.7; // the campgrounds are in view, and the stages are too small to name
   useEffect(() => {
-    if (focus) setView(fitted(focus));
-  }, [focus]);
+    live.current = null;
+    setView(!camping ? null : focus ? fitted(focus) : { zoom: 1, cx: null, cy: 0 });
+  }, [camping, focus]);
 
   // While fingers are down, the drawn map is only moved and stretched, which a phone can do smoothly.
   // It is redrawn at the new size, with its names laid out afresh, once they lift.
   const svg = useRef<SVGSVGElement>(null);
-  const live = useRef<View | null>(null);
   const fingers = useRef(new Map<number, Point>());
   const travel = useRef(0);
   const lastTap = useRef({ time: 0, x: 0, y: 0 });
@@ -162,7 +169,16 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
 
   const path = (line: LonLat[]) => line.map((p, i) => `${i ? 'L' : 'M'}${xy(p).map((n) => n.toFixed(1)).join(' ')}`).join('');
   const px = (n: number) => n * k;
+  /** About how wide a name is, in metres. */
+  const wordy = (name: string) => (name.length * 7 + 4) * k;
   const text = { fontSize: px(13), fontWeight: 650, fill: 'var(--ink)', stroke: 'var(--halo)', strokeWidth: px(3.5), paintOrder: 'stroke', strokeLinejoin: 'round' as const };
+
+  /** With camping off, a pin outside the festival zone waits at the edge, on the side it is on. */
+  const pinXY = (p: Pin) => {
+    const [x, y] = xy(p.at);
+    const side = Math.min(W / 2, wordy(p.label) / 2 + 4 * k);
+    return [Math.max(side, Math.min(W - side, x)), Math.max(26 * k, Math.min(H - 20 * k, y))] as const;
+  };
 
   // One marker per spot. Names are placed one by one, most useful first, and left out where they
   // would cover something. Zooming in makes room for the rest.
@@ -176,8 +192,7 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
     }
     const list = [...seen.values()].sort((a, b) => +!!b.mine.length - +!!a.mine.length || +b.v.big - +a.v.big);
     type Box = [number, number, number, number];
-    const wordy = (name: string) => (name.length * 7 + 4) * k;
-    const camps = data.areas.flatMap((a) => {
+    const camps = areas.flatMap((a) => {
       if (!a.name) return [];
       const pts = a.ring.map(xy);
       const [half, x] = [wordy(a.name) / 2, pts.reduce((s, p) => s + p[0], 0) / pts.length];
@@ -190,7 +205,7 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
       ...(mine.length ? [[x - mine.length * 10.5 * k, y + r * k, x + mine.length * 10.5 * k, y + (r + 20) * k] as Box] : []),
     ]);
     for (const p of pins) {
-      const [x, y] = xy(p.at);
+      const [x, y] = pinXY(p);
       taken.push([x - wordy(p.label) / 2, y - 24 * k, x + wordy(p.label) / 2, y + 17 * k]);
     }
     const campNames = camps.flatMap((c) => {
@@ -218,7 +233,7 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
       return [{ ...spot, label }];
     });
     return { spots, campNames };
-  }, [data, stops, pins, xy, k, W, H, wide, closeness]);
+  }, [data, areas, stops, pins, xy, k, W, H, wide, closeness]);
 
   return (
     <div ref={box} className={`relative overflow-hidden bg-bg ${className}`}>
@@ -229,9 +244,9 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
         role="img" aria-label="Festival map"
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={click}
       >
-        {data.areas.map((a) => <path key={a.id} d={`${path(a.ring)}Z`} fill={`var(--map-${a.kind})`} />)}
-        {data.edges.map((e) => <path key={e.id} d={path(e.line)} fill="none" stroke="var(--map-edge)" strokeWidth={px(e.kind === 'door' ? 3.5 : 6)} strokeLinecap="round" />)}
-        {data.edges.map((e) => (
+        {areas.map((a) => <path key={a.id} d={`${path(a.ring)}Z`} fill={`var(--map-${a.kind})`} />)}
+        {edges.map((e) => <path key={e.id} d={path(e.line)} fill="none" stroke="var(--map-edge)" strokeWidth={px(e.kind === 'door' ? 3.5 : 6)} strokeLinecap="round" />)}
+        {edges.map((e) => (
           <path key={e.id} d={path(e.line)} fill="none" stroke="var(--map-path)" strokeWidth={px(e.kind === 'door' ? 1.5 : 4)} strokeLinecap="round"
             opacity={dark && e.lit === false ? 0.5 : 1} strokeDasharray={e.stepFree !== false ? undefined : `${px(1)} ${px(6)}`} />
         ))}
@@ -258,7 +273,7 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
         ))}
         {campNames.map((c) => <text key={c.name} x={c.x} y={c.y + px(4.5)} textAnchor="middle" {...text} fontStyle="italic">{c.name}</text>)}
         {pins.map((p) => {
-          const [x, y] = xy(p.at);
+          const [x, y] = pinXY(p);
           return (
             <g key={p.id}>
               <path d="M0 0C-3-5-8-9-8-15a8 8 0 1 1 16 0c0 6-5 10-8 15z" transform={`translate(${x} ${y}) scale(${k})`} fill="var(--warn)" stroke="#000" strokeWidth={1.5} />
@@ -282,9 +297,9 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
       <div className="absolute bottom-3 left-2 grid gap-1.5">
         <button className="btn size-11 p-0 text-xl" aria-label="Zoom in" disabled={zoom >= furthestIn * 0.999} onClick={() => step(1.6)}>+</button>
         <button className="btn size-11 p-0 text-xl" aria-label="Zoom out" disabled={zoom <= 1.001} onClick={() => step(1 / 1.6)}>−</button>
-        {view && !wide && <button className="btn size-11 p-0" aria-label="Show all the stages" onClick={() => setView(null)}><Icon name="fit" /></button>}
+        {view && closeness > 1.001 && <button className="btn size-11 p-0" aria-label="Show all the stages" onClick={() => setView(null)}><Icon name="fit" /></button>}
       </div>
-      <button className="btn absolute right-2 top-2" onClick={() => setView(wide ? null : { zoom: 1, cx: null, cy: 0 })}>{wide ? 'Show stages' : 'Show camping'}</button>
+      <button className="btn absolute right-2 top-2" onClick={() => onCamping(!camping)}>{camping ? 'Hide camping' : 'Show camping'}</button>
     </div>
   );
 }

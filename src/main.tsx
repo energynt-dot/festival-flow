@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { start } from './db';
 import './index.css';
+import { keepUpToDate } from './lib/update';
+
+if (!__PREVIEW__) keepUpToDate();
 
 const root = createRoot(document.getElementById('root')!);
 start().then(

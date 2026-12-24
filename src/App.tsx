@@ -90,13 +90,13 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
       {joining && (
         <Sheet title={`Join ${joining.lobby.name}?`} onClose={() => setJoining(null)}>
           <p>{joining.lobby.members.map((m) => m.name).join(', ') || 'Nobody'} {joining.lobby.members.length === 1 ? 'is' : 'are'} in this crew.{lobby && ` You’ll leave ${lobby.name}. Your picks come with you.`}</p>
-          {LIVE_URL && joining.lobby.key && <p className="text-soft">This crew uses live updates. Your name, picks and check-ins go to everyone with the crew’s link when you have signal.</p>}
+          {LIVE_URL && joining.lobby.key && <p className="text-soft">This crew uses live updates. Your name, picks and check-ins go to everyone with the crew’s link when you have internet.</p>}
           <form className="space-y-4" onSubmit={async (e) => {
             e.preventDefault();
             await enterLobby(app.settings, joining.lobby, joinName(profile), lobby);
             await updateLobby({ lobby: joining.lobby, settings: app.settings }, joining);
             setJoining(null);
-            say(LIVE_URL && joining.lobby.key && app.settings.live !== false ? 'You’re in. They’ll see you once you have signal.' : 'You’re in. Show them your code so they see you too.');
+            say(LIVE_URL && joining.lobby.key && app.settings.live !== false ? 'You’re in. They’ll see you once you have internet.' : 'You’re in. Show them your code so they see you too.');
           }}>
             <ProfileFields id="join-name" value={profile} onChange={setProfile} />
             <button className="btn btn-main w-full" disabled={!profile.name.trim()}>Join crew</button>

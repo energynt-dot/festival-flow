@@ -121,7 +121,7 @@ function CheckIns() {
         <Sheet title="Check in" onClose={() => setOpen(false)}>
           <label className="block"><span className="mb-1 block font-semibold">Where are you?</span><VenueSelect id="check-venue" value={venueId} onChange={setVenueId} /></label>
           <Choice label="Show it for" value={hours} onChange={setHours} options={[[1, '1 hour'], [2, '2 hours'], [4, '4 hours']]} />
-          <p className="text-soft">{live ? 'Your crew sees this live when you both have signal.' : 'Your crew sees this the next time they scan or open your crew code.'} All check-ins are deleted after 2 January.</p>
+          <p className="text-soft">{live ? 'Your crew sees this live when you both have internet.' : 'Your crew sees this the next time they scan or open your crew code.'} All check-ins are deleted after 2 January.</p>
           <button className="btn btn-main w-full" onClick={async () => {
             say((await checkIn(app, venueId, hours)) ? live ? 'Checked in.' : 'Checked in. Share your crew code to pass it on.' : 'Check-ins have ended.');
             setOpen(false);
@@ -140,10 +140,10 @@ function LiveUpdates({ onShare }: { onShare: () => void }) {
     <section className="space-y-3">
       <h2 className="text-2xl">Live updates</h2>
       {live ? (
-        <p role="status">{live === 'live' ? <><b>On.</b> Your crew’s changes show up here by themselves.</> : <><b>Waiting for signal.</b> Your changes are saved here, and go out when it’s back.</>}</p>
+        <p role="status">{live === 'live' ? <><b>On.</b> Your crew’s changes show up here by themselves.</> : <><b>Waiting for internet.</b> Your changes are saved here, and go out when it’s back.</>}</p>
       ) : (
         <>
-          <p className="text-soft">{lobby.key ? 'Off on this phone.' : 'See each other’s changes without scanning, when you have signal.'} Names, picks and check-ins are locked so only people with your crew’s link can read them.</p>
+          <p className="text-soft">{lobby.key ? 'Off on this phone.' : 'See each other’s changes without scanning, when you have internet.'} Names, picks and check-ins are locked so only people with your crew’s link can read them.</p>
           <button className="btn w-full" onClick={async () => {
             const first = !lobby.key;
             await turnOnLive(app);
@@ -182,8 +182,8 @@ export function Lobby({ onScan, onPick }: { onScan: () => void; onPick: () => vo
       <div className="space-y-8">
         <LiveUpdates onShare={() => setSharing(true)} />
         <section className="space-y-3">
-          <h2 className="text-2xl">{live ? 'Add people, or swap with no signal' : 'Swap plans'}</h2>
-          <p className="text-soft">Show your code, then scan theirs. It needs no signal, and carries everyone’s latest picks that your phone knows.</p>
+          <h2 className="text-2xl">{live ? 'Add people, or swap with no internet' : 'Swap plans'}</h2>
+          <p className="text-soft">Show your code, then scan theirs. It needs no internet, and carries everyone’s latest picks that your phone knows.</p>
           <div className="flex gap-2">
             <button className="btn grow" onClick={() => setSharing(true)}>Show my code</button>
             <button className="btn grow" onClick={onScan}>Scan a code</button>
