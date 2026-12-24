@@ -118,7 +118,9 @@ export interface Settings {
 
 export interface Area {
   id: string;
-  kind: 'ground' | 'water' | 'trees';
+  kind: 'ground' | 'water' | 'trees' | 'camp';
+  /** Campgrounds only. */
+  name?: string;
   ring: LonLat[];
 }
 

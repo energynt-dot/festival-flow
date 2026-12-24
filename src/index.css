@@ -7,7 +7,7 @@
   --bg: #ffffff; --ink: #161214; --soft: #5c5257; --line: #ddd3d7; --panel: #f6f0f2;
   --brand: #b3123f; --on-brand: #ffffff; --band: #b3123f; --on-band: #ffffff; --warn: #ffd400; --on-warn: #161214;
   --m0: #b3123f; --m1: #00629b; --m2: #00705a; --m3: #7a3db8; --m4: #a34a00; --m5: #a3197f; --m6: #4f5e00; --m7: #444444; --on-m: #ffffff;
-  --map-ground: #e2edd3; --map-trees: #aed091; --map-water: #8dd0e8; --map-path: #ffffff; --map-edge: #a3ad97; --halo: #ffffff;
+  --map-ground: #e2edd3; --map-trees: #aed091; --map-water: #8dd0e8; --map-camp: #f3d9a4; --map-path: #ffffff; --map-edge: #a3ad97; --halo: #ffffff;
 }
 /* Night mode is true black, so an OLED screen lights only what you need to read. */
 :root[data-mode='night'] {
@@ -15,7 +15,7 @@
   --bg: #000000; --ink: #ffffff; --soft: #bdb5b9; --line: #3b3539; --panel: #141113;
   --brand: #ff6b8f; --on-brand: #000000; --band: #000000; --on-band: #ff6b8f; --warn: #ffe14d; --on-warn: #000000;
   --m0: #ff6b8f; --m1: #5cc2ff; --m2: #3ee0b5; --m3: #c39bff; --m4: #ff9d4d; --m5: #ff8be0; --m6: #cfe04a; --m7: #e0e0e0; --on-m: #000000;
-  --map-ground: #0a0d09; --map-trees: #14301a; --map-water: #0b3c54; --map-path: #6c7178; --map-edge: #000000; --halo: #000000;
+  --map-ground: #0a0d09; --map-trees: #14301a; --map-water: #0b3c54; --map-camp: #3a2a0c; --map-path: #6c7178; --map-edge: #000000; --halo: #000000;
 }
 
 @theme inline {

@@ -4,6 +4,7 @@
 // 100 m scale bar. Points are pixels on that map at 1414 wide. The printed map does not show
 // slope, surface, lighting or steps, so those stay null (unknown) until someone walks the site.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { campGround, campLanes, campNodes, campWater, campgrounds, toPrecinct } from './camping.mjs';
 
 const PX_PER_M = 2.86;
 const ANCHOR = { lon: 152.78, lat: -26.92 }; // a rough point near Woodford, not surveyed
@@ -64,7 +65,9 @@ const doors = {
 };
 
 const { venues: listed } = JSON.parse(readFileSync(new URL('./venues.json', import.meta.url), 'utf8'));
-const at = { ...junctions, ...spots, ...Object.fromEntries(landmarks.map(([id, , p]) => [id, p])) };
+const camp = Object.fromEntries(Object.entries(campNodes).map(([id, p]) => [id, toPrecinct(p)]));
+const allLanes = [...lanes, ...campLanes.map(([from, to, ...bends]) => [from, to, ...bends.map(toPrecinct)])];
+const at = { ...junctions, ...camp, ...spots, ...Object.fromEntries(landmarks.map(([id, , p]) => [id, p])) };
 const node = (id) => (spots[id] === ALLEY ? 'alley' : doors[id] ? id : null);
 const venues = [
   ...listed.map((v) => ({
@@ -92,12 +95,17 @@ const path = (id, from, to, pts, kind) => feature('LineString', pts.map(ll), {
 });
 
 const ground = [[180, 640], [330, 610], [520, 400], [700, 300], [1040, 280], [1190, 330], [1330, 640], [1385, 900], [1340, 1400], [1330, 1750], [1290, 1985], [900, 1985], [860, 1780], [890, 1560], [740, 1250], [620, 1080], [420, 1010], [200, 900]];
+const outline = (pts) => smooth([...pts, pts[0]].map(toPrecinct)).map(ll);
+const slug = (name) => name.toLowerCase().replaceAll(' ', '-');
 const map = {
   type: 'FeatureCollection',
-  version: 2,
+  version: 3,
   surveyed: false,
-  note: 'Traced by eye from the printed 2026/27 precinct map. Coordinates sit near Woodford but are not matched to the real site. null means the printed map does not say.',
+  note: 'Traced by eye from the printed 2026/27 precinct and camping maps. Coordinates sit near Woodford but are not matched to the real site. null means the printed map does not say.',
   features: [
+    area('camp-ground', 'ground', outline(campGround)),
+    ...campgrounds.map(([name, ...pts]) => feature('Polygon', [outline(pts)], { layer: 'area', id: slug(name), kind: 'camp', name })),
+    ...campWater.map(([id, ...pts]) => area(id, 'water', outline(pts))),
     area('ground', 'ground', smooth([...ground, ground[0]]).map(ll)),
     area('lake-gkula', 'water', blob(1120, 1955, 72, 32, 1)),
     area('pond', 'water', blob(935, 975, 42, 45, 2)),
@@ -106,9 +114,9 @@ const map = {
     ...[[720, 450, 42, 34], [640, 610, 62, 50], [440, 900, 48, 34], [690, 960, 40, 52], [1240, 760, 38, 90], [1000, 1100, 28, 26], [1270, 1000, 22, 80], [1020, 1370, 14, 34], [880, 1640, 26, 60], [1150, 1430, 24, 22], [1290, 1610, 26, 52], [530, 640, 40, 26]].map(
       ([x, y, rx, ry], i) => area(`trees${i}`, 'trees', blob(x, y, rx, ry, i)),
     ),
-    ...lanes.map(([from, to, ...bends]) => path(`${from}-${to}`, from, to, smooth([at[from], ...bends, at[to]]), 'lane')),
+    ...allLanes.map(([from, to, ...bends]) => path(`${from}-${to}`, from, to, smooth([at[from], ...bends, at[to]]), 'lane')),
     ...Object.entries(doors).flatMap(([id, ends]) => ends.map((end) => path(`${end}-${id}`, end, id, [at[end], at[id]], 'door'))),
-    ...Object.entries(junctions).map(([id, p]) => feature('Point', ll(p), { layer: 'junction', id })),
+    ...Object.entries({ ...junctions, ...camp }).map(([id, p]) => feature('Point', ll(p), { layer: 'junction', id })),
     ...venues.map((v) => ({ type: 'Feature', geometry: at[v.id] ? { type: 'Point', coordinates: ll(at[v.id]) } : null, properties: { layer: 'venue', ...v } })),
   ],
 };
@@ -116,4 +124,4 @@ writeFileSync(
   new URL('../src/data/map.json', import.meta.url),
   JSON.stringify({ ...map, features: [] }, null, 2).replace('"features": []', `"features": [\n    ${map.features.map((f) => JSON.stringify(f)).join(',\n    ')}\n  ]`) + '\n',
 );
-console.log(`${venues.length} venues, ${lanes.length} lanes`);
+console.log(`${venues.length} venues, ${allLanes.length} lanes, ${campgrounds.length} campgrounds`);

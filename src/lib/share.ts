@@ -132,3 +132,12 @@ export function nearestNode(at: Pin['at'], data: FestivalData) {
 }
 // Only used to choose which path point a pin joins. Walk times always come from the path graph.
 const gap = (a: Pin['at'], b: Pin['at']) => ((a[0] - b[0]) * Math.cos((a[1] * Math.PI) / 180)) ** 2 + (a[1] - b[1]) ** 2;
+
+/** The campground a spot is in, if any. */
+export function campAt([x, y]: Pin['at'], data: FestivalData) {
+  const inside = (ring: Pin['at'][]) => ring.reduce((odd, [x2, y2], i) => {
+    const [x1, y1] = ring.at(i - 1)!;
+    return y1 > y !== y2 > y && x < x1 + ((y - y1) / (y2 - y1)) * (x2 - x1) ? !odd : odd;
+  }, false);
+  return data.areas.find((a) => a.kind === 'camp' && inside(a.ring))?.name;
+}

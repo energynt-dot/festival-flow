@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { MapView } from '../components/MapView';
 import { ShareCode } from '../components/ShareCode';
 import { Sheet, VenueSelect } from '../components/ui';
 import { db } from '../db';
 import { splitName } from '../lib/profile';
-import { encodePin, nearestNode, newId } from '../lib/share';
+import { encodePin, campAt, nearestNode, newId } from '../lib/share';
 import { isDark } from '../lib/time';
 import { useApp } from '../state';
 import type { LonLat, Pin } from '../types';
@@ -14,6 +14,16 @@ export function Pins({ onScan }: { onScan: () => void }) {
   const from = (p: Pin) => splitName(plans.find((x) => x.member.id === p.by)?.member.name ?? 'your crew').name;
   const [spot, setSpot] = useState<LonLat | null>(null);
   const [label, setLabel] = useState('Meet here');
+  const camps = useMemo(() => data.areas.filter((a) => a.name).sort((a, b) => a.name!.localeCompare(b.name!)), [data]);
+  const [camp, setCamp] = useState('');
+  const place = (at: LonLat) => {
+    setLabel(campAt(at, data) ? 'Our camp' : 'Meet here');
+    setSpot(at);
+  };
+  const where = (at: LonLat) => {
+    const name = campAt(at, data);
+    return name ? `, in ${name}` : '';
+  };
   const [sharing, setSharing] = useState<Pin | null>(null);
   const [to, setTo] = useState('amphi');
   const save = async () => {
@@ -25,8 +35,13 @@ export function Pins({ onScan }: { onScan: () => void }) {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <section className="space-y-3">
-        <p className="text-lg font-semibold">Tap the map to drop a pin for a meeting spot. Camping is off this map, so for camp, pin the gate you walk in by.</p>
-        <MapView data={data} dark={isDark(now)} pins={pins} onTap={setSpot} className="-mx-4 h-[min(58dvh,34rem)] lg:mx-0 lg:h-[calc(100dvh-14rem)] lg:min-h-96 lg:rounded-2xl" />
+        <p className="text-lg font-semibold" role="status">{camp ? 'Now tap where your tent is.' : 'Tap the map to pin your camp or a meeting spot.'}</p>
+        <label className="block"><span className="mb-1 block font-semibold">Where are you camped?</span>
+          <select id="camp" className="field" value={camp} onChange={(e) => setCamp(e.target.value)}>
+            <option value="">Choose your campground</option>
+            {camps.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+          </select></label>
+        <MapView data={data} dark={isDark(now)} pins={pins} onTap={place} focus={camps.find((a) => a.id === camp)?.ring} className="-mx-4 h-[min(50dvh,34rem)] lg:mx-0 lg:h-[calc(100dvh-14rem)] lg:min-h-96 lg:rounded-2xl" />
       </section>
       <aside className="space-y-4">
         <h2 className="text-2xl">Your pins</h2>
@@ -38,7 +53,7 @@ export function Pins({ onScan }: { onScan: () => void }) {
                 const route = routeAt(p.nodeId, to, now);
                 return (
                   <li key={p.id} className="space-y-2 border-t border-line py-3">
-                    <p><b>{p.label}</b>{p.by && ` from ${from(p)}`}. {route ? `${route.minutes} min to ${venues.get(to)!.name} from the nearest path.` : `Walking time to ${venues.get(to)!.name} isn’t known.`}</p>
+                    <p><b>{p.label}</b>{p.by && ` from ${from(p)}`}{where(p.at)}. {route ? `${route.minutes} min to ${venues.get(to)!.name} from the nearest path.` : `Walking time to ${venues.get(to)!.name} isn’t known.`}</p>
                     <div className="flex gap-2">
                       <button className="btn grow" onClick={() => setSharing(p)}>Share</button>
                       {!p.by && <button className="btn grow" onClick={async () => (await db.pins.delete(p.id), say(`${p.label} deleted.`))}>Delete</button>}
@@ -60,6 +75,7 @@ export function Pins({ onScan }: { onScan: () => void }) {
       {spot && (
         <Sheet title="Name this pin" onClose={() => setSpot(null)}>
           <form className="space-y-4" onSubmit={(e) => (e.preventDefault(), save())}>
+            {campAt(spot, data) && <p>This spot is in {campAt(spot, data)}.</p>}
             <input id="pin-label" aria-label="Pin name" className="field" maxLength={24} value={label} onChange={(e) => setLabel(e.target.value)} />
             <button className="btn btn-main w-full" disabled={!label.trim()}>Save pin</button>
           </form>

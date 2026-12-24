@@ -1,6 +1,6 @@
 import { type PointerEvent as ReactPointerEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { FestivalData, LonLat, Pin, Venue } from '../types';
-import { type Point, type View, frame } from '../lib/viewport';
+import { type Point, type View, fit, frame } from '../lib/viewport';
 import { Icon, kindPath } from './icons';
 
 export interface Trace { key: string; colour: number; line: LonLat[]; broken: boolean; shift: number }
@@ -17,19 +17,22 @@ interface Props {
   pins?: Pin[];
   me?: LonLat | null;
   onTap?: (at: LonLat) => void;
+  /** Move to this outline. A new one moves the map again. */
+  focus?: LonLat[] | null;
   className?: string;
 }
 
 const M = 111_320;
 const NONE: never[] = [];
-const MAX_ZOOM = 8;
+/** How far in the map goes, from the view that fits all the stages. */
+const CLOSEST = 8;
 /** Pixels a finger can wander and still count as a tap. */
 const TAP_SLOP = 8;
 
-export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE, pins = NONE, me, onTap, className = '' }: Props) {
+export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE, pins = NONE, me, onTap, focus, className = '' }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 360, h: 420 });
-  const [view, setView] = useState<View>({ zoom: 1, cx: null, cy: 0 });
+  const [view, setView] = useState<View | null>(null); // null is all the stages
 
   useEffect(() => {
     const ro = new ResizeObserver(([e]) => e!.contentRect.width && setSize({ w: e!.contentRect.width, h: e!.contentRect.height }));
@@ -51,7 +54,19 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
     };
   }, [data]);
 
-  const { k, left, top, vw, vh, zoom } = frame(view, size, W, H);
+  const fitted = (ring: LonLat[]) => {
+    const pts = ring.map(xy);
+    const [xs, ys] = [pts.map((p) => p[0]), pts.map((p) => p[1])];
+    return fit([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], size, W, H);
+  };
+  const stages = useMemo(() => fitted(data.areas.find((a) => a.id === 'ground')!.ring), [data, size, xy, W, H]);
+  const furthestIn = stages.zoom * CLOSEST;
+  const { k, left, top, vw, vh, zoom } = frame(view ?? stages, size, W, H);
+  const closeness = zoom / stages.zoom;
+  const wide = closeness < 0.7; // the campgrounds are in view, and the stages are too small to name
+  useEffect(() => {
+    if (focus) setView(fitted(focus));
+  }, [focus]);
 
   // While fingers are down, the drawn map is only moved and stretched, which a phone can do smoothly.
   // It is redrawn at the new size, with its names laid out afresh, once they lift.
@@ -64,8 +79,8 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
 
   /** Zooms by `by` while keeping the place under `from` under `to`. Both are pixels from the map's corner. */
   const nudge = (from: Point, to: Point, by: number) => {
-    const now = frame(live.current ?? view, size, W, H);
-    const next = Math.max(1, Math.min(MAX_ZOOM, now.zoom * by));
+    const now = frame(live.current ?? view ?? stages, size, W, H);
+    const next = Math.max(1, Math.min(furthestIn, now.zoom * by));
     const k2 = (now.k * now.zoom) / next;
     const [x, y] = [now.left + from.x * now.k, now.top + from.y * now.k];
     live.current = { zoom: next, cx: x - to.x * k2 + (size.w * k2) / 2, cy: y - to.y * k2 + (size.h * k2) / 2 };
@@ -116,10 +131,17 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
     redraw();
     if (travel.current >= TAP_SLOP || e.type === 'pointercancel') return;
     const at = spot(e);
-    if (onTap) return onTap(back(left + at.x * k, top + at.y * k));
+    if (onTap) return;
     const again = e.timeStamp - lastTap.current.time < 350 && Math.hypot(at.x - lastTap.current.x, at.y - lastTap.current.y) < 30;
     lastTap.current = again ? { time: 0, x: 0, y: 0 } : { time: e.timeStamp, ...at };
     if (again) (nudge(at, at, 2), redraw());
+  };
+
+  // Waits for the click, which comes last. Opening a dialog any sooner lets that click land on its
+  // backdrop and close it again.
+  const click = (e: { clientX: number; clientY: number }) => {
+    const at = spot(e);
+    if (travel.current < TAP_SLOP) onTap?.(back(left + at.x * k, top + at.y * k));
   };
 
   // React's own wheel handler can't stop the page scrolling, so this one is added by hand.
@@ -144,29 +166,46 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
 
   // One marker per spot. Names are placed one by one, most useful first, and left out where they
   // would cover something. Zooming in makes room for the rest.
-  const spots = useMemo(() => {
+  const { spots, campNames } = useMemo(() => {
     const seen = new Map<string, { v: Venue; name: string; x: number; y: number; r: number; mine: Marker[] }>();
     for (const v of data.venues) {
       if (!v.at || seen.has(v.at.join())) continue;
       const [x, y] = xy(v.at);
       const mine = stops.filter((s) => s.at.join() === v.at!.join());
-      seen.set(v.at.join(), { v, name: v.mapLabel ?? v.name.replace(' (Tinlids)', ''), x, y, r: v.big || mine.length || zoom >= 2 ? 11 : 5, mine });
+      seen.set(v.at.join(), { v, name: v.mapLabel ?? v.name.replace(' (Tinlids)', ''), x, y, r: mine.length || (!wide && v.big) || closeness >= 2 ? 11 : wide ? 3 : 5, mine });
     }
     const list = [...seen.values()].sort((a, b) => +!!b.mine.length - +!!a.mine.length || +b.v.big - +a.v.big);
     type Box = [number, number, number, number];
+    const wordy = (name: string) => (name.length * 7 + 4) * k;
+    const camps = data.areas.flatMap((a) => {
+      if (!a.name) return [];
+      const pts = a.ring.map(xy);
+      const [half, x] = [wordy(a.name) / 2, pts.reduce((s, p) => s + p[0], 0) / pts.length];
+      return [{ name: a.name, x: Math.max(half + 6 * k, Math.min(W - half - 6 * k, x)), y: pts.reduce((s, p) => s + p[1], 0) / pts.length, tall: Math.max(...pts.map((p) => p[1])) - Math.min(...pts.map((p) => p[1])) }];
+    });
+    const campBox = (c: { name: string; x: number; y: number }): Box => [c.x - wordy(c.name) / 2, c.y - 8 * k, c.x + wordy(c.name) / 2, c.y + 8 * k];
     const hits = ([x0, y0, x1, y1]: Box) => taken.some((t) => x0 < t[2] && t[0] < x1 && y0 < t[3] && t[1] < y1);
     const taken: Box[] = list.filter((s) => s.r > 8).flatMap(({ x, y, r, mine }): Box[] => [
       [x - r * k, y - r * k, x + r * k, y + r * k],
       ...(mine.length ? [[x - mine.length * 10.5 * k, y + r * k, x + mine.length * 10.5 * k, y + (r + 20) * k] as Box] : []),
     ]);
-    return list.flatMap((spot) => {
+    for (const p of pins) {
+      const [x, y] = xy(p.at);
+      taken.push([x - wordy(p.label) / 2, y - 24 * k, x + wordy(p.label) / 2, y + 17 * k]);
+    }
+    const campNames = camps.flatMap((c) => {
+      const free = [0, -34, 28].filter((dy) => Math.abs(dy * k) < c.tall / 3).map((dy) => ({ ...c, y: c.y + dy * k })).find((at) => !hits(campBox(at)));
+      if (free) taken.push(campBox(free));
+      return free ? [free] : [];
+    });
+    const spots = list.flatMap((spot) => {
       const { x, y, r, name, mine } = spot;
       if (r <= 8) {
         const dot: Box = [x - r * k, y - r * k, x + r * k, y + r * k];
         if (hits(dot)) return []; // hidden until you zoom in
         taken.push(dot);
       }
-      const w = (name.length * 7 + 4) * k;
+      const w = wordy(name);
       const gap = (r + 4) * k;
       const places = [
         { x, y: y - gap, anchor: 'middle', box: [x - w / 2, y - gap - 12 * k, x + w / 2, y - gap + 3 * k] },
@@ -174,11 +213,12 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
         { x: x + gap, y: y + 4.5 * k, anchor: 'start', box: [x + gap, y - 7 * k, x + gap + w, y + 8 * k] },
         { x: x - gap, y: y + 4.5 * k, anchor: 'end', box: [x - gap - w, y - 7 * k, x - gap, y + 8 * k] },
       ] as { x: number; y: number; anchor: 'middle' | 'start' | 'end'; box: Box }[];
-      const label = places.find(({ box }, i) => !(i === 1 && mine.length) && box[0] > -30 * k && box[2] < W + 30 * k && box[1] > 0 && box[3] < H && !hits(box));
+      const label = wide && !mine.length ? undefined : places.find(({ box }, i) => !(i === 1 && mine.length) && box[0] > -30 * k && box[2] < W + 30 * k && box[1] > 0 && box[3] < H && !hits(box));
       if (label) taken.push(label.box);
       return [{ ...spot, label }];
     });
-  }, [data, stops, xy, k, W, H, zoom]);
+    return { spots, campNames };
+  }, [data, stops, pins, xy, k, W, H, wide, closeness]);
 
   return (
     <div ref={box} className={`relative overflow-hidden bg-bg ${className}`}>
@@ -187,7 +227,7 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
         width={size.w} height={size.h} viewBox={`${left} ${top} ${vw} ${vh}`}
         className="absolute inset-0 origin-top-left touch-none select-none overflow-visible"
         role="img" aria-label="Festival map"
-        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={click}
       >
         {data.areas.map((a) => <path key={a.id} d={`${path(a.ring)}Z`} fill={`var(--map-${a.kind})`} />)}
         {data.edges.map((e) => <path key={e.id} d={path(e.line)} fill="none" stroke="var(--map-edge)" strokeWidth={px(e.kind === 'door' ? 3.5 : 6)} strokeLinecap="round" />)}
@@ -216,6 +256,7 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
             })}
           </g>
         ))}
+        {campNames.map((c) => <text key={c.name} x={c.x} y={c.y + px(4.5)} textAnchor="middle" {...text} fontStyle="italic">{c.name}</text>)}
         {pins.map((p) => {
           const [x, y] = xy(p.at);
           return (
@@ -239,10 +280,11 @@ export function MapView({ data, dark, traces = NONE, stops = NONE, people = NONE
         })}
       </svg>
       <div className="absolute bottom-3 left-2 grid gap-1.5">
-        <button className="btn size-11 p-0 text-xl" aria-label="Zoom in" disabled={zoom >= MAX_ZOOM} onClick={() => step(1.6)}>+</button>
-        <button className="btn size-11 p-0 text-xl" aria-label="Zoom out" disabled={zoom <= 1} onClick={() => step(1 / 1.6)}>−</button>
-        {zoom > 1 && <button className="btn size-11 p-0" aria-label="Show the whole map" onClick={() => setView({ zoom: 1, cx: null, cy: 0 })}><Icon name="fit" /></button>}
+        <button className="btn size-11 p-0 text-xl" aria-label="Zoom in" disabled={zoom >= furthestIn * 0.999} onClick={() => step(1.6)}>+</button>
+        <button className="btn size-11 p-0 text-xl" aria-label="Zoom out" disabled={zoom <= 1.001} onClick={() => step(1 / 1.6)}>−</button>
+        {view && !wide && <button className="btn size-11 p-0" aria-label="Show all the stages" onClick={() => setView(null)}><Icon name="fit" /></button>}
       </div>
+      <button className="btn absolute right-2 top-2" onClick={() => setView(wide ? null : { zoom: 1, cx: null, cy: 0 })}>{wide ? 'Show stages' : 'Show camping'}</button>
     </div>
   );
 }

@@ -19,3 +19,10 @@ export function frame(view: View, size: { w: number; h: number }, W: number, H: 
   const cy = centre(view.cx === null ? H / 2 : view.cy, vh, H);
   return { k, vw, vh, left: cx - vw / 2, top: cy - vh / 2, zoom: view.zoom };
 }
+
+/** The view that fits a box of metres, given as its edges, inside the whole W by H map. */
+export function fit([x0, y0, x1, y1]: [number, number, number, number], size: { w: number; h: number }, W: number, H: number): View {
+  const whole = Math.max(W / size.w, (H + MARGIN_M) / size.h);
+  const zoom = whole / Math.max((x1 - x0) / size.w, (y1 - y0 + MARGIN_M) / size.h);
+  return { zoom: Math.max(1, zoom), cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+}

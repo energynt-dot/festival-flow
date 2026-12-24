@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { frame } from '../src/lib/viewport';
+import { fit, frame } from '../src/lib/viewport';
 
 const size = { w: 400, h: 500 };
 
@@ -20,4 +20,11 @@ it('never loses the map off screen when zoomed in', () => {
       expect(Math.min(f.left + f.vw, 400) - Math.max(f.left, 0)).toBeGreaterThan(f.vw * 0.5);
       expect(Math.min(f.top + f.vh, 600) - Math.max(f.top, 0)).toBeGreaterThan(f.vh * 0.5);
     }
+});
+it('fits one part of the map, and never goes further out than all of it', () => {
+  const f = frame(fit([100, 100, 200, 300], size, 1000, 1000), size, 1000, 1000);
+  expect([f.left + f.vw / 2, f.top + f.vh / 2]).toEqual([150, 200]);
+  expect(f.vw).toBeGreaterThanOrEqual(100);
+  expect(f.vh).toBeCloseTo(220);
+  expect(fit([-500, -500, 2000, 2000], size, 1000, 1000).zoom).toBe(1);
 });
