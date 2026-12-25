@@ -1,9 +1,9 @@
 {
-  "version": 1,
+  "version": 2,
   "note": "Typed from photos of menu boards. `shop` is the stall's number on the festival map, or null until someone says which stall it is. `title` names the menu until then.",
   "menus": [
     {
-      "id": "hunter-gatherer", "shop": null, "title": "Café with breakfast, long lunch and smoothies", "seen": "2026-12-25",
+      "id": "hunter-gatherer", "shop": 2, "title": "Café with breakfast, long lunch and smoothies", "seen": "2026-12-25",
       "sections": [
         {
           "name": "Breakfast", "hours": "6:30 am to 10:30 am",
