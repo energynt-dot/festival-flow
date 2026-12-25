@@ -72,6 +72,19 @@ export interface Pin {
   by?: string;
 }
 
+/** A swim you have a ticket for. It stays on this phone and is never part of what a crew shares. */
+export interface Booking {
+  id: string;
+  title: string;
+  /** Who it is for, such as "2 adults". */
+  tickets: string;
+  /** Null until you say, because the booking email doesn't. */
+  day: string | null;
+  /** "HH:MM", Queensland time. */
+  start: string;
+  end: string;
+}
+
 /** Either a programme session, or your own "be at this venue at this time". */
 export type Pick = { eventId: string } | { venueId: string; start: number; end: number; title: string };
 

@@ -2,7 +2,7 @@ import Dexie, { type Table } from 'dexie';
 import { DATA_VERSION, readBundle } from './lib/bundle';
 import { isLive } from './lib/checkins';
 import { newId } from './lib/share';
-import type { CrewCheckIn, CrewLobby, FestivalData, Pin, Settings } from './types';
+import type { Booking, CrewCheckIn, CrewLobby, FestivalData, Pin, Settings } from './types';
 
 export class FestivalDb extends Dexie {
   festival!: Table<{ id: 'current'; version: string; data: FestivalData }, string>;
@@ -10,10 +10,12 @@ export class FestivalDb extends Dexie {
   lobbies!: Table<CrewLobby, string>;
   checkIns!: Table<CrewCheckIn, string>;
   settings!: Table<Settings, string>;
+  bookings!: Table<Booking, string>;
 
   constructor(options?: { indexedDB: IDBFactory; IDBKeyRange: typeof IDBKeyRange }) {
     super('festival-flow', options);
     this.version(1).stores({ festival: 'id', pins: 'id', lobbies: 'id', checkIns: 'id, lobbyId', settings: 'id' });
+    this.version(2).stores({ bookings: 'id' });
   }
 }
 

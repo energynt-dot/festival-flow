@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import Dexie from 'dexie';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FestivalDb, db, dropExpiredCheckIns, loadFestival, start } from '../src/db';
 import { readBundle } from '../src/lib/bundle';
@@ -37,6 +38,15 @@ describe('with no network', () => {
     db.close();
     await start();
     expect((await db.settings.get('me'))!.memberId).toBe(memberId);
+  });
+  it('keeps your crew when a phone moves on from the version before swims', async () => {
+    const old = new Dexie('festival-flow');
+    old.version(1).stores({ festival: 'id', pins: 'id', lobbies: 'id', checkIns: 'id, lobbyId', settings: 'id' });
+    await old.table('lobbies').put(crew(member('ana')));
+    old.close();
+    expect((await start()).saved).toBe(true);
+    expect((await db.lobbies.get('crew1'))!.members[0]!.id).toBe('ana');
+    expect(await db.bookings.count()).toBe(0);
   });
   it('replaces an old or damaged saved copy', async () => {
     await start();

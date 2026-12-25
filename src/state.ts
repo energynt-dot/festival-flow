@@ -8,7 +8,7 @@ import { MAX_MEMBERS, freeColour, mergeCrew } from './lib/share';
 import type { Shared } from './lib/share';
 import { type LiveStatus, goLive, newKey, openRoom, readRecord, send, writeGoodbye, writeRecord } from './lib/live';
 import { festivalDay } from './lib/time';
-import type { CrewCheckIn, CrewLobby, CrewMember, Event, FestivalData, Pick, Pin, Settings, Venue } from './types';
+import type { Booking, CrewCheckIn, CrewLobby, CrewMember, Event, FestivalData, Pick, Pin, Settings, Venue } from './types';
 
 export interface MemberPlan {
   member: CrewMember;
@@ -27,6 +27,7 @@ export interface AppState {
   plans: MemberPlan[];
   checkIns: CrewCheckIn[];
   pins: Pin[];
+  bookings: Booking[];
   routeAt: RouteAt;
   now: number;
   /** Null when this crew or phone isn't using live updates. */
@@ -58,6 +59,7 @@ export function useAppData(data: FestivalData) {
       lobby: settings.lobbyId ? ((await db.lobbies.get(settings.lobbyId)) ?? null) : null,
       checkIns: await db.checkIns.where('lobbyId').equals(settings.lobbyId ?? '').toArray(),
       pins: await db.pins.filter((p) => !p.by || p.lobbyId === settings.lobbyId).toArray(),
+      bookings: await db.bookings.toArray(),
     };
   });
   const venues = useMemo(() => new Map(data.venues.map((v) => [v.id, v])), [data]);
@@ -103,6 +105,12 @@ export const togglePick = (s: Mine, pick: Pick) =>
     const key = pickKey(pick);
     const without = me.picks.filter((p) => pickKey(p) !== key);
     me.picks = without.length < me.picks.length ? without : [...me.picks, pick];
+  });
+
+/** Saves bookings from a link. Opening the same link again keeps the day you chose. */
+export const saveBookings = (bookings: Booking[]) =>
+  db.transaction('rw', db.bookings, async () => {
+    for (const b of bookings) await db.bookings.put({ ...b, day: b.day ?? (await db.bookings.get(b.id))?.day ?? null });
   });
 
 export const rename = (s: Mine, name: string) => changeMe(s, (me) => void (me.name = name));

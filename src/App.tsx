@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { BookingLine, BookingReminder, DaySelect } from './components/Bookings';
 import { ReadCode } from './components/ReadCode';
 import { ProfileFields } from './components/ProfileFields';
 import { Icon } from './components/icons';
@@ -13,8 +14,8 @@ import { PickVenues } from './screens/PickVenues';
 import { Pins } from './screens/Pins';
 import { SettingsSheet } from './screens/SettingsSheet';
 import { Welcome } from './screens/Welcome';
-import { AppContext, LIVE_URL, enterLobby, updateLobby, useAppData, useLive } from './state';
-import type { FestivalData, Pin } from './types';
+import { AppContext, LIVE_URL, enterLobby, saveBookings, updateLobby, useAppData, useLive } from './state';
+import type { Booking, FestivalData, Pin } from './types';
 
 const TABS = [['lobby', 'Lobby'], ['pick', 'Pick'], ['map', 'Map'], ['pins', 'Pins']] as const;
 type Tab = (typeof TABS)[number][0];
@@ -30,6 +31,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
   const [open, setOpen] = useState<'scan' | 'settings' | null>(null);
   const [joining, setJoining] = useState<Extract<Shared, { type: 'crew' }> | null>(null);
   const [offered, setOffered] = useState<Pin | null>(null);
+  const [booked, setBooked] = useState<Booking[] | null>(null);
   const [profile, setProfile] = useState<Profile>({ name: '', avatar: null });
   const [message, setMessage] = useState('');
   const say = useCallback((m: string) => setMessage(m), []);
@@ -52,6 +54,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
   const receive = useCallback(async (s: Shared) => {
     setOpen(null);
     if (s.type === 'pin') return setOffered(s.pin);
+    if (s.type === 'bookings') return setBooked(s.bookings);
     if (lobby && settings && s.lobby.id === lobby.id) {
       await updateLobby({ lobby, settings }, s);
       return say(`${lobby.name} is up to date with that phone.${live ? '' : ' Now show them your code.'}`);
@@ -67,7 +70,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
   useEffect(() => {
     if (!ready) return;
     const read = () => {
-      if (!/^#[cp]\./.test(location.hash)) return;
+      if (!/^#[cpb]\./.test(location.hash)) return;
       const hash = location.hash;
       history.replaceState(null, '', location.pathname + location.search);
       try {
@@ -113,6 +116,27 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
           }}>Save to my map</button>
         </Sheet>
       )}
+      {booked && (
+        <Sheet title="Save these swims?" onClose={() => setBooked(null)}>
+          <form className="space-y-4" onSubmit={async (e) => {
+            e.preventDefault();
+            await saveBookings(booked);
+            setBooked(null);
+            setTab('lobby');
+            say(lobby ? 'Saved. They’re under Your swims, in the Lobby.' : 'Saved. Start or join a crew to see them.');
+          }}>
+            {booked.map((b, i) => (
+              <div key={b.id} className="space-y-2">
+                <BookingLine b={b} />
+                <label className="block"><span className="mb-1 block font-semibold">Which day?</span>
+                  <DaySelect id={`day-${i}`} value={b.day} onChange={(day) => setBooked(booked.map((x) => (x === b || !x.day ? { ...x, day } : x)))} /></label>
+              </div>
+            ))}
+            <p className="text-soft">They stay on this phone. Your crew can’t see them.</p>
+            <button className="btn btn-main w-full">Save to this phone</button>
+          </form>
+        </Sheet>
+      )}
       {message && <div role="status" className="fixed inset-x-3 bottom-24 z-50 mx-auto max-w-md rounded-xl bg-ink px-4 py-3 font-medium text-bg">{message}</div>}
     </>
   );
@@ -134,6 +158,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
           Official programme as printed. Walks are estimates.
           {!saved && ' This browser won’t let the app save, so picks are lost when you close it.'}
         </p>
+      <BookingReminder />
       <main className="mx-auto max-w-6xl px-4 pb-32 pt-4">
         {tab === 'lobby' && <Lobby onScan={() => setOpen('scan')} onPick={() => setTab('pick')} />}
         {tab === 'pick' && <PickVenues />}

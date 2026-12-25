@@ -1,14 +1,16 @@
-import type { CrewCheckIn, CrewLobby, CrewMember, FestivalData, Pick, Pin } from '../types';
+import type { Booking, CrewCheckIn, CrewLobby, CrewMember, FestivalData, Pick, Pin } from '../types';
+import { BOOKING_DAYS } from './bookings';
 import { isLive } from './checkins';
 import { isKey } from './live';
 import { MIN } from './time';
 
-// A share code is a letter and base64url JSON: `c.…` for a crew, `p.…` for a pin. It travels in the
+// A share code is a letter and base64url JSON: `c.…` for a crew, `p.…` for a pin, `b.…` for your own
+// bookings. It travels in the
 // part of a link after #, which browsers never send to a server. Times are minutes from EPOCH.
 const EPOCH = Date.parse('2026-12-01T00:00:00+10:00');
 const VERSION = 2;
 export const MAX_MEMBERS = 20;
-const MAX = { members: MAX_MEMBERS, picks: 80, name: 24, title: 80, code: 12_000 };
+const MAX = { members: MAX_MEMBERS, picks: 80, name: 24, title: 80, bookings: 20, code: 12_000 };
 
 const mins = (ms: number) => Math.round((ms - EPOCH) / MIN);
 const fromMins = (m: number) => EPOCH + m * MIN;
@@ -42,16 +44,21 @@ export function encodeCrew(lobby: CrewLobby, checkIns: CrewCheckIn[], now: numbe
 export const encodePin = (p: Pin) =>
   `p.${pack([VERSION, p.label, Math.round(p.at[0] * 1e5), Math.round(p.at[1] * 1e5), p.nodeId])}`;
 
-export type Shared = { type: 'crew'; lobby: CrewLobby; checkIns: CrewCheckIn[] } | { type: 'pin'; pin: Pin };
+/** For putting bookings on your own phone. Unlike a crew code, nothing in the app shares this. */
+export const encodeBookings = (bookings: Booking[]) =>
+  `b.${pack([VERSION, bookings.map((b) => [b.id, b.title, b.tickets, b.start, b.end, b.day ?? 0])])}`;
+
+export type Shared = { type: 'crew'; lobby: CrewLobby; checkIns: CrewCheckIn[] } | { type: 'pin'; pin: Pin } | { type: 'bookings'; bookings: Booking[] };
 
 // Codes come from other people's phones, so every field is checked before it is used.
 const fail = (): never => {
-  throw new Error('That code is not a crew or a pin from this app.');
+  throw new Error('That code is not one from this app.');
 };
 const text = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : fail());
 const id = (v: unknown) => (typeof v === 'string' && /^[a-z0-9]{1,12}$/.test(v) ? v : fail());
 const int = (v: unknown, lo: number, hi: number) => (Number.isInteger(v) && (v as number) >= lo && (v as number) <= hi ? (v as number) : fail());
 const list = (v: unknown, max: number): unknown[] => (Array.isArray(v) && v.length <= max ? v : fail());
+const time = (v: unknown) => (typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : fail());
 const YEAR = 525_600;
 
 function readOwnPick(v: unknown): Pick {
@@ -69,7 +76,7 @@ function readPicks(v: unknown): Pick[] {
 
 /** Reads a code, or any link or text that contains one. */
 export function decodeShared(input: string, now: number): Shared {
-  const found = /(?:^|#|\s)([cp])\.([A-Za-z0-9_-]+)\s*$/.exec(input.trim());
+  const found = /(?:^|#|\s)([cpb])\.([A-Za-z0-9_-]+)\s*$/.exec(input.trim());
   if (!found || input.length > MAX.code) return fail();
   let body: unknown[];
   try {
@@ -83,6 +90,17 @@ export function decodeShared(input: string, now: number): Shared {
     const [, label, lon, lat, nodeId] = body;
     const at: Pin['at'] = [int(lon, -180e5, 180e5) / 1e5, int(lat, -90e5, 90e5) / 1e5];
     return { type: 'pin', pin: { id: newId(), label: text(label, MAX.name), at, nodeId: id(nodeId), createdAt: now } };
+  }
+
+  if (found[1] === 'b') {
+    const bookings = list(body[1], MAX.bookings).map((raw): Booking => {
+      const [bid, title, tickets, start, end, day] = list(raw, 6);
+      return {
+        id: id(bid), title: text(title, MAX.title), tickets: text(tickets, MAX.title), start: time(start), end: time(end),
+        day: day === 0 ? null : BOOKING_DAYS.includes(day as string) ? (day as string) : fail(),
+      };
+    });
+    return { type: 'bookings', bookings };
   }
 
   const lobbyId = id(body[1]);
