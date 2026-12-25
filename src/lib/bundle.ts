@@ -35,6 +35,7 @@ export function readBundle(): FestivalData {
       return { ...rest, at: f.geometry?.coordinates ?? null } as unknown as Shop;
     }),
     menus: menusJson.menus as Menu[],
+    creeks: layer('creek').map((f) => ({ id: f.properties.id, name: f.properties.name as string, line: f.geometry!.coordinates as LonLat[] })),
     untimed: programmeJson.untimed,
     extras: programmeJson.extras,
   };

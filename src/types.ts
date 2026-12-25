@@ -56,6 +56,8 @@ export interface PathEdge {
   kind: 'lane' | 'door';
   /** Outside the festival zone, on the way to a campground. */
   camp?: boolean;
+  /** Set on walks worth naming on the map. */
+  name?: string;
   line: LonLat[];
 }
 
@@ -192,6 +194,8 @@ export interface FestivalData {
   edges: PathEdge[];
   junctions: { id: string; at: LonLat }[];
   areas: Area[];
+  /** Drawn with the campgrounds, as a line. */
+  creeks: { id: string; name: string; line: LonLat[] }[];
   shops: Shop[];
   menus: Menu[];
   /** Street acts with only a part of the day printed. */

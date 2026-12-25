@@ -5,7 +5,7 @@
 // slope, surface, lighting or steps, so those stay null (unknown) until someone walks the site.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { shops, unlisted } from './food.mjs';
-import { campGround, campLanes, campNodes, campWater, campgrounds, toPrecinct } from './camping.mjs';
+import { campCreek, campGround, campLanes, campNames, campNodes, campWater, campgrounds, toPrecinct } from './camping.mjs';
 
 const PX_PER_M = 2.86;
 const ANCHOR = { lon: 152.78, lat: -26.92 }; // a rough point near Woodford, not surveyed
@@ -100,7 +100,7 @@ const outline = (pts) => smooth([...pts, pts[0]].map(toPrecinct)).map(ll);
 const slug = (name) => name.toLowerCase().replaceAll(' ', '-');
 const map = {
   type: 'FeatureCollection',
-  version: 7,
+  version: 8,
   surveyed: false,
   note: 'Traced by eye from the printed 2026/27 precinct and camping maps. Coordinates sit near Woodford but are not matched to the real site. null means the printed map does not say.',
   features: [
@@ -115,7 +115,8 @@ const map = {
     ...[[720, 450, 42, 34], [640, 610, 62, 50], [440, 900, 48, 34], [690, 960, 40, 52], [1240, 760, 38, 90], [1000, 1100, 28, 26], [1270, 1000, 22, 80], [1020, 1370, 14, 34], [880, 1640, 26, 60], [1150, 1430, 24, 22], [1290, 1610, 26, 52], [530, 640, 40, 26]].map(
       ([x, y, rx, ry], i) => area(`trees${i}`, 'trees', blob(x, y, rx, ry, i)),
     ),
-    ...allLanes.map(([from, to, ...bends]) => path(`${from}-${to}`, from, to, smooth([at[from], ...bends, at[to]]), 'lane', (from in camp || to in camp) && { camp: true })),
+    feature('LineString', smooth(campCreek.map(toPrecinct)).map(ll), { layer: 'creek', id: 'butterfly-creek', name: 'Creek' }),
+    ...allLanes.map(([from, to, ...bends]) => path(`${from}-${to}`, from, to, smooth([at[from], ...bends, at[to]]), 'lane', (from in camp || to in camp) && { camp: true, name: campNames[`${from}-${to}`] })),
     ...Object.entries(doors).flatMap(([id, ends]) => ends.map((end) => path(`${end}-${id}`, end, id, [at[end], at[id]], 'door'))),
     ...Object.entries({ ...junctions, ...camp }).map(([id, p]) => feature('Point', ll(p), { layer: 'junction', id })),
     ...venues.map((v) => ({ type: 'Feature', geometry: at[v.id] ? { type: 'Point', coordinates: ll(at[v.id]) } : null, properties: { layer: 'venue', ...v } })),

@@ -73,8 +73,8 @@ export function MapView({ data, dark, camping, camp, onCamping, traces = NONE, s
     return () => ro.disconnect();
   }, []);
 
-  // One campground is shown with only the ground beneath it and the paths that lead to it.
-  const areas = useMemo(() => data.areas.filter((a) => !a.camp || (camping && (!camp || a === camp || a.kind === 'ground'))), [data, camping, camp]);
+  // One campground is shown with only the ground and water around it and the paths that lead to it.
+  const areas = useMemo(() => data.areas.filter((a) => !a.camp || (camping && (!camp || a === camp || a.kind === 'ground' || a.kind === 'water'))), [data, camping, camp]);
   const edges = useMemo(() => {
     const mine = camping && camp && campPaths(camp, data);
     return data.edges.filter((e) => !e.camp || (mine ? mine.has(e.id) : camping));
@@ -82,7 +82,7 @@ export function MapView({ data, dark, camping, camp, onCamping, traces = NONE, s
 
   // Longitude and latitude to metres from the top left of what is shown.
   const { xy, back, W, H } = useMemo(() => {
-    const pts = [...areas.filter((a) => !(camp && a.camp && a.kind === 'ground')).flatMap((a) => a.ring), ...edges.flatMap((e) => e.line)];
+    const pts = [...areas.filter((a) => !(camp && a.camp && a !== camp)).flatMap((a) => a.ring), ...edges.flatMap((e) => e.line)];
     const [west, east] = [Math.min(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[0]))];
     const [south, north] = [Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[1]))];
     const kx = M * Math.cos((north * Math.PI) / 180);
@@ -224,6 +224,14 @@ export function MapView({ data, dark, camping, camp, onCamping, traces = NONE, s
     return () => el.removeEventListener('wheel', listen);
   }, []);
 
+  /** Creeks and named walks, each with the first spot along it that is on screen and clear. */
+  const lines = useMemo(() => {
+    if (!camping) return [];
+    const walks = new Map<string, LonLat[]>();
+    for (const e of edges) if (e.name) walks.set(e.name, [...(walks.get(e.name) ?? []), ...e.line]);
+    return [...data.creeks.map((c) => ({ name: c.name, points: c.line })), ...[...walks].map(([name, points]) => ({ name, points }))];
+  }, [data, edges, camping]);
+
   const path = (line: LonLat[]) => line.map((p, i) => `${i ? 'L' : 'M'}${xy(p).map((n) => n.toFixed(1)).join(' ')}`).join('');
   const px = (n: number) => n * k;
   /** About how wide a name is, in metres. */
@@ -239,7 +247,7 @@ export function MapView({ data, dark, camping, camp, onCamping, traces = NONE, s
 
   // One marker per spot. Names are placed one by one, most useful first, and left out where they
   // would cover something. Zooming in makes room for the rest.
-  const { spots, campNames } = useMemo(() => {
+  const { spots, campNames, lineNames } = useMemo(() => {
     const seen = new Map<string, { v: Venue; name: string; x: number; y: number; r: number; mine: Marker[] }>();
     for (const v of data.venues) {
       if (!v.at || seen.has(v.at.join())) continue;
@@ -282,8 +290,17 @@ export function MapView({ data, dark, camping, camp, onCamping, traces = NONE, s
       if (label) taken.push(label.box);
       return [{ ...spot, label }];
     });
-    return { spots, campNames };
-  }, [data, areas, stops, pins, xy, k, W, H, wide, closeness]);
+    const lineNames = wide ? [] : lines.flatMap(({ name, points }) => {
+      const inView = points.map(xy).map(([x, y]) => ({ name, x, y })).filter((p) => {
+        const b = campBox(p);
+        return b[0] > left && b[2] < left + vw && b[1] > top && b[3] < top + vh && !hits(b);
+      });
+      const best = inView[Math.floor(inView.length / 2)];
+      if (best) taken.push(campBox(best));
+      return best ? [best] : [];
+    });
+    return { spots, campNames, lineNames };
+  }, [data, areas, stops, pins, xy, k, W, H, wide, closeness, lines, left, top, vw, vh]);
 
   // Stalls sit in tight rows. Every one gets a dot, then a number and a name wherever there is room.
   const stalls = useMemo(() => {
@@ -318,6 +335,7 @@ export function MapView({ data, dark, camping, camp, onCamping, traces = NONE, s
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={click}
       >
         {areas.map((a) => <path key={a.id} d={`${path(a.ring)}Z`} fill={`var(--map-${a.kind})`} />)}
+        {camping && data.creeks.map((c) => <path key={c.id} d={path(c.line)} fill="none" stroke="var(--map-water)" strokeWidth={Math.max(px(3), 5)} strokeLinecap="round" strokeLinejoin="round" />)}
         {edges.map((e) => <path key={e.id} d={path(e.line)} fill="none" stroke="var(--map-edge)" strokeWidth={px(e.kind === 'door' ? 3.5 : 6)} strokeLinecap="round" />)}
         {edges.map((e) => (
           <path key={e.id} d={path(e.line)} fill="none" stroke="var(--map-path)" strokeWidth={px(e.kind === 'door' ? 1.5 : 4)} strokeLinecap="round"
@@ -354,6 +372,7 @@ export function MapView({ data, dark, camping, camp, onCamping, traces = NONE, s
           </g>
         ))}
         {campNames.map((c) => <text key={c.name} x={c.x} y={c.y + px(4.5)} textAnchor="middle" {...text} fontStyle="italic">{c.name}</text>)}
+        {lineNames.map((c) => <text key={c.name} x={c.x} y={c.y + px(4.5)} textAnchor="middle" {...text} fontSize={px(12)}>{c.name}</text>)}
         {pins.map((p) => {
           const [x, y] = pinXY(p);
           return (

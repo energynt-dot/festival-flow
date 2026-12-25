@@ -48,6 +48,13 @@ describe('your own campground', () => {
       expect(paths.some((e) => !e.camp), a.name).toBe(true);
     }
   });
+  it('shows the Butterfly Walk with the campgrounds beside it, and not with far ones', () => {
+    const walk = data.edges.filter((e) => e.name === 'Butterfly Walk').map((e) => e.id);
+    expect(walk).toHaveLength(3);
+    const shown = (name: string) => walk.filter((id) => campPaths(camps.find((a) => a.name === name)!, data).has(id)).length;
+    expect(shown('Butterfly Valley')).toBe(3);
+    expect(shown('Rivendell')).toBe(0);
+  });
   it('remembers a removed crew pin when its place in the list changes', () => {
     expect(pinKey(pin('Tent City', { id: 'asha.0', by: 'asha' }))).toBe(pinKey(pin('Tent City', { id: 'asha.3', by: 'asha' })));
     expect(pinKey(pin('Tent City', { by: 'theo' }))).not.toBe(pinKey(pin('Tent City', { by: 'asha' })));
