@@ -16,6 +16,7 @@ import { Pins } from './screens/Pins';
 import { SettingsSheet } from './screens/SettingsSheet';
 import { Welcome } from './screens/Welcome';
 import { AppContext, LIVE_URL, enterLobby, saveBookings, updateLobby, useAppData, useLive } from './state';
+import { placeFor, sessionFor } from './lib/bookings';
 import type { Booking, FestivalData, Pin } from './types';
 
 const TABS = [['lobby', 'Lobby'], ['pick', 'Pick'], ['map', 'Map'], ['food', 'Food'], ['pins', 'Pins']] as const;
@@ -118,19 +119,19 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
         </Sheet>
       )}
       {booked && (
-        <Sheet title="Save these swims?" onClose={() => setBooked(null)}>
+        <Sheet title="Save these bookings?" onClose={() => setBooked(null)}>
           <form className="space-y-4" onSubmit={async (e) => {
             e.preventDefault();
             await saveBookings(booked);
             setBooked(null);
             setTab('lobby');
-            say(lobby ? 'Saved. They’re under Your swims, in the Lobby.' : 'Saved. Start or join a crew to see them.');
+            say(lobby ? 'Saved. They’re under Your bookings, in the Lobby.' : 'Saved. Start or join a crew to see them.');
           }}>
             {booked.map((b, i) => (
               <div key={b.id} className="space-y-2">
-                <BookingLine b={b} />
-                <label className="block"><span className="mb-1 block font-semibold">Which day?</span>
-                  <DaySelect id={`day-${i}`} value={b.day} onChange={(day) => setBooked(booked.map((x) => (x === b || !x.day ? { ...x, day } : x)))} /></label>
+                <BookingLine b={b} place={placeFor(b, app.events, app.venues)} />
+                {!sessionFor(b, app.events) && <label className="block"><span className="mb-1 block font-semibold">Which day?</span>
+                  <DaySelect id={`day-${i}`} value={b.day} onChange={(day) => setBooked(booked.map((x) => (x === b || !x.day ? { ...x, day } : x)))} /></label>}
               </div>
             ))}
             <p className="text-soft">They stay on this phone. Your crew can’t see them.</p>

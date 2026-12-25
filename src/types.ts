@@ -74,8 +74,9 @@ export interface Pin {
   by?: string;
 }
 
-/** A swim you have a ticket for. It stays on this phone and is never part of what a crew shares. */
+/** A swim or a programme session you have a ticket for. It stays on this phone and is never part of what a crew shares. */
 export interface Booking {
+  /** The programme session's own id, or a random one for a swim. */
   id: string;
   title: string;
   /** Who it is for, such as "2 adults". */

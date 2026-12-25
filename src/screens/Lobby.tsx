@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DayPlan, LegNote, isClash } from '../components/DayPlan';
-import { Bookings, NextSwim } from '../components/Bookings';
+import { Bookings, NextBooking } from '../components/Bookings';
 import { ProfileFields } from '../components/ProfileFields';
 import { ShareCode } from '../components/ShareCode';
 import { Choice, DayTabs, Dot, Sheet, VenueSelect } from '../components/ui';
@@ -168,7 +168,7 @@ export function Lobby({ onScan, onPick }: { onScan: () => void; onPick: () => vo
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <section className="space-y-4">
         <Me />
-        <NextSwim />
+        <NextBooking />
         <DayTabs />
         {clashes.length > 0 && (
           <div className="space-y-2">
