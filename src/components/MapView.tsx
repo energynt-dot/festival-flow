@@ -1,5 +1,5 @@
 import { type PointerEvent as ReactPointerEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { FestivalData, LonLat, Pin, Venue } from '../types';
+import type { FestivalData, LonLat, Pin, Shop, Venue } from '../types';
 import { type Point, type View, fit, frame } from '../lib/viewport';
 import { Icon, kindPath } from './icons';
 
@@ -17,9 +17,17 @@ interface Props {
   pins?: Pin[];
   me?: LonLat | null;
   onTap?: (at: LonLat) => void;
+  /** Food stalls, drawn by number in place of the venues' own markers. */
+  shops?: Shop[];
+  /** The numbers of the stalls that stand out because they have a menu. */
+  withMenu?: Set<number>;
+  onShop?: (shop: Shop) => void;
+  /** Move close to this spot and ring it. A new object moves the map again. */
+  target?: { at: LonLat } | null;
   /** Show the campgrounds too, not only the festival zone. */
   camping: boolean;
-  onCamping: (on: boolean) => void;
+  /** Leave out to hide the camping button. */
+  onCamping?: (on: boolean) => void;
   /** While camping is on, move to this outline. A new one moves the map again. */
   focus?: LonLat[] | null;
   className?: string;
@@ -29,10 +37,26 @@ const M = 111_320;
 const NONE: never[] = [];
 /** How far in the map goes, from the view that fits all the stages. */
 const CLOSEST = 8;
+/** How far in a spot is shown when it is asked for. */
+const CLOSE_UP = 4;
 /** Pixels a finger can wander and still count as a tap. */
 const TAP_SLOP = 8;
 
-export function MapView({ data, dark, camping, onCamping, traces = NONE, stops = NONE, people = NONE, pins = NONE, me, onTap, focus, className = '' }: Props) {
+type Box = [number, number, number, number];
+interface Label { x: number; y: number; anchor: 'middle' | 'start' | 'end'; box: Box }
+
+/** Where a name can go around a marker: above, below, right, left. `k` is metres per pixel. */
+const sides = (x: number, y: number, r: number, w: number, k: number): Label[] => {
+  const gap = (r + 4) * k;
+  return [
+    { x, y: y - gap, anchor: 'middle', box: [x - w / 2, y - gap - 12 * k, x + w / 2, y - gap + 3 * k] },
+    { x, y: y + gap + 10 * k, anchor: 'middle', box: [x - w / 2, y + gap - 2 * k, x + w / 2, y + gap + 13 * k] },
+    { x: x + gap, y: y + 4.5 * k, anchor: 'start', box: [x + gap, y - 7 * k, x + gap + w, y + 8 * k] },
+    { x: x - gap, y: y + 4.5 * k, anchor: 'end', box: [x - gap - w, y - 7 * k, x - gap, y + 8 * k] },
+  ];
+};
+
+export function MapView({ data, dark, camping, onCamping, traces = NONE, stops = NONE, people = NONE, pins = NONE, me, onTap, shops, withMenu, onShop, target, focus, className = '' }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 360, h: 420 });
   const live = useRef<View | null>(null); // where the fingers have moved it to
@@ -75,6 +99,12 @@ export function MapView({ data, dark, camping, onCamping, traces = NONE, stops =
     live.current = null;
     setView(!camping ? null : focus ? fitted(focus) : { zoom: 1, cx: null, cy: 0 });
   }, [camping, focus]);
+  useEffect(() => {
+    if (!target) return;
+    const [cx, cy] = xy(target.at);
+    live.current = null;
+    setView({ zoom: stages.zoom * CLOSE_UP, cx, cy });
+  }, [target]);
 
   // While fingers are down, the drawn map is only moved and stretched, which a phone can do smoothly.
   // It is redrawn at the new size, with its names laid out afresh, once they lift.
@@ -148,7 +178,17 @@ export function MapView({ data, dark, camping, onCamping, traces = NONE, stops =
   // backdrop and close it again.
   const click = (e: { clientX: number; clientY: number }) => {
     const at = spot(e);
-    if (travel.current < TAP_SLOP) onTap?.(back(left + at.x * k, top + at.y * k));
+    if (travel.current >= TAP_SLOP) return;
+    onTap?.(back(left + at.x * k, top + at.y * k));
+    const near = (shops ?? []).flatMap((s) => {
+      if (!s.at) return [];
+      const [x, y] = xy(s.at);
+      return [{ s, px: Math.hypot((x - left) / k - at.x, (y - top) / k - at.y) }];
+    }).sort((a, b) => a.px - b.px);
+    if (!near[0] || near[0].px > 26) return;
+    // Too close together to be sure which one was meant: move in, so the next tap is.
+    if (near[1] && near[1].px - near[0].px < 8 && zoom < furthestIn * 0.7) return nudge(at, at, 2.5), redraw();
+    onShop?.(near[0].s);
   };
 
   // React's own wheel handler can't stop the page scrolling, so this one is added by hand.
@@ -191,7 +231,6 @@ export function MapView({ data, dark, camping, onCamping, traces = NONE, stops =
       seen.set(v.at.join(), { v, name: v.mapLabel ?? v.name.replace(' (Tinlids)', ''), x, y, r: mine.length || (!wide && v.big) || closeness >= 2 ? 11 : wide ? 3 : 5, mine });
     }
     const list = [...seen.values()].sort((a, b) => +!!b.mine.length - +!!a.mine.length || +b.v.big - +a.v.big);
-    type Box = [number, number, number, number];
     const camps = areas.flatMap((a) => {
       if (!a.name) return [];
       const pts = a.ring.map(xy);
@@ -221,13 +260,7 @@ export function MapView({ data, dark, camping, onCamping, traces = NONE, stops =
         taken.push(dot);
       }
       const w = wordy(name);
-      const gap = (r + 4) * k;
-      const places = [
-        { x, y: y - gap, anchor: 'middle', box: [x - w / 2, y - gap - 12 * k, x + w / 2, y - gap + 3 * k] },
-        { x, y: y + gap + 10 * k, anchor: 'middle', box: [x - w / 2, y + gap - 2 * k, x + w / 2, y + gap + 13 * k] },
-        { x: x + gap, y: y + 4.5 * k, anchor: 'start', box: [x + gap, y - 7 * k, x + gap + w, y + 8 * k] },
-        { x: x - gap, y: y + 4.5 * k, anchor: 'end', box: [x - gap - w, y - 7 * k, x - gap, y + 8 * k] },
-      ] as { x: number; y: number; anchor: 'middle' | 'start' | 'end'; box: Box }[];
+      const places = sides(x, y, r, w, k);
       const label = wide && !mine.length ? undefined : places.find(({ box }, i) => !(i === 1 && mine.length) && box[0] > -30 * k && box[2] < W + 30 * k && box[1] > 0 && box[3] < H && !hits(box));
       if (label) taken.push(label.box);
       return [{ ...spot, label }];
@@ -235,13 +268,36 @@ export function MapView({ data, dark, camping, onCamping, traces = NONE, stops =
     return { spots, campNames };
   }, [data, areas, stops, pins, xy, k, W, H, wide, closeness]);
 
+  // Stalls sit in tight rows. Every one gets a dot, then a number and a name wherever there is room.
+  const stalls = useMemo(() => {
+    const placed = (shops ?? []).flatMap((s) => (s.at ? [{ s, x: xy(s.at)[0], y: xy(s.at)[1], menu: withMenu?.has(s.no) ?? false }] : []))
+      .sort((a, b) => +b.menu - +a.menu || a.s.no - b.s.no);
+    const taken: Box[] = [];
+    const hits = ([x0, y0, x1, y1]: Box) => taken.some((t) => x0 < t[2] && t[0] < x1 && y0 < t[3] && t[1] < y1);
+    const marks = placed.map((p) => {
+      const [x, y, r] = [p.x, p.y, 11 * k];
+      const numbered = !hits([x - r, y - r, x + r, y + r]);
+      const size = numbered ? 11 : 4;
+      taken.push([x - size * k, y - size * k, x + size * k, y + size * k]);
+      return { ...p, numbered };
+    });
+    const named = <T,>(x: number, y: number, r: number, name: string, item: T) => {
+      const label = sides(x, y, r, wordy(name), k).find(({ box }) => box[0] > left && box[2] < left + vw && !hits(box));
+      if (label) taken.push(label.box);
+      return { ...item, name, label };
+    };
+    // The main venues are there to find your way by.
+    const venues = shops ? data.venues.flatMap((v) => (v.big && v.at ? [named(xy(v.at)[0], xy(v.at)[1], -4, v.name, { id: v.id })] : [])) : [];
+    return { marks: marks.map((m) => (closeness >= 2 && m.numbered ? named(m.x, m.y, 11, m.s.name, m) : { ...m, name: m.s.name, label: undefined })), venues };
+  }, [data, shops, withMenu, xy, k, left, vw, closeness]);
+
   return (
     <div ref={box} className={`relative overflow-hidden bg-bg ${className}`}>
       <svg
         ref={svg}
         width={size.w} height={size.h} viewBox={`${left} ${top} ${vw} ${vh}`}
         className="absolute inset-0 origin-top-left touch-none select-none overflow-visible"
-        role="img" aria-label="Festival map"
+        role="img" aria-label={shops ? 'Food map' : 'Festival map'}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={click}
       >
         {areas.map((a) => <path key={a.id} d={`${path(a.ring)}Z`} fill={`var(--map-${a.kind})`} />)}
@@ -254,7 +310,7 @@ export function MapView({ data, dark, camping, onCamping, traces = NONE, stops =
           <path key={t.key} d={path(t.line)} transform={`translate(${px(t.shift)} ${px(t.shift)})`} fill="none" stroke={`var(--m${t.colour})`}
             strokeWidth={px(5)} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={t.broken ? `${px(2)} ${px(9)}` : undefined} />
         ))}
-        {spots.map(({ v, name, x, y, r, mine, label }) => (
+        {!shops && spots.map(({ v, name, x, y, r, mine, label }) => (
           <g key={v.id}>
             <circle cx={x} cy={y} r={px(r)} fill="var(--ink)" stroke="var(--halo)" strokeWidth={px(1.5)} />
             {r > 8 && <path d={kindPath(v.kind)} transform={`translate(${x - px(7)} ${y - px(7)}) scale(${px(14) / 24})`} fill="none" stroke="var(--bg)" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />}
@@ -269,6 +325,15 @@ export function MapView({ data, dark, camping, onCamping, traces = NONE, stops =
                 </g>
               );
             })}
+          </g>
+        ))}
+        {stalls.venues.map(({ id, name, label }) => label && <text key={id} x={label.x} y={label.y} textAnchor={label.anchor} {...text} fill="var(--soft)" fontStyle="italic">{name}</text>)}
+        {target && <circle cx={xy(target.at)[0]} cy={xy(target.at)[1]} r={px(18)} fill="none" stroke="var(--brand)" strokeWidth={px(4)} />}
+        {[...stalls.marks].sort((a, b) => +a.numbered - +b.numbered).map(({ s, x, y, menu, numbered, name, label }) => (
+          <g key={s.no}>
+            <circle cx={x} cy={y} r={px(numbered ? 11 : 4)} fill={menu ? 'var(--brand)' : 'var(--ink)'} stroke="var(--halo)" strokeWidth={px(1.5)} />
+            {numbered && <text x={x} y={y + px(4.5)} textAnchor="middle" fontSize={px(12.5)} fontWeight={800} fill={menu ? 'var(--on-brand)' : 'var(--bg)'}>{s.no}</text>}
+            {label && <text x={label.x} y={label.y} textAnchor={label.anchor} {...text}>{name}</text>}
           </g>
         ))}
         {campNames.map((c) => <text key={c.name} x={c.x} y={c.y + px(4.5)} textAnchor="middle" {...text} fontStyle="italic">{c.name}</text>)}
@@ -299,7 +364,7 @@ export function MapView({ data, dark, camping, onCamping, traces = NONE, stops =
         <button className="btn size-11 p-0 text-xl" aria-label="Zoom out" disabled={zoom <= 1.001} onClick={() => step(1 / 1.6)}>−</button>
         {view && closeness > 1.001 && <button className="btn size-11 p-0" aria-label="Show all the stages" onClick={() => setView(null)}><Icon name="fit" /></button>}
       </div>
-      <button className="btn absolute right-2 top-2" onClick={() => onCamping(!camping)}>{camping ? 'Hide camping' : 'Show camping'}</button>
+      {onCamping && <button className="btn absolute right-2 top-2" onClick={() => onCamping(!camping)}>{camping ? 'Hide camping' : 'Show camping'}</button>}
     </div>
   );
 }

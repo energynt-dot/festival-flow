@@ -9,6 +9,7 @@ import { type Profile, freshProfile, joinName, randomAvatar, splitName } from '.
 import { type Shared, decodeShared } from './lib/share';
 import { festivalDay, isDark } from './lib/time';
 import { Flow } from './screens/Flow';
+import { Food } from './screens/Food';
 import { Lobby } from './screens/Lobby';
 import { PickVenues } from './screens/PickVenues';
 import { Pins } from './screens/Pins';
@@ -17,7 +18,7 @@ import { Welcome } from './screens/Welcome';
 import { AppContext, LIVE_URL, enterLobby, saveBookings, updateLobby, useAppData, useLive } from './state';
 import type { Booking, FestivalData, Pin } from './types';
 
-const TABS = [['lobby', 'Lobby'], ['pick', 'Pick'], ['map', 'Map'], ['pins', 'Pins']] as const;
+const TABS = [['lobby', 'Lobby'], ['pick', 'Pick'], ['map', 'Map'], ['food', 'Food'], ['pins', 'Pins']] as const;
 type Tab = (typeof TABS)[number][0];
 
 export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
@@ -163,10 +164,11 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
         {tab === 'lobby' && <Lobby onScan={() => setOpen('scan')} onPick={() => setTab('pick')} />}
         {tab === 'pick' && <PickVenues />}
         {tab === 'map' && <Flow />}
+        {tab === 'food' && <Food />}
         {tab === 'pins' && <Pins onScan={() => setOpen('scan')} />}
       </main>
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-bg pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto grid max-w-lg grid-cols-4">
+        <div className="mx-auto grid max-w-lg grid-cols-5">
           {TABS.map(([id, label]) => (
             <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => (setTab(id), scrollTo(0, 0))} className={`grid min-h-16 place-items-center content-center gap-0.5 font-semibold ${tab === id ? 'text-brand' : 'text-soft'}`}>
               <Icon name={id} size={24} />{label}

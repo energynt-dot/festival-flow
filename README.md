@@ -20,7 +20,9 @@ Every push to `main` runs the tests and publishes to https://energynt-dot.github
 
 `src/data/map.json` is made by `scripts/make-map.mjs`, which traces lanes and venues by eye from the printed precinct map and its scale bar. That map does not show slope, surface, lighting or steps, so those are `null` for every path. The router treats null cautiously: some mud, no lights, and never step-free. Fill them in, along with `surveyed: true` and real coordinates, once someone has walked the site. Until then GPS stays off the map, and step-free routing stays off.
 
-Raise `version` in either file when you change it, so phones refresh their saved copy.
+The same map file holds the 50 food stalls, from `scripts/food.mjs`. `src/data/menus.json` has the menus people have photographed. To put a menu on the map, set its `shop` to the stall's number.
+
+Raise `version` in any of these files when you change it, so phones refresh their saved copy.
 
 ## Where things are
 

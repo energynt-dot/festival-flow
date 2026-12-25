@@ -15,7 +15,7 @@ export function costText(e: Event) {
 }
 
 /** Lower case, without accents or apostrophes, so "Hoarders" finds "Hoarder’s". */
-const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase();
+export const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase();
 
 /** A price that isn't printed counts as paid, so nobody turns up expecting it to be free. */
 export function matches(e: Event, venueName: string, f: { search: string; kind: Kind | 'all'; cost: CostFilter; venueId: string }) {

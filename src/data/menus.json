@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "note": "Typed from photos of menu boards. `shop` is the stall's number on the festival map, or null until someone says which stall it is. `title` names the menu until then.",
+  "menus": [
+    {
+      "id": "hunter-gatherer", "shop": null, "title": "Café with breakfast, long lunch and smoothies", "seen": "2026-12-25",
+      "sections": [
+        {
+          "name": "Breakfast", "hours": "6:30 am to 10:30 am",
+          "items": [
+            {
+              "name": "Breakfast burgers", "price": "$16", "detail": "All served with roll, spinach, aioli and relish. No gluten free rolls. Add cheese $1, hashbrown $2 or halloumi $4.",
+              "options": [
+                { "name": "Hunter", "detail": "bacon, egg" },
+                { "name": "Gatherer", "detail": "halloumi, egg", "tags": ["Vegetarian"] },
+                { "name": "Forager", "detail": "hashbrown, tempeh", "tags": ["Vegan"] }
+              ]
+            },
+            {
+              "name": "Breakfast bowl", "price": "$19", "tags": ["Gluten free"], "detail": "All served with mushrooms, beans, tomatoes and spinach. Add cheese $1, hashbrown $2 or halloumi $4.",
+              "options": [
+                { "name": "Hunter", "detail": "bacon, 2 chipolatas, egg" },
+                { "name": "Gatherer", "detail": "halloumi, egg, hashbrown", "tags": ["Vegetarian"] },
+                { "name": "Forager", "detail": "2 hashbrowns, tempeh", "tags": ["Vegan"] }
+              ]
+            },
+            { "name": "Ham and cheese croissant", "price": "$9" },
+            { "name": "Berry chia pudding", "price": "$9", "detail": "With coconut yoghurt and granola.", "tags": ["Gluten free", "Vegan"] },
+            { "name": "Kid’s breaky", "price": "$10", "detail": "Baked beans, egg, chipolata, hashbrown." }
+          ]
+        },
+        {
+          "name": "Long lunch", "hours": "11 am to 6 pm",
+          "items": [
+            {
+              "name": "Loaded smashed potato or sweet potato", "price": "$19", "detail": "All served with greens, slaw, charred corn and edamame, and finished with tahini maple dressing.",
+              "options": [
+                { "name": "Hunter", "detail": "brisket or chicken, mean beans, cheese, sour cream and butter" },
+                { "name": "Gatherer", "detail": "falafel or mushrooms, mean beans, cheese, sour cream and butter" },
+                { "name": "Forager", "detail": "falafel or mushrooms, mean beans, garlic confit (olive oil), cashew cheese and coyo" }
+              ]
+            },
+            { "name": "Nourish bowl", "price": "$19", "detail": "Moroccan carrot and beluga lentil salad with beetroot; charred corn and edamame with sesame dressing; quinoa and roast vegetable salad with greens; zingy slaw with kale, lemon and apple. Choose slow brisket, marinated chicken, falafel or baked mushrooms. Topped with organic live kraut, toasted seeds and tahini maple dressing." },
+            { "name": "Cup of chips", "price": "$5" }
+          ]
+        },
+        {
+          "name": "Cafe", "hours": "6 am to 10 pm",
+          "items": [
+            {
+              "name": "Smoothies", "price": "$10",
+              "options": [
+                { "name": "Green", "detail": "spinach, banana, pineapple, cold pressed orange and vegetable juice, spirulina" },
+                { "name": "Acai mango", "detail": "acai, mango, strawberries, dragonfruit and coconut water" },
+                { "name": "Choc/banana", "detail": "banana, tigernut milk, dates, raw cacao" }
+              ]
+            },
+            {
+              "name": "Standard drinks", "price": "Small $5.50, large $6.50", "detail": "Served hot or iced.",
+              "options": [{ "name": "Woodfordia Volunteers Blend coffee" }, { "name": "Chocolate 40% (V)" }, { "name": "Organic chai latte" }]
+            },
+            {
+              "name": "Specialty drinks", "price": "$8.50", "detail": "Served hot.",
+              "options": [
+                { "name": "Sacred cacao with ashwagandha", "detail": "ginger, coconut nectar and Celtic salt" },
+                { "name": "Golden milk with turmeric", "detail": "astragalus, black pepper, vanilla bean, cinnamon and local raw honey" },
+                { "name": "Genuine ceremonial grade matcha" }
+              ]
+            },
+            { "name": "Desserts", "detail": "Wholefood cakes, slices and raw treats. Lots of gluten free, plus dairy free and vegan options. See the display case." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "falafel", "shop": null, "title": "Falafel salads and wraps", "seen": "2026-12-25",
+      "sections": [
+        {
+          "name": "Salads",
+          "items": [
+            { "name": "Ephesus salad", "price": "$19", "detail": "Six falafels with a trio of salads, served with hummus, tahini, spicy carrot dip and pickles.", "tags": ["Gluten free", "Vegan"] },
+            { "name": "Babylon salad", "price": "$17", "detail": "Six falafels with tabouli and garden salads, served with hummus, tahini and pickles.", "tags": ["Gluten free", "Vegan"] },
+            { "name": "Petra salad", "price": "$17", "detail": "Six falafels with red cabbage and garden salad, served with hummus, tahini and pickles.", "tags": ["Gluten free", "Vegan"] }
+          ]
+        },
+        {
+          "name": "Wraps and falafels",
+          "items": [
+            { "name": "Palmyra wrap", "price": "$15", "detail": "Falafels, red cabbage, hummus, spicy carrot dip and pickles, wrapped in Lebanese bread.", "tags": ["Vegan"] },
+            { "name": "Jerusalem wrap", "price": "$15", "detail": "Falafels, tomato, cucumber and lettuce, wrapped in Lebanese bread with hummus and tahini.", "tags": ["Vegan"] },
+            { "name": "Falafels and dips", "price": "$9", "detail": "Six falafels served with hummus and tahini.", "tags": ["Gluten free", "Vegan"] }
+          ]
+        },
+        {
+          "name": "Sweets",
+          "items": [
+            { "name": "Helbe", "price": "$4", "detail": "Semolina slice, with fenugreek, cinnamon and nutmeg, and rose water syrup.", "tags": ["Vegan"] },
+            { "name": "Baklawa", "price": "$4", "detail": "Crushed almonds and pistachio, layered in flaky pastry, drizzled with rose water syrup.", "tags": ["Vegan"] },
+            { "name": "Kerakesh", "price": "$2", "detail": "Sesame seed biscuits, spiced with fennel, cinnamon and nutmeg.", "tags": ["Vegan"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

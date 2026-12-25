@@ -143,6 +143,36 @@ export interface Area {
   ring: LonLat[];
 }
 
+/** A food stall, numbered as on the festival's map. */
+export interface Shop {
+  no: number;
+  name: string;
+  /** Null when it is out in the camping areas, off the map. */
+  at: LonLat | null;
+  /** Where to look, for those not on the map. */
+  where?: string;
+}
+
+export interface MenuItem {
+  name: string;
+  /** As printed, such as "$16". Missing when the board gives none. */
+  price?: string;
+  detail?: string;
+  tags?: ('Vegan' | 'Vegetarian' | 'Gluten free')[];
+  options?: Omit<MenuItem, 'price' | 'options'>[];
+}
+
+/** What a stall's menu board said on the day someone photographed it. */
+export interface Menu {
+  id: string;
+  /** The stall's number. Null until someone says which stall it is. */
+  shop: number | null;
+  title: string;
+  /** The day of the photo, such as "2026-12-25". */
+  seen: string;
+  sections: { name: string; hours?: string; items: MenuItem[] }[];
+}
+
 export interface FestivalData {
   sample: boolean;
   surveyed: boolean;
@@ -152,6 +182,8 @@ export interface FestivalData {
   edges: PathEdge[];
   junctions: { id: string; at: LonLat }[];
   areas: Area[];
+  shops: Shop[];
+  menus: Menu[];
   /** Street acts with only a part of the day printed. */
   untimed: { day: string; where: string; period: string; acts: string[] }[];
   /** Things you can pay for that are not sessions, such as lake swims. */

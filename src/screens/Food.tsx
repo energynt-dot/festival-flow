@@ -1,0 +1,97 @@
+import { useMemo, useState } from 'react';
+import { MapView } from '../components/MapView';
+import { Sheet } from '../components/ui';
+import { findFood, menuOf } from '../lib/food';
+import { dayLabel, isDark } from '../lib/time';
+import { useApp } from '../state';
+import type { LonLat, Menu, MenuItem, Shop } from '../types';
+
+const Item = ({ item }: { item: MenuItem }) => (
+  <li className="border-t border-line py-2.5">
+    <p className="flex justify-between gap-3 font-semibold"><span>{item.name}</span><span className="shrink-0 tabular-nums">{item.price}</span></p>
+    {item.tags && <p className="text-[15px] font-semibold text-brand">{item.tags.join(', ')}</p>}
+    {item.detail && <p className="text-soft">{item.detail}</p>}
+    {item.options && (
+      <ul className="mt-1 space-y-1">
+        {item.options.map((o) => <li key={o.name}><b>{o.name}</b>{o.detail && `: ${o.detail}`}{o.tags && <span className="font-semibold text-brand"> {o.tags.join(', ')}</span>}</li>)}
+      </ul>
+    )}
+  </li>
+);
+
+function MenuBoard({ menu }: { menu: Menu }) {
+  const { week, date } = dayLabel(menu.seen);
+  return (
+    <>
+      {menu.sections.map((s) => (
+        <section key={s.name}>
+          <h3 className="text-xl">{s.name}</h3>
+          {s.hours && <p className="text-soft">{s.hours}</p>}
+          <ul className="mt-2">{s.items.map((i) => <Item key={i.name} item={i} />)}</ul>
+        </section>
+      ))}
+      <p className="text-soft">Typed from a photo taken {week} {date}. Prices and dishes can change. Check with the stall if you have an allergy.</p>
+    </>
+  );
+}
+
+export function Food() {
+  const { data, now } = useApp();
+  const [search, setSearch] = useState('');
+  const [open, setOpen] = useState<{ shop?: Shop; menu?: Menu } | null>(null);
+  const [target, setTarget] = useState<{ at: LonLat } | null>(null);
+  const { shops, loose } = useMemo(() => findFood(data, search), [data, search]);
+  const withMenu = useMemo(() => new Set(data.menus.flatMap((m) => m.shop ?? [])), [data]);
+  const show = (shop: Shop) => setOpen({ shop, menu: menuOf(shop, data.menus) });
+
+  return (
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <section className="space-y-3">
+        <h2 className="text-2xl">Food map</h2>
+        <MapView
+          data={data} dark={isDark(now)} camping={false} shops={shops.length ? shops : data.shops} withMenu={withMenu} onShop={show} target={target}
+          className="-mx-4 h-[min(52dvh,34rem)] lg:mx-0 lg:h-[calc(100dvh-14rem)] lg:min-h-96 lg:rounded-2xl"
+        />
+        <p className="text-soft">Numbers match the festival’s printed map. Zoom in to see them all, and tap one to open it.{withMenu.size > 0 && ' Pink ones have a menu.'}</p>
+      </section>
+      <aside className="space-y-4">
+        <input id="food-search" type="search" className="field" aria-label="Search shops and dishes" placeholder="Search shops and dishes" value={search} onChange={(e) => setSearch(e.target.value)} />
+        {loose.length > 0 && (
+          <section>
+            <h2 className="text-xl">Menus we haven’t matched to a shop</h2>
+            <ul className="mt-2 space-y-2">
+              {loose.map((menu) => <li key={menu.id}><button className="btn w-full justify-between text-left" onClick={() => setOpen({ menu })}>{menu.title}<span className="shrink-0 text-brand">Menu</span></button></li>)}
+            </ul>
+          </section>
+        )}
+        <section>
+          <h2 className="text-xl">Shops</h2>
+          <ul className="mt-2">
+            {shops.map((s) => (
+              <li key={s.no}>
+                <button className="flex min-h-12 w-full items-center gap-3 border-t border-line py-2 text-left font-semibold" onClick={() => show(s)}>
+                  <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[14px] font-bold ${withMenu.has(s.no) ? 'bg-brand text-on-brand' : 'bg-ink text-bg'}`}>{s.no}</span>
+                  <span className="grow">{s.name}</span>
+                  {withMenu.has(s.no) && <span className="text-brand">Menu</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {!shops.length && <p className="text-soft">{loose.length ? 'No named shops match that.' : 'Nothing matches that. Most shops don’t have a menu here yet.'}</p>}
+        </section>
+      </aside>
+      {open && (
+        <Sheet title={open.shop?.name ?? open.menu!.title} onClose={() => setOpen(null)}>
+          {open.shop ? <p className="font-semibold">Number {open.shop.no} on the festival map. {open.shop.where}</p> : <p className="font-semibold">We don’t know which shop this is yet, so it isn’t on the map.</p>}
+          {open.shop?.at && <button className="btn w-full" onClick={() => {
+            setTarget({ at: open.shop!.at! });
+            setSearch('');
+            setOpen(null);
+            scrollTo(0, 0);
+          }}>Show on the map</button>}
+          {open.menu ? <MenuBoard menu={open.menu} /> : <p className="text-soft">No menu for this shop yet.</p>}
+        </Sheet>
+      )}
+    </div>
+  );
+}

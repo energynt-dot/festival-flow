@@ -1,9 +1,10 @@
 import mapJson from '../data/map.json';
+import menusJson from '../data/menus.json';
 import programmeJson from '../data/programme.json';
-import type { Area, Event, FestivalData, LonLat, PathEdge, Venue } from '../types';
+import type { Area, Event, FestivalData, LonLat, Menu, PathEdge, Shop, Venue } from '../types';
 
-/** Changes whenever either bundled file does, so phones refresh their saved copy. */
-export const DATA_VERSION = `${mapJson.version}.${programmeJson.version}`;
+/** Changes whenever any bundled file does, so phones refresh their saved copy. */
+export const DATA_VERSION = `${mapJson.version}.${programmeJson.version}.${menusJson.version}`;
 
 interface MapFeature {
   geometry: { coordinates: unknown } | null;
@@ -29,6 +30,11 @@ export function readBundle(): FestivalData {
       return { ...rest, line: f.geometry!.coordinates } as unknown as PathEdge;
     }),
     areas: layer('area').map((f) => ({ id: f.properties.id, kind: f.properties.kind as Area['kind'], ...(f.properties.camp ? { camp: true } : {}), ...(f.properties.name ? { name: f.properties.name as string } : {}), ring: (f.geometry!.coordinates as LonLat[][])[0]! })),
+    shops: layer('shop').map((f) => {
+      const { layer: _, id: __, ...rest } = f.properties;
+      return { ...rest, at: f.geometry?.coordinates ?? null } as unknown as Shop;
+    }),
+    menus: menusJson.menus as Menu[],
     untimed: programmeJson.untimed,
     extras: programmeJson.extras,
   };
