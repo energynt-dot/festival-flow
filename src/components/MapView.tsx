@@ -180,13 +180,16 @@ export function MapView({ data, dark, camping, onCamping, traces = NONE, stops =
   const click = (e: { clientX: number; clientY: number }) => {
     const at = spot(e);
     if (travel.current >= TAP_SLOP) return;
-    onTap?.(back(left + at.x * k, top + at.y * k));
+    if (onTap) return onTap(back(left + at.x * k, top + at.y * k));
     const near = (shops ?? []).flatMap((s) => {
       if (!s.at) return [];
       const [x, y] = xy(s.at);
       return [{ s, px: Math.hypot((x - left) / k - at.x, (y - top) / k - at.y) }];
     }).sort((a, b) => a.px - b.px);
     if (!near[0] || near[0].px > 26) return;
+    // A tap on a number means that shop, however close its neighbours are.
+    const hit = near.find(({ s, px }) => px <= 13 && stalls.marks.some((m) => m.s.no === s.no && m.numbered));
+    if (hit) return onShop?.(hit.s);
     // Too close together to be sure which one was meant: move in, so the next tap is.
     if (near[1] && near[1].px - near[0].px < 8 && zoom < furthestIn * 0.7) return nudge(at, at, 2.5), redraw();
     onShop?.(near[0].s);
@@ -287,8 +290,8 @@ export function MapView({ data, dark, camping, onCamping, traces = NONE, stops =
       if (label) taken.push(label.box);
       return { ...item, name, label };
     };
-    // The main venues are there to find your way by.
-    const venues = shops ? data.venues.flatMap((v) => (v.big && v.at ? [named(xy(v.at)[0], xy(v.at)[1], -4, v.name, { id: v.id })] : [])) : [];
+    // The main venues are there to find your way by. The General Store is a food shop already.
+    const venues = shops ? data.venues.flatMap((v) => (v.big && v.at && v.id !== 'store' ? [named(xy(v.at)[0], xy(v.at)[1], -4, v.name, { id: v.id })] : [])) : [];
     return { marks: marks.map((m) => (closeness >= 2 && m.numbered ? named(m.x, m.y, 11, m.s.name, m) : { ...m, name: m.s.name, label: undefined })), venues };
   }, [data, shops, withMenu, xy, k, left, vw, closeness]);
 

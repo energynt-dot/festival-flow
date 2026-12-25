@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { MapView } from '../components/MapView';
 import { Sheet } from '../components/ui';
-import { findFood, markOf, menuOf } from '../lib/food';
+import { findFood, markOf, menuOf, placeShops } from '../lib/food';
 import { dayLabel, isDark } from '../lib/time';
-import { useApp } from '../state';
+import { saveSettings, useApp } from '../state';
 import type { LonLat, Menu, MenuItem, Shop } from '../types';
 
 const Item = ({ item }: { item: MenuItem }) => (
@@ -36,20 +36,50 @@ function MenuBoard({ menu }: { menu: Menu }) {
 }
 
 export function Food() {
-  const { data, now } = useApp();
+  const { data, now, settings, say } = useApp();
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState<{ shop?: Shop; menu?: Menu } | null>(null);
   const [target, setTarget] = useState<{ at: LonLat } | null>(null);
-  const { shops, loose } = useMemo(() => findFood(data, search), [data, search]);
+  const [moving, setMoving] = useState<Shop | null>(null);
+  const placed = useMemo(() => placeShops(data.shops, settings.shopSpots), [data, settings.shopSpots]);
+  const { shops, loose } = useMemo(() => findFood({ shops: placed, menus: data.menus }, search), [data, placed, search]);
   const withMenu = useMemo(() => new Set(data.menus.flatMap((m) => m.shop ?? [])), [data]);
   const show = (shop: Shop) => setOpen({ shop, menu: menuOf(shop, data.menus) });
+
+  const showOnMap = (shop: Shop) => {
+    setTarget(shop.at && { at: shop.at });
+    setSearch('');
+    setOpen(null);
+    scrollTo(0, 0);
+  };
+  const move = async (shop: Shop, at: LonLat) => {
+    await saveSettings({ shopSpots: { ...settings.shopSpots, [shop.no]: at } });
+    setMoving({ ...shop, at, moved: true });
+    setTarget({ at });
+  };
+  const putBack = async (shop: Shop) => {
+    const { [shop.no]: _, ...rest } = settings.shopSpots ?? {};
+    await saveSettings({ shopSpots: rest });
+    setTarget(null);
+    setOpen(null);
+    say(`${shop.name} is back where it was.`);
+  };
+  const copySpot = async (shop: Shop) => {
+    const text = `${shop.name} (${shop.no}) is at ${shop.at!.map((n) => n.toFixed(6)).join(', ')}`;
+    say(await navigator.clipboard.writeText(text).then(() => 'Copied.', () => text));
+  };
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <section className="space-y-3">
-        <h2 className="text-2xl">Food map</h2>
+        {moving ? (
+          <div className="flex items-center justify-between gap-3">
+            <p role="status" className="font-semibold">{moving.moved ? `${moving.name} is here now. Tap again to adjust it.` : `Zoom in, then tap where ${moving.name} is.`}</p>
+            <button className="btn btn-main shrink-0" onClick={() => setMoving(null)}>{moving.moved ? 'Done' : 'Cancel'}</button>
+          </div>
+        ) : <h2 className="text-2xl">Food map</h2>}
         <MapView
-          data={data} dark={isDark(now)} camping={false} shops={shops.length ? shops : data.shops} withMenu={withMenu} onShop={show} target={target}
+          data={data} dark={isDark(now)} camping={false} shops={shops.length ? shops : placed} withMenu={withMenu} onShop={show} onTap={moving ? (at) => void move(moving, at) : undefined} target={target}
           className="-mx-4 h-[min(52dvh,34rem)] lg:mx-0 lg:h-[calc(100dvh-14rem)] lg:min-h-96 lg:rounded-2xl"
         />
         <p className="text-soft">Numbers match the festival’s printed map. Zoom in to see them all, and tap one to open it.{withMenu.size > 0 && ' Pink ones have a menu.'}</p>
@@ -83,12 +113,17 @@ export function Food() {
       {open && (
         <Sheet title={open.shop?.name ?? open.menu!.title} onClose={() => setOpen(null)}>
           {open.shop ? <p className="font-semibold">{open.shop.unlisted ? 'Not matched to a number on the festival map.' : `Number ${open.shop.no} on the festival map.`} {open.shop.where}</p> : <p className="font-semibold">We don’t know which shop this is yet, so it isn’t on the map.</p>}
-          {open.shop?.at && <button className="btn w-full" onClick={() => {
-            setTarget({ at: open.shop!.at! });
-            setSearch('');
-            setOpen(null);
-            scrollTo(0, 0);
-          }}>Show on the map</button>}
+          {open.shop?.at && <button className="btn w-full" onClick={() => showOnMap(open.shop!)}>Show on the map</button>}
+          {open.shop && <button className="btn w-full" onClick={() => (setMoving({ ...open.shop!, moved: false }), showOnMap(open.shop!))}>{open.shop.at ? 'Move this pin' : 'Put it on the map'}</button>}
+          {open.shop?.moved && (
+            <>
+              <p className="text-soft">You placed this pin. Only this phone shows it here.</p>
+              <div className="flex gap-2">
+                <button className="btn grow" onClick={() => copySpot(open.shop!)}>Copy its spot</button>
+                <button className="btn grow" onClick={() => putBack(open.shop!)}>Undo the move</button>
+              </div>
+            </>
+          )}
           {open.menu ? <MenuBoard menu={open.menu} /> : <p className="text-soft">No menu for this shop yet.</p>}
         </Sheet>
       )}

@@ -127,6 +127,8 @@ export interface Settings {
   bufferMin: number;
   /** The map shows the campgrounds as well as the festival zone. */
   camping?: boolean;
+  /** Where you put food shops' pins, by shop number. Only on this phone. */
+  shopSpots?: Record<number, LonLat>;
   /** False: this phone sends and receives nothing by itself. */
   live?: boolean;
   /** Crews you left that haven't been told yet. */
@@ -147,8 +149,10 @@ export interface Area {
 export interface Shop {
   no: number;
   name: string;
-  /** Null when it is out in the camping areas, off the map. */
+  /** Null when it is out in the camping areas, off the map, or nobody has said where it is. */
   at: LonLat | null;
+  /** You put its pin here, on this phone. */
+  moved?: boolean;
   /** Where to look, when the map alone doesn't say. */
   where?: string;
   /** We can't match it to a number on the festival's map, so `no` is ours and never shown. */

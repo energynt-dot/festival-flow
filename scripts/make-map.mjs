@@ -21,7 +21,7 @@ const spots = {
   blue: [1210, 1335], cirq: [965, 1480], cirqbar: [905, 1378], chelsea: [1190, 1508], craic: [1145, 1875], star: [1210, 1700],
   lib: [510, 718], letter: [607, 716], hoard: [775, 1090], effigy: [880, 452], zine: [975, 1700], sand: [880, 520],
   jini: [903, 480], enga: [918, 550], wine: [560, 818], volley: [1060, 1232], mandala: [1178, 950], lantern: [972, 1660],
-  goodwill: [865, 802], labyr: [700, 595], chill: [552, 455], store: [1015, 1840], lake: [1045, 1955], booknook: [1085, 1622],
+  goodwill: [865, 802], labyr: [700, 595], chill: [552, 455], store: [1072, 1850], lake: [1045, 1955], booknook: [1085, 1622],
   lala: [1086, 1602], makers: [1148, 1612], nature: [1203, 1600], clay: [1150, 1782], super: [1112, 1762], nest: [868, 572],
   atelier: ALLEY, burrow: ALLEY, nook: ALLEY, adorn: ALLEY, loft: ALLEY, story: ALLEY, tailor: ALLEY, earth: ALLEY, recep: ALLEY,
 };
@@ -100,7 +100,7 @@ const outline = (pts) => smooth([...pts, pts[0]].map(toPrecinct)).map(ll);
 const slug = (name) => name.toLowerCase().replaceAll(' ', '-');
 const map = {
   type: 'FeatureCollection',
-  version: 6,
+  version: 7,
   surveyed: false,
   note: 'Traced by eye from the printed 2026/27 precinct and camping maps. Coordinates sit near Woodford but are not matched to the real site. null means the printed map does not say.',
   features: [
@@ -126,4 +126,4 @@ writeFileSync(
   new URL('../src/data/map.json', import.meta.url),
   JSON.stringify({ ...map, features: [] }, null, 2).replace('"features": []', `"features": [\n    ${map.features.map((f) => JSON.stringify(f)).join(',\n    ')}\n  ]`) + '\n',
 );
-console.log(`${venues.length} venues, ${allLanes.length} lanes, ${campgrounds.length} campgrounds, ${shops.length} food shops`);
+console.log(`${venues.length} venues, ${allLanes.length} lanes, ${campgrounds.length} campgrounds, ${shops.length + unlisted.length} food shops`);

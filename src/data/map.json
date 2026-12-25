@@ -1,6 +1,6 @@
 {
   "type": "FeatureCollection",
-  "version": 6,
+  "version": 7,
   "surveyed": false,
   "note": "Traced by eye from the printed 2026/27 precinct and camping maps. Coordinates sit near Woodford but are not matched to the real site. null means the printed map does not say.",
   "features": [
@@ -246,7 +246,7 @@
     {"type":"Feature","geometry":{"type":"LineString","coordinates":[[152.783487,-26.925308],[152.783424,-26.925214]]},"properties":{"layer":"path","id":"chr1-lantern","from":"chr1","to":"lantern","kind":"door","distanceM":12,"slopePct":null,"surface":null,"mud":null,"lit":null,"stepFree":null}},
     {"type":"Feature","geometry":{"type":"LineString","coordinates":[[152.783142,-26.922419],[152.783047,-26.922519]]},"properties":{"layer":"path","id":"dan1-goodwill","from":"dan1","to":"goodwill","kind":"door","distanceM":15,"slopePct":null,"surface":null,"mud":null,"lit":null,"stepFree":null}},
     {"type":"Feature","geometry":{"type":"LineString","coordinates":[[152.782607,-26.921592],[152.782466,-26.921869]]},"properties":{"layer":"path","id":"lab1-labyr","from":"lab1","to":"labyr","kind":"door","distanceM":34,"slopePct":null,"surface":null,"mud":null,"lit":null,"stepFree":null}},
-    {"type":"Feature","geometry":{"type":"LineString","coordinates":[[152.783812,-26.925691],[152.783576,-26.925779]]},"properties":{"layer":"path","id":"sou2-store","from":"sou2","to":"store","kind":"door","distanceM":25,"slopePct":null,"surface":null,"mud":null,"lit":null,"stepFree":null}},
+    {"type":"Feature","geometry":{"type":"LineString","coordinates":[[152.783812,-26.925691],[152.783776,-26.925811]]},"properties":{"layer":"path","id":"sou2-store","from":"sou2","to":"store","kind":"door","distanceM":14,"slopePct":null,"surface":null,"mud":null,"lit":null,"stepFree":null}},
     {"type":"Feature","geometry":{"type":"LineString","coordinates":[[152.783523,-26.926037],[152.783681,-26.926141]]},"properties":{"layer":"path","id":"gatef-lake","from":"gatef","to":"lake","kind":"door","distanceM":20,"slopePct":null,"surface":null,"mud":null,"lit":null,"stepFree":null}},
     {"type":"Feature","geometry":{"type":"LineString","coordinates":[[152.783833,-26.925104],[152.783822,-26.925095]]},"properties":{"layer":"path","id":"tin2-booknook","from":"tin2","to":"booknook","kind":"door","distanceM":1,"slopePct":null,"surface":null,"mud":null,"lit":null,"stepFree":null}},
     {"type":"Feature","geometry":{"type":"LineString","coordinates":[[152.783833,-26.925104],[152.783826,-26.925032]]},"properties":{"layer":"path","id":"tin2-lala","from":"tin2","to":"lala","kind":"door","distanceM":8,"slopePct":null,"surface":null,"mud":null,"lit":null,"stepFree":null}},
@@ -414,7 +414,7 @@
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783047,-26.922519]},"properties":{"layer":"venue","id":"goodwill","name":"Forest of Goodwill","kind":"arts","node":"goodwill","big":false}},
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.782466,-26.921869]},"properties":{"layer":"venue","id":"labyr","name":"Labyrinth","kind":"yoga","node":"labyr","big":false}},
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.781945,-26.921429]},"properties":{"layer":"venue","id":"chill","name":"Chill Hill","kind":"talks","node":null,"big":false}},
-    {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783576,-26.925779]},"properties":{"layer":"venue","id":"store","name":"General Store","kind":"service","node":"store","big":true}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783776,-26.925811]},"properties":{"layer":"venue","id":"store","name":"General Store","kind":"service","node":"store","big":true}},
     {"type":"Feature","geometry":null,"properties":{"layer":"venue","id":"roam","name":"Around the Festival","kind":"arts","node":null,"big":false}},
     {"type":"Feature","geometry":null,"properties":{"layer":"venue","id":"hill","name":"Hilltop","kind":"yoga","node":null,"big":false}},
     {"type":"Feature","geometry":null,"properties":{"layer":"venue","id":"sound","name":"Sound Temple","kind":"yoga","node":null,"big":false}},
@@ -442,8 +442,7 @@
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.784403,-26.923713]},"properties":{"layer":"venue","id":"gates","name":"Shuttle Stop Gate","kind":"service","node":"gates","big":false}},
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.784164,-26.925754]},"properties":{"layer":"venue","id":"gateb","name":"Butterfly Walk Gate","kind":"service","node":"gateb","big":false}},
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783523,-26.926037]},"properties":{"layer":"venue","id":"gatef","name":"Fun Run Gate","kind":"service","node":"gatef","big":false}},
-    {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783755,-26.925723]},"properties":{"layer":"shop","id":"shop-1","no":1,"name":"General Store Espresso"}},
-    {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783759,-26.925908]},"properties":{"layer":"shop","id":"shop-2","no":2,"name":"Lake Gkula Cafe"}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783776,-26.925811]},"properties":{"layer":"shop","id":"shop-2","no":2,"name":"Lake Gkula Cafe and General Store","where":"General Store Espresso, number 1, is here too."}},
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.784044,-26.92528]},"properties":{"layer":"shop","id":"shop-3","no":3,"name":"Tucker Box"}},
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783752,-26.925481]},"properties":{"layer":"shop","id":"shop-4","no":4,"name":"Acai Avenue"}},
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783759,-26.925428]},"properties":{"layer":"shop","id":"shop-5","no":5,"name":"Fresh Juice Slushies"}},
@@ -492,6 +491,6 @@
     {"type":"Feature","geometry":null,"properties":{"layer":"shop","id":"shop-48","no":48,"name":"Greenfeast","where":"In the camping areas. The festival’s maps don’t show where."}},
     {"type":"Feature","geometry":null,"properties":{"layer":"shop","id":"shop-49","no":49,"name":"Molly’s Cafe","where":"In Season Camping, on Penny Lane."}},
     {"type":"Feature","geometry":null,"properties":{"layer":"shop","id":"shop-50","no":50,"name":"Bloody Good Food Company","where":"In Overnight Camping, near the Prairies Happy Campers’ Office."}},
-    {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783628,-26.925936]},"properties":{"layer":"shop","id":"shop-101","no":101,"name":"Falafel van","where":"A little van right near Lake Gkula Cafe. We don’t know its real name yet, and its spot on this map is rough.","unlisted":true}}
+    {"type":"Feature","geometry":null,"properties":{"layer":"shop","id":"shop-101","no":101,"name":"Falafel van","where":"A little van near Lake Gkula Cafe. We don’t know its real name or exact spot yet.","unlisted":true}}
   ]
 }
