@@ -129,6 +129,10 @@ export interface Settings {
   camping?: boolean;
   /** Where you put food shops' pins, by shop number. Only on this phone. */
   shopSpots?: Record<number, LonLat>;
+  /** The campground you are in. With one chosen, the map leaves the others out. */
+  camp?: string;
+  /** Crew pins you removed from this phone, by `pinKey`. */
+  hiddenPins?: string[];
   /** False: this phone sends and receives nothing by itself. */
   live?: boolean;
   /** Crews you left that haven't been told yet. */

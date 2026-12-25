@@ -1,6 +1,7 @@
 import { type PointerEvent as ReactPointerEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { FestivalData, LonLat, Pin, Shop, Venue } from '../types';
+import type { Area, FestivalData, LonLat, Pin, Shop, Venue } from '../types';
 import { type Point, type View, fit, frame } from '../lib/viewport';
+import { campPaths } from '../lib/camps';
 import { markOf } from '../lib/food';
 import { Icon, kindPath } from './icons';
 
@@ -18,6 +19,7 @@ interface Props {
   pins?: Pin[];
   me?: LonLat | null;
   onTap?: (at: LonLat) => void;
+  onPin?: (pin: Pin) => void;
   /** Food stalls, drawn by number in place of the venues' own markers. */
   shops?: Shop[];
   /** The numbers of the stalls that stand out because they have a menu. */
@@ -27,6 +29,8 @@ interface Props {
   target?: { at: LonLat } | null;
   /** Show the campgrounds too, not only the festival zone. */
   camping: boolean;
+  /** While camping is on, the only campground to show. Leave out for all of them. */
+  camp?: Area;
   /** Leave out to hide the camping button. */
   onCamping?: (on: boolean) => void;
   /** While camping is on, move to this outline. A new one moves the map again. */
@@ -57,7 +61,7 @@ const sides = (x: number, y: number, r: number, w: number, k: number): Label[] =
   ];
 };
 
-export function MapView({ data, dark, camping, onCamping, traces = NONE, stops = NONE, people = NONE, pins = NONE, me, onTap, shops, withMenu, onShop, target, focus, className = '' }: Props) {
+export function MapView({ data, dark, camping, camp, onCamping, traces = NONE, stops = NONE, people = NONE, pins = NONE, me, onTap, onPin, shops, withMenu, onShop, target, focus, className = '' }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 360, h: 420 });
   const live = useRef<View | null>(null); // where the fingers have moved it to
@@ -69,12 +73,16 @@ export function MapView({ data, dark, camping, onCamping, traces = NONE, stops =
     return () => ro.disconnect();
   }, []);
 
-  const areas = useMemo(() => data.areas.filter((a) => camping || !a.camp), [data, camping]);
-  const edges = useMemo(() => data.edges.filter((e) => camping || !e.camp), [data, camping]);
+  // One campground is shown with only the ground beneath it and the paths that lead to it.
+  const areas = useMemo(() => data.areas.filter((a) => !a.camp || (camping && (!camp || a === camp || a.kind === 'ground'))), [data, camping, camp]);
+  const edges = useMemo(() => {
+    const mine = camping && camp && campPaths(camp, data);
+    return data.edges.filter((e) => !e.camp || (mine ? mine.has(e.id) : camping));
+  }, [data, camping, camp]);
 
   // Longitude and latitude to metres from the top left of what is shown.
   const { xy, back, W, H } = useMemo(() => {
-    const pts = areas.flatMap((a) => a.ring);
+    const pts = [...areas.filter((a) => !(camp && a.camp && a.kind === 'ground')).flatMap((a) => a.ring), ...edges.flatMap((e) => e.line)];
     const [west, east] = [Math.min(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[0]))];
     const [south, north] = [Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[1]))];
     const kx = M * Math.cos((north * Math.PI) / 180);
@@ -84,7 +92,7 @@ export function MapView({ data, dark, camping, onCamping, traces = NONE, stops =
       W: (east - west) * kx,
       H: (north - south) * M,
     };
-  }, [areas]);
+  }, [areas, edges]);
 
   const fitted = (ring: LonLat[]) => {
     const pts = ring.map(xy);
@@ -99,7 +107,7 @@ export function MapView({ data, dark, camping, onCamping, traces = NONE, stops =
   useEffect(() => {
     live.current = null;
     setView(!camping ? null : focus ? fitted(focus) : { zoom: 1, cx: null, cy: 0 });
-  }, [camping, focus]);
+  }, [areas, focus]);
   useEffect(() => {
     if (!target) return;
     const [cx, cy] = xy(target.at);
@@ -180,6 +188,11 @@ export function MapView({ data, dark, camping, onCamping, traces = NONE, stops =
   const click = (e: { clientX: number; clientY: number }) => {
     const at = spot(e);
     if (travel.current >= TAP_SLOP) return;
+    const pin = onPin && pins.map((p) => {
+      const [x, y] = pinXY(p);
+      return { p, px: Math.hypot((x - left) / k - at.x, (y - top) / k - 12 - at.y) };
+    }).sort((a, b) => a.px - b.px)[0];
+    if (pin && pin.px <= 22) return onPin(pin.p);
     if (onTap) return onTap(back(left + at.x * k, top + at.y * k));
     const near = (shops ?? []).flatMap((s) => {
       if (!s.at) return [];
@@ -368,7 +381,7 @@ export function MapView({ data, dark, camping, onCamping, traces = NONE, stops =
         <button className="btn size-11 p-0 text-xl" aria-label="Zoom out" disabled={zoom <= 1.001} onClick={() => step(1 / 1.6)}>−</button>
         {view && closeness > 1.001 && <button className="btn size-11 p-0" aria-label="Show all the stages" onClick={() => setView(null)}><Icon name="fit" /></button>}
       </div>
-      {onCamping && <button className="btn absolute right-2 top-2" onClick={() => onCamping(!camping)}>{camping ? 'Hide camping' : 'Show camping'}</button>}
+      {onCamping && <button className="btn absolute right-2 top-2" onClick={() => onCamping(!camping)}>{camping ? 'Hide' : 'Show'} {camp ? 'my camp' : 'camping'}</button>}
     </div>
   );
 }

@@ -3,10 +3,11 @@ import { MapView } from '../components/MapView';
 import { ShareCode } from '../components/ShareCode';
 import { Sheet, VenueSelect } from '../components/ui';
 import { db } from '../db';
+import { campgrounds, myCamp } from '../lib/camps';
 import { splitName } from '../lib/profile';
 import { encodePin, campAt, nearestNode, newId } from '../lib/share';
 import { isDark } from '../lib/time';
-import { saveSettings, useApp } from '../state';
+import { removePin, saveSettings, useApp } from '../state';
 import type { LonLat, Pin } from '../types';
 
 export function Pins({ onScan }: { onScan: () => void }) {
@@ -14,10 +15,11 @@ export function Pins({ onScan }: { onScan: () => void }) {
   const from = (p: Pin) => splitName(plans.find((x) => x.member.id === p.by)?.member.name ?? 'your crew').name;
   const [spot, setSpot] = useState<LonLat | null>(null);
   const [label, setLabel] = useState('Meet here');
-  const camps = useMemo(() => data.areas.filter((a) => a.name).sort((a, b) => a.name!.localeCompare(b.name!)), [data]);
-  const [camp, setCamp] = useState('');
+  const camps = useMemo(() => campgrounds(data), [data]);
+  const camp = useMemo(() => myCamp(settings, pins, data), [settings, pins, data]);
+  const [placing, setPlacing] = useState(false); // you chose a campground, and your tent comes next
   const place = (at: LonLat) => {
-    setLabel(campAt(at, data) ? 'Our camp' : 'Meet here');
+    setLabel(placing || campAt(at, data) ? 'Our camp' : 'Meet here');
     setSpot(at);
   };
   const where = (at: LonLat) => {
@@ -25,31 +27,48 @@ export function Pins({ onScan }: { onScan: () => void }) {
     return name ? `, in ${name}` : '';
   };
   const showCamping = (camping: boolean) => {
-    if (!camping) setCamp('');
+    setPlacing(false);
     return saveSettings({ camping });
   };
   const [sharing, setSharing] = useState<Pin | null>(null);
   const [to, setTo] = useState('amphi');
+  const [opened, setOpened] = useState<Pin | null>(null);
+  const remove = async (p: Pin) => {
+    await removePin(p);
+    setOpened(null);
+    say(p.by ? `${p.label} is gone from your phone. ${from(p)} still has it.` : `${p.label} deleted.`);
+  };
+  const about = (p: Pin) => {
+    const route = routeAt(p.nodeId, to, now);
+    return <p><b>{p.label}</b>{p.by && ` from ${from(p)}`}{where(p.at)}. {route ? `${route.minutes} min to ${venues.get(to)!.name} from the nearest path.` : `Walking time to ${venues.get(to)!.name} isn’t known.`}</p>;
+  };
+  const buttons = (p: Pin) => (
+    <div className="flex gap-2">
+      <button className="btn grow" onClick={() => (setOpened(null), setSharing(p))}>Share</button>
+      <button className="btn grow" onClick={() => remove(p)}>{p.by ? 'Remove' : 'Delete'}</button>
+    </div>
+  );
   const save = async () => {
     const pin: Pin = { id: newId(), label: label.trim(), at: spot!, nodeId: nearestNode(spot!, data), createdAt: Date.now() };
     await db.pins.put(pin);
     setSpot(null);
     setSharing(pin);
-    if (campAt(pin.at, data)) await showCamping(false); // camp is set, so back to the festival zone
+    if (placing || campAt(pin.at, data)) await showCamping(false); // camp is set, so back to the festival zone
   };
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <section className="space-y-3">
-        <p className="text-lg font-semibold" role="status">{camp ? 'Now tap where your tent is.' : 'Tap the map to pin your camp or a meeting spot.'}</p>
+        <p className="text-lg font-semibold" role="status">{placing ? 'Now tap where your tent is.' : 'Tap the map to add a pin. Tap a pin to share or delete it.'}</p>
         <label className="block"><span className="mb-1 block font-semibold">Where are you camped?</span>
-          <select id="camp" className="field" value={camp} onChange={(e) => {
-            setCamp(e.target.value);
-            if (e.target.value) saveSettings({ camping: true });
+          <select id="camp" className="field" value={camp?.id ?? ''} onChange={async (e) => {
+            const chosen = e.target.value; // the menu shows the old choice again while this saves
+            await saveSettings({ camp: chosen, camping: true });
+            setPlacing(Boolean(chosen));
           }}>
-            <option value="">Choose your campground</option>
+            <option value="">Show every campground</option>
             {camps.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select></label>
-        <MapView data={data} dark={isDark(now)} pins={pins} onTap={place} camping={settings.camping ?? false} onCamping={showCamping} focus={camps.find((a) => a.id === camp)?.ring} className="-mx-4 h-[min(50dvh,34rem)] lg:mx-0 lg:h-[calc(100dvh-14rem)] lg:min-h-96 lg:rounded-2xl" />
+        <MapView data={data} dark={isDark(now)} pins={pins} onTap={place} onPin={setOpened} camping={settings.camping ?? false} camp={camp} onCamping={showCamping} focus={placing ? camp?.ring : null} className="-mx-4 h-[min(50dvh,34rem)] lg:mx-0 lg:h-[calc(100dvh-14rem)] lg:min-h-96 lg:rounded-2xl" />
       </section>
       <aside className="space-y-4">
         <h2 className="text-2xl">Your pins</h2>
@@ -57,15 +76,10 @@ export function Pins({ onScan }: { onScan: () => void }) {
           <>
             <label className="block"><span className="mb-1 block font-semibold">Walk from each pin to</span><VenueSelect id="pin-to" value={to} onChange={setTo} /></label>
             <ul>
-              {pins.map((p) => {
-                const route = routeAt(p.nodeId, to, now);
-                return (
+              {pins.map((p) => (
                   <li key={p.id} className="space-y-2 border-t border-line py-3">
-                    <p><b>{p.label}</b>{p.by && ` from ${from(p)}`}{where(p.at)}. {route ? `${route.minutes} min to ${venues.get(to)!.name} from the nearest path.` : `Walking time to ${venues.get(to)!.name} isn’t known.`}</p>
-                    <div className="flex gap-2">
-                      <button className="btn grow" onClick={() => setSharing(p)}>Share</button>
-                      {!p.by && <button className="btn grow" onClick={async () => (await db.pins.delete(p.id), say(`${p.label} deleted.`))}>Delete</button>}
-                    </div>
+                    {about(p)}
+                    {buttons(p)}
                     {live && !p.by && (
                       <label className="flex min-h-11 items-center gap-3 font-semibold">
                         <input type="checkbox" className="size-6 accent-brand" checked={p.lobbyId === lobby.id} onChange={(e) => db.pins.update(p.id, { lobbyId: e.target.checked ? lobby.id : undefined })} />
@@ -73,11 +87,11 @@ export function Pins({ onScan }: { onScan: () => void }) {
                       </label>
                     )}
                   </li>
-                );
-              })}
+              ))}
             </ul>
           </>
         ) : <p className="text-soft">No pins yet. They stay on this phone unless you share one.</p>}
+        {settings.hiddenPins && settings.hiddenPins.length > 0 && <button className="btn w-full" onClick={() => saveSettings({ hiddenPins: [] })}>Bring back removed crew pins</button>}
         <button className="btn w-full" onClick={onScan}>Scan or paste a pin</button>
       </aside>
       {spot && (
@@ -89,6 +103,7 @@ export function Pins({ onScan }: { onScan: () => void }) {
           </form>
         </Sheet>
       )}
+      {opened && <Sheet title={opened.label} onClose={() => setOpened(null)}>{about(opened)}{buttons(opened)}</Sheet>}
       {sharing && <Sheet title={sharing.label} onClose={() => setSharing(null)}><ShareCode code={encodePin(sharing)} level="M" /></Sheet>}
     </div>
   );

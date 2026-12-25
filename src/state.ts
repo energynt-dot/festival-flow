@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { db, dropExpiredCheckIns } from './db';
 import { CHECK_INS_END, isLive, makeCheckIn } from './lib/checkins';
 import { type Leg, type Stop, pickKey, planLegs, resolvePicks } from './lib/clash';
+import { pinKey } from './lib/camps';
 import { type RouteAt, makeRouter, stepsAreMapped } from './lib/graph';
 import { MAX_MEMBERS, freeColour, mergeCrew } from './lib/share';
 import type { Shared } from './lib/share';
@@ -58,7 +59,7 @@ export function useAppData(data: FestivalData) {
       settings,
       lobby: settings.lobbyId ? ((await db.lobbies.get(settings.lobbyId)) ?? null) : null,
       checkIns: await db.checkIns.where('lobbyId').equals(settings.lobbyId ?? '').toArray(),
-      pins: await db.pins.filter((p) => !p.by || p.lobbyId === settings.lobbyId).toArray(),
+      pins: await db.pins.filter((p) => !p.by || (p.lobbyId === settings.lobbyId && !settings.hiddenPins?.includes(pinKey(p)))).toArray(),
       bookings: await db.bookings.toArray(),
     };
   });
@@ -116,6 +117,12 @@ export const saveBookings = (bookings: Booking[]) =>
 export const rename = (s: Mine, name: string) => changeMe(s, (me) => void (me.name = name));
 
 export const saveSettings = (change: Partial<Settings>) => db.settings.update('me', change);
+
+/** Deletes your own pin. A crew member's pin is theirs, so it only goes from this phone. */
+export const removePin = (p: Pin) =>
+  p.by
+    ? db.settings.where('id').equals('me').modify((s) => void (s.hiddenPins = [...(s.hiddenPins ?? []), pinKey(p)]))
+    : db.pins.delete(p.id);
 
 export async function checkIn(s: Mine, venueId: string, hours: number) {
   const c = makeCheckIn(s.settings.memberId, s.lobby.id, venueId, hours, Date.now());
