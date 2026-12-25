@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { MapView } from '../components/MapView';
 import { Sheet } from '../components/ui';
-import { findFood, menuOf } from '../lib/food';
+import { findFood, markOf, menuOf } from '../lib/food';
 import { dayLabel, isDark } from '../lib/time';
 import { useApp } from '../state';
 import type { LonLat, Menu, MenuItem, Shop } from '../types';
@@ -70,7 +70,7 @@ export function Food() {
             {shops.map((s) => (
               <li key={s.no}>
                 <button className="flex min-h-12 w-full items-center gap-3 border-t border-line py-2 text-left font-semibold" onClick={() => show(s)}>
-                  <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[14px] font-bold ${withMenu.has(s.no) ? 'bg-brand text-on-brand' : 'bg-ink text-bg'}`}>{s.no}</span>
+                  <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[14px] font-bold ${withMenu.has(s.no) ? 'bg-brand text-on-brand' : 'bg-ink text-bg'}`}>{markOf(s)}</span>
                   <span className="grow">{s.name}</span>
                   {withMenu.has(s.no) && <span className="text-brand">Menu</span>}
                 </button>
@@ -82,7 +82,7 @@ export function Food() {
       </aside>
       {open && (
         <Sheet title={open.shop?.name ?? open.menu!.title} onClose={() => setOpen(null)}>
-          {open.shop ? <p className="font-semibold">Number {open.shop.no} on the festival map. {open.shop.where}</p> : <p className="font-semibold">We don’t know which shop this is yet, so it isn’t on the map.</p>}
+          {open.shop ? <p className="font-semibold">{open.shop.unlisted ? 'Not matched to a number on the festival map.' : `Number ${open.shop.no} on the festival map.`} {open.shop.where}</p> : <p className="font-semibold">We don’t know which shop this is yet, so it isn’t on the map.</p>}
           {open.shop?.at && <button className="btn w-full" onClick={() => {
             setTarget({ at: open.shop!.at! });
             setSearch('');

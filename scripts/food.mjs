@@ -25,3 +25,8 @@ export const shops = [
   [49, 'Molly’s Cafe', null, 'In Season Camping, on Penny Lane.'],
   [50, 'Bloody Good Food Company', null, 'In Overnight Camping, near the Prairies Happy Campers’ Office.'],
 ];
+
+// Places people have told us about that we can't match to a number on the printed map. Their `no` only links them to a menu.
+export const unlisted = [
+  [101, 'Falafel van', [1030, 1890], 'A little van right near Lake Gkula Cafe. We don’t know its real name yet, and its spot on this map is rough.'],
+];

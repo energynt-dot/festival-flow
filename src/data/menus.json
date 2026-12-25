@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "note": "Typed from photos of menu boards. `shop` is the stall's number on the festival map, or null until someone says which stall it is. `title` names the menu until then.",
   "menus": [
     {
@@ -73,7 +73,7 @@
       ]
     },
     {
-      "id": "falafel", "shop": null, "title": "Falafel salads and wraps", "seen": "2026-12-25",
+      "id": "falafel", "shop": 101, "title": "Falafel salads and wraps", "seen": "2026-12-25",
       "sections": [
         {
           "name": "Salads",

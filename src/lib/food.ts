@@ -1,6 +1,9 @@
 import type { FestivalData, Menu, Shop } from '../types';
 import { plain } from './programme';
 
+/** What its marker says: the number on the festival's map, or a question mark. */
+export const markOf = (shop: Shop) => (shop.unlisted ? '?' : `${shop.no}`);
+
 export const menuOf = (shop: Shop, menus: Menu[]) => menus.find((m) => m.shop === shop.no);
 
 const words = (menu: Menu) =>
@@ -13,7 +16,7 @@ export function findFood(data: Pick<FestivalData, 'shops' | 'menus'>, search: st
   return {
     shops: data.shops.filter((s) => {
       const menu = menuOf(s, data.menus);
-      return has(`${s.no} ${s.name} ${menu ? words(menu) : ''}`);
+      return has(`${markOf(s)} ${s.name} ${menu ? words(menu) : ''}`);
     }),
     loose: data.menus.filter((m) => m.shop === null && has(`${m.title} ${words(m)}`)),
   };

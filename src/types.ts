@@ -149,8 +149,10 @@ export interface Shop {
   name: string;
   /** Null when it is out in the camping areas, off the map. */
   at: LonLat | null;
-  /** Where to look, for those not on the map. */
+  /** Where to look, when the map alone doesn't say. */
   where?: string;
+  /** We can't match it to a number on the festival's map, so `no` is ours and never shown. */
+  unlisted?: boolean;
 }
 
 export interface MenuItem {

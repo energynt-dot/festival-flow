@@ -1,6 +1,6 @@
 {
   "type": "FeatureCollection",
-  "version": 5,
+  "version": 6,
   "surveyed": false,
   "note": "Traced by eye from the printed 2026/27 precinct and camping maps. Coordinates sit near Woodford but are not matched to the real site. null means the printed map does not say.",
   "features": [
@@ -491,6 +491,7 @@
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783928,-26.923508]},"properties":{"layer":"shop","id":"shop-47","no":47,"name":"Hierba Santa Organic"}},
     {"type":"Feature","geometry":null,"properties":{"layer":"shop","id":"shop-48","no":48,"name":"Greenfeast","where":"In the camping areas. The festival’s maps don’t show where."}},
     {"type":"Feature","geometry":null,"properties":{"layer":"shop","id":"shop-49","no":49,"name":"Molly’s Cafe","where":"In Season Camping, on Penny Lane."}},
-    {"type":"Feature","geometry":null,"properties":{"layer":"shop","id":"shop-50","no":50,"name":"Bloody Good Food Company","where":"In Overnight Camping, near the Prairies Happy Campers’ Office."}}
+    {"type":"Feature","geometry":null,"properties":{"layer":"shop","id":"shop-50","no":50,"name":"Bloody Good Food Company","where":"In Overnight Camping, near the Prairies Happy Campers’ Office."}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783628,-26.925936]},"properties":{"layer":"shop","id":"shop-101","no":101,"name":"Falafel van","where":"A little van right near Lake Gkula Cafe. We don’t know its real name yet, and its spot on this map is rough.","unlisted":true}}
   ]
 }

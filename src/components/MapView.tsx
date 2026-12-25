@@ -1,6 +1,7 @@
 import { type PointerEvent as ReactPointerEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { FestivalData, LonLat, Pin, Shop, Venue } from '../types';
 import { type Point, type View, fit, frame } from '../lib/viewport';
+import { markOf } from '../lib/food';
 import { Icon, kindPath } from './icons';
 
 export interface Trace { key: string; colour: number; line: LonLat[]; broken: boolean; shift: number }
@@ -332,7 +333,7 @@ export function MapView({ data, dark, camping, onCamping, traces = NONE, stops =
         {[...stalls.marks].sort((a, b) => +a.numbered - +b.numbered).map(({ s, x, y, menu, numbered, name, label }) => (
           <g key={s.no}>
             <circle cx={x} cy={y} r={px(numbered ? 11 : 4)} fill={menu ? 'var(--brand)' : 'var(--ink)'} stroke="var(--halo)" strokeWidth={px(1.5)} />
-            {numbered && <text x={x} y={y + px(4.5)} textAnchor="middle" fontSize={px(12.5)} fontWeight={800} fill={menu ? 'var(--on-brand)' : 'var(--bg)'}>{s.no}</text>}
+            {numbered && <text x={x} y={y + px(4.5)} textAnchor="middle" fontSize={px(12.5)} fontWeight={800} fill={menu ? 'var(--on-brand)' : 'var(--bg)'}>{markOf(s)}</text>}
             {label && <text x={label.x} y={label.y} textAnchor={label.anchor} {...text}>{name}</text>}
           </g>
         ))}
