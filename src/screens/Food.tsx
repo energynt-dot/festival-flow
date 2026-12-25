@@ -112,19 +112,27 @@ export function Food() {
       </aside>
       {open && (
         <Sheet title={open.shop?.name ?? open.menu!.title} onClose={() => setOpen(null)}>
-          {open.shop ? <p className="font-semibold">{open.shop.unlisted ? 'Not matched to a number on the festival map.' : `Number ${open.shop.no} on the festival map.`} {open.shop.where}</p> : <p className="font-semibold">We don’t know which shop this is yet, so it isn’t on the map.</p>}
-          {open.shop?.at && <button className="btn w-full" onClick={() => showOnMap(open.shop!)}>Show on the map</button>}
-          {open.shop && <button className="btn w-full" onClick={() => (setMoving({ ...open.shop!, moved: false }), showOnMap(open.shop!))}>{open.shop.at ? 'Move this pin' : 'Put it on the map'}</button>}
-          {open.shop?.moved && (
-            <>
-              <p className="text-soft">You placed this pin. Only this phone shows it here.</p>
-              <div className="flex gap-2">
-                <button className="btn grow" onClick={() => copySpot(open.shop!)}>Copy its spot</button>
-                <button className="btn grow" onClick={() => putBack(open.shop!)}>Undo the move</button>
-              </div>
-            </>
-          )}
+          {!open.shop && <p className="font-semibold">We don’t know which shop this is yet, so it isn’t on the map.</p>}
           {open.menu ? <MenuBoard menu={open.menu} /> : <p className="text-soft">No menu for this shop yet.</p>}
+          {open.shop && (
+            <details className="border-t-2 border-line">
+              <summary className="min-h-12 cursor-pointer py-3 font-semibold">{open.shop.at ? 'Pin and location' : 'Location: not on the map yet'}</summary>
+              <div className="space-y-3 pb-1">
+                <p>{open.shop.unlisted ? 'Not matched to a number on the festival map.' : `Number ${open.shop.no} on the festival map.`} {open.shop.where}</p>
+                {open.shop.at && <button className="btn w-full" onClick={() => showOnMap(open.shop!)}>Show on the map</button>}
+                <button className="btn w-full" onClick={() => (setMoving({ ...open.shop!, moved: false }), showOnMap(open.shop!))}>{open.shop.at ? 'Move this pin' : 'Put it on the map'}</button>
+                {open.shop.moved && (
+                  <>
+                    <p className="text-soft">You placed this pin. Only this phone shows it here.</p>
+                    <div className="flex gap-2">
+                      <button className="btn grow" onClick={() => copySpot(open.shop!)}>Copy its spot</button>
+                      <button className="btn grow" onClick={() => putBack(open.shop!)}>Undo the move</button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </details>
+          )}
         </Sheet>
       )}
     </div>
