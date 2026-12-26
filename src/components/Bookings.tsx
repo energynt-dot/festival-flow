@@ -211,12 +211,14 @@ function SharedWith({ b }: { b: Booking }) {
 /** The next booking, near the top of the Lobby. It jumps to the whole list. */
 export function NextBooking() {
   const { bookings, events, now } = useApp();
-  const [next, ...rest] = upcoming(bookings, now);
+  const list = upcoming(bookings, now);
+  const next = list.find((b) => b.day) ?? list[0];
   if (!next) return null;
+  const more = list.length - 1;
   return (
     <button className="flex min-h-14 w-full items-center gap-3 rounded-lg bg-panel px-3 py-2 text-left" onClick={() => document.getElementById('bookings')?.scrollIntoView({ behavior: 'smooth' })}>
       <span className="text-brand"><KindIcon kind={sessionFor(next, events)?.kind ?? 'lake'} size={28} /></span>
-      <span className="min-w-0 grow"><b className="block">{next.day ? `${dayName(next.day)}, ` : ''}{hours(next)}</b>{next.title}, {next.tickets}{rest.length > 0 && `. ${rest.length} more ${rest.length === 1 ? 'booking' : 'bookings'}`}</span>
+      <span className="min-w-0 grow"><b className="block">{next.day ? `${dayName(next.day)}, ` : ''}{hours(next)}</b>{next.title}, {next.tickets}{more > 0 && `. ${more} more ${more === 1 ? 'booking' : 'bookings'}`}</span>
     </button>
   );
 }
