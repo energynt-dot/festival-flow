@@ -9,6 +9,9 @@ export const REMIND_MIN = 90;
 /** The programme session a booking is for. A lake swim has none. */
 export const sessionFor = (b: Booking, events: Map<string, Event>) => events.get(b.id.split('.').at(-1)!);
 
+/** Swim emails leave out the day, so it is only a guess until someone looks at the ticket. A session's day is the programme's. */
+export const dayUnchecked = (b: Booking, events: Map<string, Event>) => Boolean(b.day) && !b.sure && !sessionFor(b, events);
+
 export const placeFor = (b: Booking, events: Map<string, Event>, venues: Map<string, Venue>) =>
   venues.get(sessionFor(b, events)?.venueId ?? 'lake')?.name ?? '';
 
@@ -27,8 +30,8 @@ export const isEmail = (b: Booking) => Boolean(b.link?.startsWith('https://mail.
 
 /** What someone else gets: nothing about who else has it, and the way in only when you say so. */
 export function toShare(b: Booking, withTickets: boolean): Booking {
-  const { id, title, tickets, day, start, end, link, codes } = b;
-  return { id, title, tickets, day, start, end, ...(withTickets && link && !isEmail(b) && { link }), ...(withTickets && codes?.length && { codes }) };
+  const { id, title, tickets, day, start, end, link, codes, sure } = b;
+  return { id, title, tickets, day, start, end, ...(sure && { sure }), ...(withTickets && link && !isEmail(b) && { link }), ...(withTickets && codes?.length && { codes }) };
 }
 export const hasTickets = (b: Booking) => {
   const { link, codes } = toShare(b, true);

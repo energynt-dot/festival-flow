@@ -125,7 +125,8 @@ export const saveBookings = (bookings: Booking[]) =>
     for (const b of bookings) {
       const known = await db.bookings.get(b.id);
       if (known && !known.from && b.from) continue;
-      const { from: _, ...kept } = known ?? {};
+      const { from: _, ...kept }: Partial<Booking> = known ?? {};
+      if (b.day && b.day !== kept.day) delete kept.sure;
       await db.bookings.put({ ...kept, ...b, day: b.day ?? known?.day ?? null });
     }
   });
@@ -221,8 +222,8 @@ async function readBookings(mine: Seal, mail: Mail, from: CrewMember, myId: stri
 }
 
 /** Locks each booking for the people it goes to, and nobody else. */
-export async function sealBookings(seal: Seal, myId: string, people: { id: string; pub: string; bookings: Booking[] }[]): Promise<Mail> {
-  const boxes = await Promise.all(people.map((p) => sealFor(seal, p.pub, myId, p.id, encodeBookings(p.bookings))));
+export async function sealBookings(seal: Seal, myId: string, people: { id: string; pub: string; bookings: Booking[] }[], myName: string): Promise<Mail> {
+  const boxes = await Promise.all(people.map((p) => sealFor(seal, p.pub, myId, p.id, encodeBookings(p.bookings, myName))));
   return { pub: seal.pub, boxes: boxes.sort() }; // sorted, so the order gives nothing away
 }
 
@@ -233,6 +234,7 @@ export const sendTo = (b: Booking, people: string[], withTickets: boolean): Book
 };
 export const sendBookings = (ids: string[], people: string[], withTickets = false) =>
   db.bookings.where('id').anyOf(ids).modify((b) => void Object.assign(b, sendTo(b, people, withTickets)));
+export const confirmDay = (id: string) => db.bookings.where('id').equals(id).modify((b) => void (b.sure = true));
 export const stopSending = (id: string) => db.bookings.where('id').equals(id).modify((b) => {
   delete b.to;
   delete b.linkTo;
@@ -294,6 +296,7 @@ export function useLive(app: { settings: Settings; lobby: CrewLobby | null; chec
         return pub && m.id !== memberId && bookings.length ? [{ id: m.id, pub, bookings }] : [];
       }))
     : null;
+  const myName = me?.name;
   const [mail, setMail] = useState<{ outbox: string; mail: Mail } | null>(null);
   const text = key && lobby && me && mail && mail.outbox === outbox ? writeRecord(lobby, me, app!.checkIns, app!.pins, app!.now, mail.mail) : null;
 
@@ -303,9 +306,9 @@ export function useLive(app: { settings: Settings; lobby: CrewLobby | null; chec
   useEffect(() => {
     if (!outbox || !seal || !memberId) return;
     let over = false;
-    void sealBookings(seal, memberId, JSON.parse(outbox)).then((m) => !over && setMail({ outbox, mail: m }));
+    void sealBookings(seal, memberId, JSON.parse(outbox), myName ?? '').then((m) => !over && setMail({ outbox, mail: m }));
     return () => void (over = true);
-  }, [outbox, seal?.pub, memberId]);
+  }, [outbox, seal?.pub, memberId, myName]);
 
   useEffect(() => {
     const seen = () => setVisible(document.visibilityState === 'visible');

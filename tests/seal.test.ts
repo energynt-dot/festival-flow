@@ -12,7 +12,7 @@ const swim: Booking = { id: 'aaa', title: 'Swim at Lake Gkula', tickets: '1 adul
 const member = (id: string): CrewMember => ({ id, name: id, colour: 1, picks: [], updatedAt: Date.now() });
 const crew: CrewLobby = { id: 'crew1', name: 'Hill Mob', key: newKey(), members: ['ana', 'bo', 'cy'].map(member) };
 const [ana, bo, cy, fake] = (await Promise.all([1, 2, 3, 4].map(newSeal))) as [Seal, Seal, Seal, Seal];
-const forBo = (...bookings: Booking[]) => sealBookings(ana, 'ana', [{ id: 'bo', pub: bo.pub, bookings }]);
+const forBo = (...bookings: Booking[]) => sealBookings(ana, 'ana', [{ id: 'bo', pub: bo.pub, bookings }], 'ana');
 const record = (mail: Mail) => writeRecord(crew, member('ana'), [], [], Date.now(), mail);
 
 describe('a booking sent to one person', () => {
@@ -20,7 +20,7 @@ describe('a booking sent to one person', () => {
     const text = record(await forBo(swim));
     const r = readRecord(text, 'crew1', 'ana', Date.now());
     const mail = 'member' in r ? r.mail! : (null as never);
-    expect(decodeShared((await openMine(bo, mail, 'ana', 'bo'))!, 0)).toEqual({ type: 'bookings', bookings: [swim] });
+    expect(decodeShared((await openMine(bo, mail, 'ana', 'bo'))!, 0)).toEqual({ type: 'bookings', bookings: [{ ...swim, from: 'ana' }] });
     expect(await openMine(cy, mail, 'ana', 'cy')).toBeNull();
     expect(await openMine(cy, mail, 'ana', 'bo')).toBeNull();
     const plain = Buffer.from(JSON.parse(text)[0].slice(2), 'base64url').toString();
@@ -64,7 +64,7 @@ describe('on the phone', () => {
   });
   it('keeps the first key someone’s phone sent, so nobody can swap it later', async () => {
     await applyRecord('crew1', 'bo', 'ana', record({ pub: ana.pub, boxes: [] }));
-    const forged = await sealBookings(fake, 'ana', [{ id: 'bo', pub: bo.pub, bookings: [swim] }]);
+    const forged = await sealBookings(fake, 'ana', [{ id: 'bo', pub: bo.pub, bookings: [swim] }], 'ana');
     await applyRecord('crew1', 'bo', 'ana', record(forged));
     expect((await db.settings.get('me'))!.seals).toEqual({ ana: ana.pub });
     expect(await got()).toEqual([]);

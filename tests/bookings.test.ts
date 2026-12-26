@@ -1,6 +1,6 @@
 import QRCode from 'qrcode';
 import { expect, it } from 'vitest';
-import { asPick, bookingTime, calendarFile, dueSoon, forPerson, googleCalendarLink, past, placeFor, ticketLink, toShare, upcoming } from '../src/lib/bookings';
+import { asPick, bookingTime, calendarFile, dayUnchecked, dueSoon, forPerson, googleCalendarLink, past, placeFor, ticketLink, toShare, upcoming } from '../src/lib/bookings';
 import { decodeShared, encodeBookings, encodeCrew } from '../src/lib/share';
 import { readBundle } from '../src/lib/bundle';
 import { readCodes } from '../src/lib/tickets';
@@ -55,6 +55,13 @@ it('opens tickets only at the ticket sellers', () => {
     expect(ticketLink(bad), bad).toBeNull();
     expect(decodeShared(encodeBookings([{ ...swim, link: bad }]), 0)).toEqual({ type: 'bookings', bookings: [swim] });
   }
+});
+it('asks about a swim’s day until someone checks it, and tells the people it is shared with', () => {
+  const e = data.events.find((x) => x.bookOnline)!;
+  expect(dayUnchecked(swim, events)).toBe(true);
+  expect(dayUnchecked({ ...swim, id: e.id }, events)).toBe(false);
+  const sent = decodeShared(encodeBookings([toShare({ ...swim, sure: true }, false), { ...swim, id: 'bbb' }], 'ana'), 0);
+  expect(sent.type === 'bookings' && sent.bookings.map((b) => dayUnchecked(b, events))).toEqual([false, true]);
 });
 it('refuses times and days that make no sense', () => {
   for (const bad of [{ start: '25:00' }, { end: 'noon' }, { day: '2027-06-01' }]) expect(() => decodeShared(encodeBookings([{ ...swim, ...bad }]), 0)).toThrow('not one from this app');

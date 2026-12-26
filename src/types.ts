@@ -97,6 +97,8 @@ export interface Booking {
   linkTo?: string[];
   /** Null until you say, because the booking email doesn't. */
   day: string | null;
+  /** You checked the day against the ticket. */
+  sure?: boolean;
   /** "HH:MM", Queensland time. */
   start: string;
   end: string;

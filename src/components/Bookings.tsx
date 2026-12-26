@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { db } from '../db';
-import { BOOKING_DAYS, asPick, bookingTime, calendarFile, dueSoon, googleCalendarLink, hasTickets, isEmail, past, placeFor, sessionFor, ticketLink, toShare, upcoming } from '../lib/bookings';
+import { BOOKING_DAYS, asPick, bookingTime, calendarFile, dayUnchecked, dueSoon, googleCalendarLink, hasTickets, isEmail, past, placeFor, sessionFor, ticketLink, toShare, upcoming } from '../lib/bookings';
 import { pickKey } from '../lib/clash';
 import { face, splitName } from '../lib/profile';
 import { encodeBookings, fitsLive, newId } from '../lib/share';
 import { MAX_CODES, readScreenshot } from '../lib/tickets';
 import { MIN, clock, dayLabel } from '../lib/time';
-import { sendBookings, sendTo, stopSending, togglePick, useApp } from '../state';
+import { confirmDay, sendBookings, sendTo, stopSending, togglePick, useApp } from '../state';
 import type { Booking } from '../types';
 import { KindIcon } from './icons';
 import { Qr, ShareCode, useQr } from './ShareCode';
@@ -62,6 +62,22 @@ export function OpenTickets({ b }: { b: Booking }) {
       {b.link && <a className={`btn w-full ${saved ? '' : 'btn-main'}`} href={b.link} target="_blank" rel="noopener noreferrer">{isEmail(b) ? 'Open booking email' : saved ? 'Open tickets online' : 'Open tickets and QR code'}</a>}
       {open && <ShowCodes b={b} onClose={() => setOpen(false)} />}
     </>
+  );
+}
+
+/** Asks once whether a swim is on the day the ticket says. */
+function CheckDay({ b, onChange }: { b: Booking; onChange: () => void }) {
+  const { events } = useApp();
+  if (!dayUnchecked(b, events)) return null;
+  if (b.by) return <p className="rounded-lg bg-warn px-3 py-2 text-on-warn"><b>Check the day on the ticket.</b> {splitName(b.from ?? '').name} hasn’t confirmed it yet.</p>;
+  return (
+    <div className="space-y-2 rounded-lg bg-warn p-3 text-on-warn">
+      <p><b>Is it {dayName(b.day!)}?</b> The email didn’t say, so check your ticket.</p>
+      <div className="flex gap-2">
+        <button className="btn grow" onClick={() => confirmDay(b.id)}>Yes, that’s right</button>
+        <button className="btn grow" onClick={onChange}>Change day</button>
+      </div>
+    </div>
   );
 }
 
@@ -140,7 +156,7 @@ function EditBooking({ booking, onClose }: { booking: Booking; onClose: () => vo
     if (inMyDay && !session) await togglePick(app, pick!); // it moves with the booking
     const { link, ...rest } = b;
     const opens = ticketLink(link ?? '');
-    const next: Booking = { ...rest, tickets: b.tickets.trim(), ...(opens && { link: opens }) };
+    const next: Booking = { ...rest, tickets: b.tickets.trim(), ...((b.sure || !saved || b.day !== booking.day) && { sure: true }), ...(opens && { link: opens }) };
     await db.bookings.put(next);
     if (inMyDay && !session) await togglePick(app, asPick(next, app.events)!);
     onClose();
@@ -151,7 +167,7 @@ function EditBooking({ booking, onClose }: { booking: Booking; onClose: () => vo
         <label className="block"><span className="mb-1 block font-semibold">Tickets</span>
           <input id="booking-tickets" className="field" maxLength={80} placeholder="2 adults" value={b.tickets} onChange={(e) => setB({ ...b, tickets: e.target.value })} /></label>
         {session ? <p>{dayName(b.day!)}, {hours(b)}, at {placeFor(b, app.events, app.venues)}.</p> : <>
-        <label className="block"><span className="mb-1 block font-semibold">Day</span><DaySelect id="booking-day" value={b.day} onChange={(day) => setB({ ...b, day })} /></label>
+        <label className="block"><span className="mb-1 block font-semibold">Day on your ticket</span><DaySelect id="booking-day" value={b.day} onChange={(day) => setB({ ...b, day })} /></label>
         <div className="grid grid-cols-2 gap-3">
           <label className="block"><span className="mb-1 block font-semibold">Starts</span><input id="booking-start" type="time" className="field" value={b.start} onChange={(e) => setB({ ...b, start: e.target.value })} /></label>
           <label className="block"><span className="mb-1 block font-semibold">Ends</span><input id="booking-end" type="time" className="field" value={b.end} onChange={(e) => setB({ ...b, end: e.target.value })} /></label>
@@ -280,9 +296,10 @@ function SharedWith({ b }: { b: Booking }) {
 /** The next booking, near the top of the Lobby. It jumps to the whole list. */
 export function NextBooking() {
   const { bookings, events, now } = useApp();
+  const [changing, setChanging] = useState<Booking | null>(null);
   const list = upcoming(bookings, now);
   const next = list.find((b) => b.day) ?? list[0];
-  if (!next) return null;
+  if (!next) return changing && <EditBooking booking={changing} onClose={() => setChanging(null)} />;
   const more = list.length - 1;
   return (
     <div className="space-y-2 rounded-lg bg-panel p-2">
@@ -290,7 +307,9 @@ export function NextBooking() {
       <span className="text-brand"><KindIcon kind={sessionFor(next, events)?.kind ?? 'lake'} size={28} /></span>
       <span className="min-w-0 grow"><b className="block">{next.day ? `${dayName(next.day)}, ` : ''}{hours(next)}</b>{next.title}, {next.tickets}{more > 0 && `. ${more} more ${more === 1 ? 'booking' : 'bookings'}`}</span>
     </button>
+    <CheckDay b={next} onChange={() => setChanging(next)} />
     <OpenTickets b={next} />
+    {changing && <EditBooking booking={changing} onClose={() => setChanging(null)} />}
     </div>
   );
 }
@@ -315,6 +334,7 @@ export function Bookings({ onPaste }: { onPaste: () => void }) {
             {list.map((b) => (
               <li key={b.id} className="space-y-2 border-t border-line py-3">
                 <BookingLine b={b} place={placeFor(b, events, venues)} />
+                <CheckDay b={b} onChange={() => setOpen(b)} />
                 <OpenTickets b={b} />
                 {wantsCode(b) && <AddCodes b={b} />}
                 {!b.day && !b.by && <button className="btn btn-main w-full" onClick={() => setOpen(b)}>Choose the day</button>}
