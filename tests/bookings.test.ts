@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { asPick, bookingTime, calendarFile, dueSoon, googleCalendarLink, placeFor, upcoming } from '../src/lib/bookings';
+import { asPick, bookingTime, calendarFile, dueSoon, forPerson, googleCalendarLink, placeFor, ticketLink, toShare, upcoming } from '../src/lib/bookings';
 import { decodeShared, encodeBookings, encodeCrew } from '../src/lib/share';
 import { readBundle } from '../src/lib/bundle';
 import type { Booking } from '../src/types';
@@ -22,6 +22,20 @@ it('keeps bookings and tickets out of the crew code, even once picked', () => {
   const me = { id: 'me', name: 'Muddy Croc 🐊', colour: 0, updatedAt: 0, picks: [asPick(swim, events)!] };
   const code = encodeCrew({ id: 'crew', name: 'Crew', members: [me] }, [], 0);
   expect(Buffer.from(code.slice(2), 'base64url').toString()).not.toMatch(/adult|youth/);
+});
+it('carries a ticket link on your own phone, and gives it to others only when asked', () => {
+  const link = 'https://woodfordia.flicket.io/orders/made-up/tickets';
+  const own = { ...swim, link, to: ['bo', 'cy'], linkTo: ['bo'] };
+  expect(decodeShared(encodeBookings([{ ...swim, link }]), 0)).toEqual({ type: 'bookings', bookings: [{ ...swim, link }] });
+  expect(forPerson(own, 'bo')).toEqual({ ...swim, link });
+  expect(forPerson(own, 'cy')).toEqual(swim);
+  expect(toShare({ ...swim, link: 'https://mail.google.com/mail/#all/made-up' }, true)).toEqual(swim);
+});
+it('opens tickets only at the ticket sellers', () => {
+  for (const bad of ['javascript:alert(1)', 'http://woodfordia.flicket.io/x', 'https://woodfordia.flicket.io.example.org/', 'https://a@woodfordia.flicket.io/', 'tickets']) {
+    expect(ticketLink(bad), bad).toBeNull();
+    expect(decodeShared(encodeBookings([{ ...swim, link: bad }]), 0)).toEqual({ type: 'bookings', bookings: [swim] });
+  }
 });
 it('refuses times and days that make no sense', () => {
   for (const bad of [{ start: '25:00' }, { end: 'noon' }, { day: '2027-06-01' }]) expect(() => decodeShared(encodeBookings([{ ...swim, ...bad }]), 0)).toThrow('not one from this app');

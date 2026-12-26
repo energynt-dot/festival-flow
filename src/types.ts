@@ -85,8 +85,12 @@ export interface Booking {
   from?: string;
   /** The crew member it came from through live updates. Their phone keeps it up to date. */
   by?: string;
+  /** Where the tickets open. Whoever has it may be able to use them, so it is only shared when asked. */
+  link?: string;
   /** Crew members it goes to through live updates. */
   to?: string[];
+  /** Which of them also get the link. */
+  linkTo?: string[];
   /** Null until you say, because the booking email doesn't. */
   day: string | null;
   /** "HH:MM", Queensland time. */

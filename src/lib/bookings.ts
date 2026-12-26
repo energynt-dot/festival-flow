@@ -12,6 +12,26 @@ export const sessionFor = (b: Booking, events: Map<string, Event>) => events.get
 export const placeFor = (b: Booking, events: Map<string, Event>, venues: Map<string, Venue>) =>
   venues.get(sessionFor(b, events)?.venueId ?? 'lake')?.name ?? '';
 
+const TICKET_SITES = ['woodfordia.flicket.io', 'woodfordfolkfestivalworkshops.com', 'mail.google.com'];
+/** The ticket sellers, or your own mail. A link can come from someone else, so it may not lead anywhere else. */
+export function ticketLink(input: string): string | null {
+  try {
+    const url = new URL(input.trim());
+    return url.protocol === 'https:' && TICKET_SITES.includes(url.host) && !url.username && url.href.length <= 300 ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+/** An email only opens for whoever owns the inbox. */
+export const isEmail = (b: Booking) => Boolean(b.link?.startsWith('https://mail.google.com/'));
+
+/** What someone else gets: nothing about who else has it, and the ticket link only when you say so. */
+export function toShare(b: Booking, withLink: boolean): Booking {
+  const { id, title, tickets, day, start, end, link } = b;
+  return { id, title, tickets, day, start, end, ...(withLink && link && !isEmail(b) && { link }) };
+}
+export const forPerson = (b: Booking, id: string) => toShare(b, Boolean(b.linkTo?.includes(id)));
+
 export const bookingTime = (b: Booking) => (b.day ? { start: atTime(b.day, b.start), end: atTime(b.day, b.end) } : null);
 
 /** What is still to come, soonest first. Bookings with no day come first, since they need one. */

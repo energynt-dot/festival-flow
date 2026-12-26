@@ -9,6 +9,7 @@ import { decodeShared, encodeBookings, freeColour, MAX_MEMBERS, mergeCrew } from
 import type { Shared } from './lib/share';
 import { type Mail, newSeal, openMine, sealFor } from './lib/seal';
 import { type LiveStatus, goLive, newKey, openRoom, readRecord, send, writeGoodbye, writeRecord } from './lib/live';
+import { forPerson } from './lib/bookings';
 import { festivalDay } from './lib/time';
 import type { Booking, CrewCheckIn, CrewLobby, CrewMember, Event, FestivalData, Pick, Pin, Seal, Settings, Venue } from './types';
 
@@ -109,13 +110,14 @@ export const togglePick = (s: Mine, pick: Pick) =>
     me.picks = without.length < me.picks.length ? without : [...me.picks, pick];
   });
 
-/** Saves bookings from a link. Opening the same link again keeps the day you chose, and someone else's never replaces your own. */
+/** Saves bookings from a link. Opening the same link again keeps the day you chose and who you share with, and someone else's never replaces your own. */
 export const saveBookings = (bookings: Booking[]) =>
   db.transaction('rw', db.bookings, async () => {
     for (const b of bookings) {
       const known = await db.bookings.get(b.id);
       if (known && !known.from && b.from) continue;
-      await db.bookings.put({ ...b, day: b.day ?? known?.day ?? null });
+      const { from: _, ...kept } = known ?? {};
+      await db.bookings.put({ ...kept, ...b, day: b.day ?? known?.day ?? null });
     }
   });
 
@@ -182,7 +184,10 @@ async function sayGoodbye(lobby: CrewLobby) {
   if (LIVE_URL && lobby.key) await db.settings.update('me', { goodbyes: [...goodbyes, { key: lobby.key, at: Date.now() }] });
   await db.pins.filter((p) => Boolean(p.by) && p.lobbyId === lobby.id).delete();
   await db.bookings.filter((b) => Boolean(b.by)).delete();
-  await db.bookings.toCollection().modify((b) => void delete b.to);
+  await db.bookings.toCollection().modify((b) => {
+    delete b.to;
+    delete b.linkTo;
+  });
 }
 
 /** Tells crews you left. Any that can't be reached stay on the list for next time. */
@@ -210,10 +215,17 @@ export async function sealBookings(seal: Seal, myId: string, people: { id: strin
   return { pub: seal.pub, boxes: boxes.sort() }; // sorted, so the order gives nothing away
 }
 
-/** Sets who gets a booking through live updates. */
-export const sendBookings = (ids: string[], people: string[]) =>
-  db.bookings.where('id').anyOf(ids).modify((b) => void (b.to = [...new Set([...(b.to ?? []), ...people])]));
-export const stopSending = (id: string) => db.bookings.where('id').equals(id).modify((b) => void delete b.to);
+/** Sets who gets a booking through live updates, and whether they can open its tickets. */
+export const sendTo = (b: Booking, people: string[], withTickets: boolean): Booking => {
+  const others = (b.linkTo ?? []).filter((id) => !people.includes(id));
+  return { ...b, to: [...new Set([...(b.to ?? []), ...people])], linkTo: withTickets ? [...others, ...people] : others };
+};
+export const sendBookings = (ids: string[], people: string[], withTickets = false) =>
+  db.bookings.where('id').anyOf(ids).modify((b) => void Object.assign(b, sendTo(b, people, withTickets)));
+export const stopSending = (id: string) => db.bookings.where('id').equals(id).modify((b) => {
+  delete b.to;
+  delete b.linkTo;
+});
 
 /** Folds one person's live record into the crew you're in. Nobody can change your own. */
 export async function applyRecord(lobbyId: string, myId: string, memberId: string, text: string) {
@@ -267,7 +279,7 @@ export function useLive(app: { settings: Settings; lobby: CrewLobby | null; chec
   const outbox = key && lobby && seal
     ? JSON.stringify(lobby.members.flatMap((m) => {
         const pub = app!.settings.seals?.[m.id];
-        const bookings = app!.bookings.filter((b) => !b.by && b.to?.includes(m.id));
+        const bookings = app!.bookings.filter((b) => !b.by && b.to?.includes(m.id)).map((b) => forPerson(b, m.id));
         return pub && m.id !== memberId && bookings.length ? [{ id: m.id, pub, bookings }] : [];
       }))
     : null;
