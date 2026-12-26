@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { db } from '../db';
-import { BOOKING_DAYS, asPick, bookingTime, calendarFile, dueSoon, googleCalendarLink, isEmail, placeFor, sessionFor, ticketLink, toShare, upcoming } from '../lib/bookings';
+import { BOOKING_DAYS, asPick, bookingTime, calendarFile, dueSoon, googleCalendarLink, hasTickets, isEmail, placeFor, sessionFor, ticketLink, toShare, upcoming } from '../lib/bookings';
 import { pickKey } from '../lib/clash';
 import { face, splitName } from '../lib/profile';
 import { encodeBookings, fitsLive, newId } from '../lib/share';
+import { MAX_CODES, readScreenshot } from '../lib/tickets';
 import { MIN, clock, dayLabel } from '../lib/time';
 import { sendBookings, sendTo, stopSending, togglePick, useApp } from '../state';
 import type { Booking } from '../types';
 import { KindIcon } from './icons';
-import { ShareCode } from './ShareCode';
+import { Qr, ShareCode, useQr } from './ShareCode';
 import { Dot, Sheet } from './ui';
 
 const dayName = (day: string) => `${dayLabel(day).week} ${dayLabel(day).date}`;
@@ -26,9 +27,73 @@ export function DaySelect({ id, value, onChange }: { id: string; value: string |
   );
 }
 
+function TicketCode({ text, label }: { text: string; label: string }) {
+  const qr = useQr(text, 'M');
+  return <figure className="space-y-2 text-center">{qr && <Qr qr={qr} label={label} />}<figcaption className="font-semibold">{label}</figcaption></figure>;
+}
+
+/** The saved codes, big enough to scan at the gate. */
+function ShowCodes({ b, onClose }: { b: Booking; onClose: () => void }) {
+  const codes = b.codes ?? [];
+  return (
+    <Sheet title="At the gate" onClose={onClose}>
+      <p><b>{hours(b)}</b>, {b.title}. {b.tickets}.</p>
+      {codes.map((c, i) => <TicketCode key={c} text={c} label={codes.length > 1 ? `Ticket ${i + 1} of ${codes.length}` : 'Your ticket'} />)}
+      {b.picture && <img src={b.picture} alt="Your ticket screenshot" className="w-full rounded-lg" />}
+      <p className="text-[15px] text-soft">This works with no internet. Turn your screen brightness up if it won’t scan.</p>
+      {!b.by && <button className="btn w-full" onClick={async () => {
+        await db.bookings.where('id').equals(b.id).modify((x) => {
+          delete x.codes;
+          delete x.picture;
+        });
+        onClose();
+      }}>Remove from this booking</button>}
+    </Sheet>
+  );
+}
+
 /** The way to the QR code at the gate, so it stands out. */
-const OpenTickets = ({ b }: { b: Booking }) =>
-  b.link ? <a className="btn btn-main w-full" href={b.link} target="_blank" rel="noopener noreferrer">{isEmail(b) ? 'Open booking email' : 'Open tickets and QR code'}</a> : null;
+function OpenTickets({ b }: { b: Booking }) {
+  const [open, setOpen] = useState(false);
+  const saved = Boolean(b.codes?.length || b.picture);
+  return (
+    <>
+      {saved && <button className="btn btn-main w-full" onClick={() => setOpen(true)}>Show QR code</button>}
+      {b.link && <a className={`btn w-full ${saved ? '' : 'btn-main'}`} href={b.link} target="_blank" rel="noopener noreferrer">{isEmail(b) ? 'Open booking email' : saved ? 'Open tickets online' : 'Open tickets and QR code'}</a>}
+      {open && <ShowCodes b={b} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+/** Reads the QR codes out of screenshots of the ticket page. */
+function AddCodes({ b }: { b: Booking }) {
+  const { say } = useApp();
+  const add = async (files: File[]) => {
+    try {
+      const read = await Promise.all(files.map(readScreenshot));
+      const codes = [...new Set([...(b.codes ?? []), ...read.flatMap((r) => r.codes)])].slice(0, MAX_CODES);
+      const picture = codes.length ? '' : (read[0]?.picture ?? '');
+      await db.bookings.where('id').equals(b.id).modify((x) => {
+        if (codes.length) x.codes = codes;
+        if (picture) x.picture = picture;
+        else delete x.picture;
+      });
+      say(codes.length ? `Saved ${codes.length === 1 ? 'one QR code' : `${codes.length} QR codes`}. ${codes.length === 1 ? 'It works' : 'They work'} with no internet.` : 'No QR code could be read, so the picture is saved instead. It stays on this phone and can’t be shared.');
+    } catch {
+      say('That picture couldn’t be opened. Try another screenshot.');
+    }
+  };
+  return (
+    <label className="btn w-full cursor-pointer focus-within:outline">
+      {b.codes?.length ? 'Add another QR code' : 'Add QR code from a screenshot'}
+      <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => {
+        const files = [...(e.target.files ?? [])];
+        e.target.value = '';
+        if (files.length) void add(files);
+      }} />
+    </label>
+  );
+}
 
 /** Leaves out a place that the title already names. */
 const where = (b: Booking, place: string) => (b.title.includes(place) ? b.title : `${b.title}, ${place}`);
@@ -158,13 +223,13 @@ function ShareBookings({ list, onClose }: { list: Booking[]; onClose: () => void
       ))}
       {picked.length > 0 && (
         <>
-          {picked.some((b) => toShare(b, true).link) && (
+          {picked.some(hasTickets) && (
             <>
               <label className={tick}>
                 <input id="share-tickets" type="checkbox" className="size-6 shrink-0 accent-brand" checked={withTickets} onChange={(e) => setWithTickets(e.target.checked)} />
-                <b>Let them open the tickets too</b>
+                <b>Share the tickets and QR codes too</b>
               </label>
-              <p className={withTickets ? 'rounded-lg bg-warn p-3 text-on-warn' : 'text-[15px] text-soft'}>{withTickets ? 'They get your ticket link. Anyone who has it may be able to open or use every ticket in that order, and you can’t take it back.' : 'Without this, they see the time and place but can’t open the tickets.'}</p>
+              <p className={withTickets ? 'rounded-lg bg-warn p-3 text-on-warn' : 'text-[15px] text-soft'}>{withTickets ? 'They get your ticket link and any QR codes you added. Anyone who has them may be able to use those tickets, and you can’t take them back.' : 'Without this, they see the time and place but can’t open the tickets.'}</p>
             </>
           )}
           <h3 className="text-xl">Who to?</h3>
@@ -203,7 +268,7 @@ function SharedWith({ b }: { b: Booking }) {
   const { lobby, settings } = useApp();
   const people = lobby.members.filter((m) => b.to?.includes(m.id));
   if (!people.length) return null;
-  const names = people.map((m) => splitName(m.name).name + (b.linkTo?.includes(m.id) && b.link && !isEmail(b) ? ' with tickets' : '') + (settings.seals?.[m.id] ? '' : ' (waiting for them to open the app)')).join(', ');
+  const names = people.map((m) => splitName(m.name).name + (b.linkTo?.includes(m.id) && hasTickets(b) ? ' with tickets' : '') + (settings.seals?.[m.id] ? '' : ' (waiting for them to open the app)')).join(', ');
   return (
     <p className="flex items-center gap-3">
       <span className="min-w-0 grow">Shared with {names}.</span>
@@ -247,6 +312,7 @@ export function Bookings({ onPaste }: { onPaste: () => void }) {
               <li key={b.id} className="space-y-2 border-t border-line py-3">
                 <BookingLine b={b} place={placeFor(b, events, venues)} />
                 <OpenTickets b={b} />
+                {!b.by && <AddCodes b={b} />}
                 <div className="flex gap-2">
                   {b.day && <button className="btn grow" onClick={() => addToCalendar(b, placeFor(b, events, venues))}>Remind me</button>}
                   {!b.by && <button className={`btn grow ${b.day ? '' : 'btn-main'}`} onClick={() => setOpen(b)}>{b.day ? 'Change' : 'Choose the day'}</button>}
@@ -257,7 +323,7 @@ export function Bookings({ onPaste }: { onPaste: () => void }) {
             ))}
           </ul>
           {mine.length > 0 && <button className="btn w-full" onClick={() => setSharing(true)}>Share with someone</button>}
-          <p className="text-[15px] text-soft">“Remind me” adds it to your phone’s calendar, which can alert you when this app is closed. Opening tickets needs internet.</p>
+          <p className="text-[15px] text-soft">“Remind me” adds it to your phone’s calendar, which can alert you when this app is closed. Opening tickets online needs internet. A QR code you add from a screenshot doesn’t.</p>
         </>
       ) : <p className="text-soft">Swims and workshops you’ve booked. They stay on this phone, and nobody sees them unless you share them.</p>}
       <button className="btn w-full" onClick={() => setOpen({ id: newId(), title: 'Swim at Lake Gkula', tickets: '', day: null, start: '', end: '' })}>Add a swim</button>

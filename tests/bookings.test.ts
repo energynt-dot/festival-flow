@@ -1,7 +1,9 @@
+import QRCode from 'qrcode';
 import { expect, it } from 'vitest';
 import { asPick, bookingTime, calendarFile, dueSoon, forPerson, googleCalendarLink, placeFor, ticketLink, toShare, upcoming } from '../src/lib/bookings';
 import { decodeShared, encodeBookings, encodeCrew } from '../src/lib/share';
 import { readBundle } from '../src/lib/bundle';
+import { readCodes } from '../src/lib/tickets';
 import type { Booking } from '../src/types';
 
 // Made up: the repository is public, so no real booking belongs here.
@@ -30,6 +32,23 @@ it('carries a ticket link on your own phone, and gives it to others only when as
   expect(forPerson(own, 'bo')).toEqual({ ...swim, link });
   expect(forPerson(own, 'cy')).toEqual(swim);
   expect(toShare({ ...swim, link: 'https://mail.google.com/mail/#all/made-up' }, true)).toEqual(swim);
+});
+it('reads every ticket’s code from one screenshot, and shares codes only when asked', () => {
+  const texts = ['MADE-UP-1', 'MADE-UP-2', 'made/up?3'];
+  const [width, height] = [400, 1000];
+  const data = new Uint8ClampedArray(width * height * 4).fill(255);
+  texts.forEach((t, i) => {
+    const { modules } = QRCode.create(t, { errorCorrectionLevel: 'M' });
+    for (let y = 0; y < modules.size * 6; y++) for (let x = 0; x < modules.size * 6; x++) {
+      if (modules.get(Math.floor(y / 6), Math.floor(x / 6))) data.fill(0, ((y + 40 + i * 300) * width + x + 80) * 4, ((y + 40 + i * 300) * width + x + 80) * 4 + 3);
+    }
+  });
+  expect(readCodes({ data, width, height })).toEqual(texts);
+  const own = { ...swim, codes: texts, picture: 'data:x', to: ['bo', 'cy'], linkTo: ['bo'] };
+  expect(forPerson(own, 'bo')).toEqual({ ...swim, codes: texts });
+  expect(forPerson(own, 'cy')).toEqual(swim);
+  expect(decodeShared(encodeBookings([forPerson(own, 'bo')]), 0)).toEqual({ type: 'bookings', bookings: [{ ...swim, codes: texts }] });
+  expect(() => decodeShared(encodeBookings([{ ...swim, codes: ['x'.repeat(301)] }]), 0)).toThrow();
 });
 it('opens tickets only at the ticket sellers', () => {
   for (const bad of ['javascript:alert(1)', 'http://woodfordia.flicket.io/x', 'https://woodfordia.flicket.io.example.org/', 'https://a@woodfordia.flicket.io/', 'tickets']) {

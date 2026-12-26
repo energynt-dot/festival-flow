@@ -25,11 +25,15 @@ export function ticketLink(input: string): string | null {
 /** An email only opens for whoever owns the inbox. */
 export const isEmail = (b: Booking) => Boolean(b.link?.startsWith('https://mail.google.com/'));
 
-/** What someone else gets: nothing about who else has it, and the ticket link only when you say so. */
-export function toShare(b: Booking, withLink: boolean): Booking {
-  const { id, title, tickets, day, start, end, link } = b;
-  return { id, title, tickets, day, start, end, ...(withLink && link && !isEmail(b) && { link }) };
+/** What someone else gets: nothing about who else has it, and the way in only when you say so. */
+export function toShare(b: Booking, withTickets: boolean): Booking {
+  const { id, title, tickets, day, start, end, link, codes } = b;
+  return { id, title, tickets, day, start, end, ...(withTickets && link && !isEmail(b) && { link }), ...(withTickets && codes?.length && { codes }) };
 }
+export const hasTickets = (b: Booking) => {
+  const { link, codes } = toShare(b, true);
+  return Boolean(link || codes);
+};
 export const forPerson = (b: Booking, id: string) => toShare(b, Boolean(b.linkTo?.includes(id)));
 
 export const bookingTime = (b: Booking) => (b.day ? { start: atTime(b.day, b.start), end: atTime(b.day, b.end) } : null);

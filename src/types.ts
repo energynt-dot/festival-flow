@@ -87,9 +87,13 @@ export interface Booking {
   by?: string;
   /** Where the tickets open. Whoever has it may be able to use them, so it is only shared when asked. */
   link?: string;
+  /** What each ticket's QR code says, read from a screenshot so it can be shown with no internet. Shared like the link. */
+  codes?: string[];
+  /** A screenshot whose code couldn't be read. It stays on this phone. */
+  picture?: string;
   /** Crew members it goes to through live updates. */
   to?: string[];
-  /** Which of them also get the link. */
+  /** Which of them also get the link and the codes. */
   linkTo?: string[];
   /** Null until you say, because the booking email doesn't. */
   day: string | null;

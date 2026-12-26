@@ -3,6 +3,7 @@ import { BOOKING_DAYS, forPerson, ticketLink } from './bookings';
 import { isLive } from './checkins';
 import { isKey } from './live';
 import { MAX_BOXES, type Mail, isPub } from './seal';
+import { MAX_CODES, isCode } from './tickets';
 import { MIN } from './time';
 
 // A share code is a letter and base64url JSON: `c.…` for a crew, `p.…` for a pin, `b.…` for your own
@@ -49,7 +50,7 @@ export const encodePin = (p: Pin) =>
 
 /** Only for whoever you hand it to: bookings are never part of a crew code or live updates. Leave out `from` for your own phone. */
 export const encodeBookings = (bookings: Booking[], from?: string) =>
-  `b.${pack([VERSION, bookings.map((b) => [b.id, b.title, b.tickets, b.start, b.end, b.day ?? 0, ...(b.link ? [b.link] : [])]), ...(from ? [from] : [])])}`;
+  `b.${pack([VERSION, bookings.map((b) => [b.id, b.title, b.tickets, b.start, b.end, b.day ?? 0, ...(b.link || b.codes ? [b.link ?? 0] : []), ...(b.codes ? [b.codes] : [])]), ...(from ? [from] : [])])}`;
 
 /** Whether the bookings this phone sends still leave room in its live record for its picks. */
 export const fitsLive = (bookings: Booking[]) =>
@@ -110,12 +111,13 @@ export function decodeShared(input: string, now: number): Shared {
   if (found[1] === 'b') {
     const from = body[2] === undefined ? {} : { from: text(body[2], MAX.name) };
     const bookings = list(body[1], MAX.bookings).map((raw): Booking => {
-      const [bid, title, tickets, start, end, day, link] = list(raw, 7);
+      const [bid, title, tickets, start, end, day, link, codes] = list(raw, 8);
       const opens = typeof link === 'string' ? ticketLink(link) : null;
       return {
         id: id(bid), title: text(title, MAX.title), tickets: text(tickets, MAX.title), start: time(start), end: time(end),
         day: day === 0 ? null : BOOKING_DAYS.includes(day as string) ? (day as string) : fail(),
         ...(opens && { link: opens }),
+        ...(codes !== undefined && { codes: list(codes, MAX_CODES).map((c) => (isCode(c) ? c : fail())) }),
         ...from,
       };
     });
