@@ -69,9 +69,19 @@ export function readRecord(text: string, lobbyId: string, memberId: string, now:
 }
 
 export const send = async (url: string, room: Room, memberId: string, text: string, stopped?: AbortSignal) => {
-  const signal = AbortSignal.any([AbortSignal.timeout(20_000), ...(stopped ? [stopped] : [])]);
-  const r = await fetch(`${url}/crews/${room.path}/${memberId}.json?print=silent`, { method: 'PUT', body: JSON.stringify(await room.lock(memberId, text)), signal });
-  if (!r.ok) throw new Error(`Live updates refused the change (${r.status}).`);
+  const body = JSON.stringify(await room.lock(memberId, text));
+  const giveUp = new AbortController(); // AbortSignal.any would leave out phones from before 2024
+  const stop = () => giveUp.abort();
+  const timer = setTimeout(stop, 20_000);
+  if (stopped?.aborted) stop();
+  stopped?.addEventListener('abort', stop);
+  try {
+    const r = await fetch(`${url}/crews/${room.path}/${memberId}.json?print=silent`, { method: 'PUT', body, signal: giveUp.signal });
+    if (!r.ok) throw new Error(`Live updates refused the change (${r.status}).`);
+  } finally {
+    clearTimeout(timer);
+    stopped?.removeEventListener('abort', stop);
+  }
 };
 
 /** `live`: listening, and nothing waiting to go out. */

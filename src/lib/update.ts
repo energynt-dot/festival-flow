@@ -24,9 +24,12 @@ const set = (next: UpdateState) => {
 };
 export const useUpdate = () => useSyncExternalStore((tell) => (ears.add(tell), () => void ears.delete(tell)), () => state);
 
+const REOPENED_MS = 5 * 6e4;
 const busy = () => document.querySelector('dialog[open]') || document.activeElement?.matches('input');
-const move = () => {
-  if (arrived && (state === 'updating' || document.hidden || !busy())) location.reload();
+let left: number | null = null; // when the app went off screen
+/** Only when you ask, or when you come back after a while. Never under someone who is reading. */
+const move = (reopened = false) => {
+  if (arrived && (state === 'updating' || (reopened && !busy()))) location.reload();
 };
 
 /** Asks the website which version it has, going around every saved copy. Without internet nothing happens. */
@@ -68,8 +71,12 @@ export function keepUpToDate() {
     move();
   });
   const look = () => document.hidden || void lookForUpdate();
-  document.addEventListener('visibilitychange', () => (move(), look()));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return void (left = Date.now());
+    move(left !== null && Date.now() - left >= REOPENED_MS); // a quick look at another app, or choosing a photo, doesn't count
+    look();
+  });
   addEventListener('online', look);
-  setInterval(() => (move(), look()), LOOK_AGAIN_MS);
+  setInterval(look, LOOK_AGAIN_MS);
   look();
 }

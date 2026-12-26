@@ -53,7 +53,7 @@ function ShowCodes({ b, onClose }: { b: Booking; onClose: () => void }) {
 }
 
 /** The way to the QR code at the gate, so it stands out. */
-function OpenTickets({ b }: { b: Booking }) {
+export function OpenTickets({ b }: { b: Booking }) {
   const [open, setOpen] = useState(false);
   const saved = Boolean(b.codes?.length || b.picture);
   return (

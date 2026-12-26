@@ -1,6 +1,6 @@
 import { Choice, Sheet } from '../components/ui';
 import { db } from '../db';
-import { LIVE_URL, leaveLobby, saveSettings, sendGoodbyes, useApp } from '../state';
+import { LIVE_URL, SAMPLE, leaveLobby, saveSettings, sendGoodbyes, useApp } from '../state';
 import { stepsAreMapped } from '../lib/graph';
 import { Version } from '../components/Version';
 import { useState } from 'react';
@@ -10,6 +10,16 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const { settings: s } = app;
   const steps = stepsAreMapped(app.data.edges);
   const [sure, setSure] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const leave = async () => (onClose(), await leaveLobby(app));
+  if (leaving) return (
+    <Sheet title={`Leave ${app.lobby.name}?`} onClose={() => setLeaving(false)}>
+      <p>Your picks and your own bookings stay on this phone, and come with you to your next crew.</p>
+      <p>Pins and bookings your crew sent you are removed. To come back, you’ll need their code.</p>
+      <button className="btn btn-main w-full" onClick={() => setLeaving(false)}>Stay</button>
+      <button className="btn w-full" onClick={leave}>Leave crew</button>
+    </Sheet>
+  );
   return (
     <Sheet title="Walking and display" onClose={onClose}>
       <Choice label="Ground today" value={s.ground} onChange={(ground) => saveSettings({ ground })} options={[['dry', 'Dry'], ['damp', 'Damp'], ['muddy', 'Muddy']]} />
@@ -29,7 +39,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
       <p className="text-soft">Walks follow the lanes on the printed festival map. It doesn’t show hills, lights or steps, so {steps ? 'some paths are unchecked' : 'step-free routes are off until someone checks the paths'}. After dark, times allow for unlit paths. Accessible shuttles and buggies: ask at INFOlogy.</p>
       <div className="border-t border-line pt-4"><Version /></div>
       <div className="flex gap-2 border-t border-line pt-4">
-        <button className="btn grow" onClick={async () => (onClose(), await leaveLobby(app))}>Leave crew</button>
+        <button className="btn grow" onClick={() => (app.lobby.id === SAMPLE ? leave() : setLeaving(true))}>Leave crew</button>
         <button className={`btn grow ${sure ? 'btn-main' : ''}`} onClick={async () => {
           if (!sure) return setSure(true);
           await leaveLobby(app);

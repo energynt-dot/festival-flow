@@ -1,10 +1,12 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 import { dayLabel } from '../lib/time';
 import { useApp } from '../state';
+import { useBack } from '../lib/back';
 import { Icon } from './icons';
 
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
+  useBack(true, onClose);
   useEffect(() => {
     const d = ref.current!;
     if (!d.open) d.showModal();
@@ -15,6 +17,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       ref={ref}
       aria-label={title}
       onCancel={(e) => (e.preventDefault(), onClose())}
+      onClose={() => ref.current && !ref.current.open && onClose()} // some phones close it without asking first
       onClick={(e) => e.target === ref.current && onClose()}
       className="m-auto max-h-[92dvh] w-[min(30rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl border-2 border-line p-0"
     >

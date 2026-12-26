@@ -6,6 +6,7 @@ import { ProfileFields } from './components/ProfileFields';
 import { Icon } from './components/icons';
 import { Sheet } from './components/ui';
 import { db } from './db';
+import { useBack } from './lib/back';
 import { type Profile, freshProfile, joinName, randomAvatar, splitName } from './lib/profile';
 import { type Shared, decodeShared, encodeBookings } from './lib/share';
 import { festivalDay, isDark } from './lib/time';
@@ -16,7 +17,7 @@ import { PickVenues } from './screens/PickVenues';
 import { Pins } from './screens/Pins';
 import { SettingsSheet } from './screens/SettingsSheet';
 import { Welcome } from './screens/Welcome';
-import { AppContext, LIVE_URL, enterLobby, saveBookings, updateLobby, useAppData, useLive } from './state';
+import { AppContext, LIVE_URL, SAMPLE, enterLobby, saveBookings, updateLobby, useAppData, useLive } from './state';
 import { placeFor, sessionFor } from './lib/bookings';
 import type { Booking, FestivalData, Pin } from './types';
 
@@ -54,6 +55,12 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
 
   const settings = app?.settings;
   const lobby = app?.lobby ?? null;
+  useBack(tab !== 'lobby' && Boolean(lobby), () => (setTab('lobby'), scrollTo(0, 0)));
+  // Asks the phone not to clear what is saved here when it runs low on space. It may say no.
+  const keep = Boolean(lobby && lobby.id !== SAMPLE);
+  useEffect(() => {
+    if (keep) void navigator.storage?.persist?.().catch(() => undefined);
+  }, [keep]);
   const receive = useCallback(async (s: Shared) => {
     setOpen(null);
     if (s.type === 'pin') return setOffered(s.pin);
@@ -105,7 +112,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
       {open === 'scan' && <ReadCode onRead={receive} onClose={() => setOpen(null)} />}
       {joining && (
         <Sheet title={`Join ${joining.lobby.name}?`} onClose={() => setJoining(null)}>
-          <p>{joining.lobby.members.map((m) => m.name).join(', ') || 'Nobody'} {joining.lobby.members.length === 1 ? 'is' : 'are'} in this crew.{lobby && ` You’ll leave ${lobby.name}. Your picks come with you.`}</p>
+          <p>{joining.lobby.members.map((m) => m.name).join(', ') || 'Nobody'} {joining.lobby.members.length === 1 ? 'is' : 'are'} in this crew.{lobby && ` You’ll leave ${lobby.name}.${lobby.id === SAMPLE ? '' : ' Your picks come with you.'}`}</p>
           {LIVE_URL && joining.lobby.key && <p className="text-soft">This crew uses live updates. Your name, picks and check-ins go to everyone with the crew’s link when you have internet.</p>}
           <form className="space-y-4" onSubmit={async (e) => {
             e.preventDefault();
@@ -136,7 +143,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
             await saveBookings(booked);
             setBooked(null);
             setTab('lobby');
-            say(lobby ? 'Saved. They’re under Your bookings, in the Lobby.' : 'Saved. Start or join a crew to see them.');
+            say(lobby ? 'Saved. They’re under Your bookings, in the Lobby.' : 'Saved. They’re at the top.');
           }}>
             {booked.map((b, i) => (
               <div key={b.id} className="space-y-2">
@@ -160,7 +167,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
     </>
   );
 
-  if (!lobby || !me) return <><UpdateBar /><Welcome data={data} settings={app.settings} onScan={() => setOpen('scan')} />{sheets}</>;
+  if (!lobby || !me) return <><UpdateBar /><Welcome data={data} settings={app.settings} bookings={app.bookings} events={app.events} venues={app.venues} now={app.now} onScan={() => setOpen('scan')} />{sheets}</>;
 
   return (
     <AppContext value={{ ...app, live, lobby, me, day, setDay, say }}>

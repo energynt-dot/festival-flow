@@ -5,7 +5,7 @@ import { CHECK_INS_END, isLive, makeCheckIn } from './lib/checkins';
 import { type Leg, type Stop, pickKey, planLegs, resolvePicks } from './lib/clash';
 import { pinKey } from './lib/camps';
 import { type RouteAt, makeRouter, stepsAreMapped } from './lib/graph';
-import { decodeShared, encodeBookings, freeColour, MAX_MEMBERS, mergeCrew } from './lib/share';
+import { tellApart, canShare, decodeShared, encodeBookings, freeColour, MAX_MEMBERS, mergeCrew } from './lib/share';
 import type { Shared } from './lib/share';
 import { type Mail, newSeal, openMine, sealFor } from './lib/seal';
 import { type LiveStatus, goLive, newKey, openRoom, readRecord, send, writeGoodbye, writeRecord } from './lib/live';
@@ -57,9 +57,10 @@ export function useAppData(data: FestivalData) {
   const now = useNow();
   const stored = useLiveQuery(async () => {
     const settings = (await db.settings.get('me'))!;
+    const lobby = settings.lobbyId ? await db.lobbies.get(settings.lobbyId) : undefined;
     return {
       settings,
-      lobby: settings.lobbyId ? ((await db.lobbies.get(settings.lobbyId)) ?? null) : null,
+      lobby: lobby ? { ...lobby, members: tellApart(lobby.members) } : null,
       checkIns: await db.checkIns.where('lobbyId').equals(settings.lobbyId ?? '').toArray(),
       pins: await db.pins.filter((p) => !p.by || (p.lobbyId === settings.lobbyId && !settings.hiddenPins?.includes(pinKey(p)))).toArray(),
       bookings: await db.bookings.toArray(),
@@ -101,14 +102,22 @@ const changeMe = (s: Mine, change: (me: CrewMember) => void) =>
 /** Empty: live updates are not set up, and crews share by code only. */
 export const LIVE_URL = __PREVIEW__ ? '' : (import.meta.env.VITE_LIVE_URL ?? '').replace(/\/+$/, '');
 
+export const SAMPLE = 'sample';
+
 type Mine = { lobby: CrewLobby; settings: Settings };
 
-export const togglePick = (s: Mine, pick: Pick) =>
-  changeMe(s, (me) => {
+/** Adds a pick, or takes it out. Says so if there are more than a crew's phones can be sent. */
+export async function togglePick(s: Mine & { say?: (message: string) => void }, pick: Pick) {
+  let full = false;
+  await changeMe(s, (me) => {
     const key = pickKey(pick);
     const without = me.picks.filter((p) => pickKey(p) !== key);
-    me.picks = without.length < me.picks.length ? without : [...me.picks, pick];
+    const picks = without.length < me.picks.length ? without : [...me.picks, pick];
+    full = picks.length > me.picks.length && !canShare(s.lobby, { ...me, picks });
+    if (!full) me.picks = picks;
   });
+  if (full) s.say?.('You have as many picks as the app can share. Take one out first.');
+}
 
 /** Saves bookings from a link. Opening the same link again keeps the day you chose and who you share with, and someone else's never replaces your own. */
 export const saveBookings = (bookings: Booking[]) =>
@@ -152,7 +161,9 @@ export async function enterLobby(settings: Settings, theirs: CrewLobby, myName: 
   const mine = await db.lobbies.get(theirs.id);
   const others = theirs.members.filter((m) => m.id !== settings.memberId);
   const lobby = mine ? mergeCrew(mine, theirs, settings.memberId) : { ...theirs, members: others };
-  const before = [previous, mine].flatMap((l) => l?.members ?? []).find((m) => m.id === settings.memberId);
+  // Also finds the picks of someone who left a crew first. The sample crew's picks are made up, so they stay there.
+  const before = [previous, ...(await db.lobbies.toArray())].flatMap((l) => (l && l.id !== SAMPLE ? l.members : []))
+    .filter((m) => m.id === settings.memberId).sort((a, b) => b.updatedAt - a.updatedAt)[0];
   const me: CrewMember = { id: settings.memberId, name: myName, colour: freeColour(others), picks: before?.picks ?? [], updatedAt: Date.now() };
   const members = [me, ...lobby.members.filter((m) => m.id !== me.id)];
   await db.transaction('rw', db.lobbies, db.settings, db.pins, db.bookings, async () => {

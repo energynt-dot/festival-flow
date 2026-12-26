@@ -12,7 +12,9 @@ import { MIN } from './time';
 const EPOCH = Date.parse('2026-12-01T00:00:00+10:00');
 const VERSION = 2;
 export const MAX_MEMBERS = 20;
-const MAX = { members: MAX_MEMBERS, picks: 80, name: 24, title: 80, bookings: 20, code: 12_000 };
+const MAX = { members: MAX_MEMBERS, picks: 200, name: 24, title: 80, bookings: 20, code: 40_000 };
+/** The most one person's own code can be, so it fits in their live record and phones on an older version can read it. */
+const MAX_OWN = 12_000;
 
 const mins = (ms: number) => Math.round((ms - EPOCH) / MIN);
 const fromMins = (m: number) => EPOCH + m * MIN;
@@ -54,10 +56,13 @@ export const encodeBookings = (bookings: Booking[], from?: string) =>
 
 /** Whether the bookings this phone sends still leave room in its live record for its picks. */
 export const fitsLive = (bookings: Booking[]) =>
-  bookings.reduce((size, b) => size + (b.to ?? []).reduce((n, id) => n + encodeBookings([forPerson(b, id)]).length * 1.8, 0), 0) < 8_500; // locking and packing again add about 80%
+  bookings.reduce((size, b) => size + (b.to ?? []).reduce((n, id) => n + encodeBookings([forPerson(b, id)]).length * 1.8, 0), 0) < 8_500; // locking and packing again add about 80%, and 200 picks need about 1,500
 
-/** Longer codes are refused by whoever reads them. */
-export const isReadable = (code: string) => code.length <= MAX.code;
+export const isReadable = (code: string) => code.length <= MAX_OWN;
+
+/** Whether someone's picks can still reach the rest of their crew. */
+export const canShare = (lobby: CrewLobby, me: CrewMember) =>
+  me.picks.length <= MAX.picks && isReadable(encodeCrew({ ...lobby, members: [me] }, [], 0));
 
 export type Shared = { type: 'crew'; lobby: CrewLobby; checkIns: CrewCheckIn[]; mail?: Mail } | { type: 'pin'; pin: Pin } | { type: 'bookings'; bookings: Booking[] };
 
@@ -164,6 +169,16 @@ export function mergeCrew(mine: CrewLobby, theirs: CrewLobby, myId: string): Cre
 export function freeColour(members: CrewMember[]) {
   const used = (c: number) => members.filter((m) => m.colour === c).length;
   return [0, 1, 2, 3, 4, 5, 6, 7].reduce((a, b) => (used(b) < used(a) ? b : a), 0);
+}
+
+/** Two people who joined from the same code can pick the same colour. Whoever's id sorts first keeps it, so every phone agrees. */
+export function tellApart(members: CrewMember[]): CrewMember[] {
+  const seen: CrewMember[] = [];
+  for (const m of [...members].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    const taken = seen.some((s) => s.colour === m.colour);
+    seen.push(taken ? { ...m, colour: freeColour([...members, ...seen]) } : m);
+  }
+  return members.map((m) => seen.find((s) => s.id === m.id)!);
 }
 
 export function nearestNode(at: Pin['at'], data: FestivalData) {

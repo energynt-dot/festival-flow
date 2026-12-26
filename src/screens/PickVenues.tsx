@@ -69,7 +69,7 @@ const Row = memo(function Row({ e, venue, time, picked, going, note, level, onTo
 
 export function PickVenues() {
   const app = useApp();
-  const { data, day, setDay, plans, me, venues, routeAt, settings, now, lobby } = app;
+  const { data, day, setDay, plans, me, venues, routeAt, settings, now, lobby, say } = app;
   const [kind, setKind] = useState<Kind | 'all'>('all');
   const [cost, setCost] = useState<CostFilter>('any');
   const [venueId, setVenueId] = useState('');
@@ -98,11 +98,15 @@ export function PickVenues() {
   const past = all.filter((x) => x.end <= now);
   const shown = earlier ? all : all.filter((x) => x.end > now);
   const list = shown.length || !past.length ? shown : all; // a day that is over still shows its sessions
-  const hours = Map.groupBy(list, (x) => Math.floor(x.start / 36e5) * 36e5);
+  const hours = new Map<number, typeof list>(); // Map.groupBy would leave out phones from before 2024
+  for (const x of list) {
+    const hour = Math.floor(x.start / 36e5) * 36e5;
+    hours.set(hour, [...(hours.get(hour) ?? []), x]);
+  }
   const elsewhere = filtering ? data.days.filter((d) => d !== day && found.get(d)!.length) : [];
   const noProgramme = !data.events.some((e) => festivalDay(Date.parse(e.start)) === day);
   const note = data.dayNotes[day];
-  const toggle = useMemo(() => (id: string) => void togglePick({ lobby, settings }, { eventId: id }), [lobby.id, settings.memberId]);
+  const toggle = useMemo(() => (id: string) => void togglePick({ lobby, settings, say }, { eventId: id }), [lobby.id, settings.memberId, say]);
   const swims = kind === 'lake' || venueId === 'lake' ? data.extras : [];
   const street = !filtering || kind === 'arts' ? data.untimed.filter((u) => u.day === day) : [];
 

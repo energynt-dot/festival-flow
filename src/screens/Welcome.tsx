@@ -1,23 +1,37 @@
 import { useState } from 'react';
+import { BookingLine, OpenTickets } from '../components/Bookings';
 import { ProfileFields } from '../components/ProfileFields';
 import { db } from '../db';
+import { placeFor, upcoming } from '../lib/bookings';
 import { demoCrew } from '../lib/demo';
 import { newKey } from '../lib/live';
 import { type Profile, freshProfile, joinName } from '../lib/profile';
 import { newId } from '../lib/share';
-import { LIVE_URL, enterLobby, saveSettings } from '../state';
-import type { FestivalData, Settings } from '../types';
+import { LIVE_URL, SAMPLE, enterLobby, saveSettings } from '../state';
+import type { Booking, Event, FestivalData, Settings, Venue } from '../types';
 
-export function Welcome({ data, settings, onScan }: { data: FestivalData; settings: Settings; onScan: () => void }) {
+interface Props { data: FestivalData; settings: Settings; bookings: Booking[]; events: Map<string, Event>; venues: Map<string, Venue>; now: number; onScan: () => void }
+
+export function Welcome({ data, settings, bookings, events, venues, now, onScan }: Props) {
+  const booked = upcoming(bookings, now);
   const [profile, setProfile] = useState<Profile>(freshProfile);
   const [crew, setCrew] = useState('');
   const start = () => enterLobby(settings, { id: newId(), name: crew.trim(), members: [], ...(LIVE_URL && { key: newKey() }) }, joinName(profile), null);
   const sample = async () => {
     await db.lobbies.put(demoCrew(data, settings.memberId, Date.now()));
-    await saveSettings({ lobbyId: 'sample' });
+    await saveSettings({ lobbyId: SAMPLE });
   };
   return (
     <main className="min-h-dvh bg-band text-on-band">
+      {booked.length > 0 && (
+        <section className="bg-bg px-5 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))] text-ink">
+          <div className="mx-auto max-w-5xl">
+            <h2 className="text-2xl">Your bookings</h2>
+            <ul>{booked.map((b) => <li key={b.id} className="space-y-2 border-b border-line py-3"><BookingLine b={b} place={placeFor(b, events, venues)} /><OpenTickets b={b} /></li>)}</ul>
+            <p className="pt-3 text-soft">Start or join a crew to change or share these. Your picks are saved too, and come with you.</p>
+          </div>
+        </section>
+      )}
       <div className="mx-auto grid max-w-5xl gap-8 px-5 pb-10 pt-[max(3rem,env(safe-area-inset-top))] md:grid-cols-2 md:items-center md:pt-20">
         <div>
           <h1 className="text-[clamp(2.75rem,13vw,5rem)] leading-[0.98]">Feeling I might…</h1>

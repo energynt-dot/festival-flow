@@ -9,7 +9,7 @@ import { CHECK_INS_END } from '../lib/checkins';
 import { type Profile, face, joinName, randomAvatar, splitName } from '../lib/profile';
 import { encodeCrew } from '../lib/share';
 import { clock, dayStart, festivalDay } from '../lib/time';
-import { LIVE_URL, checkIn, checkOut, onDay, rename, turnOnLive, useApp } from '../state';
+import { LIVE_URL, SAMPLE, checkIn, checkOut, onDay, rename, turnOnLive, useApp } from '../state';
 
 const HOUR_PX = 58;
 
@@ -137,7 +137,7 @@ function CheckIns() {
 function LiveUpdates({ onShare }: { onShare: () => void }) {
   const app = useApp();
   const { live, lobby, now } = app;
-  if (!LIVE_URL || lobby.id === 'sample' || now >= CHECK_INS_END) return null;
+  if (!LIVE_URL || lobby.id === SAMPLE || now >= CHECK_INS_END) return null;
   return (
     <section className="space-y-3">
       <h2 className="text-2xl">Live updates</h2>
