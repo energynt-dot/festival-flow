@@ -26,6 +26,10 @@ export function DaySelect({ id, value, onChange }: { id: string; value: string |
   );
 }
 
+/** The way to the QR code at the gate, so it stands out. */
+const OpenTickets = ({ b }: { b: Booking }) =>
+  b.link ? <a className="btn btn-main w-full" href={b.link} target="_blank" rel="noopener noreferrer">{isEmail(b) ? 'Open booking email' : 'Open tickets and QR code'}</a> : null;
+
 /** Leaves out a place that the title already names. */
 const where = (b: Booking, place: string) => (b.title.includes(place) ? b.title : `${b.title}, ${place}`);
 
@@ -216,14 +220,17 @@ export function NextBooking() {
   if (!next) return null;
   const more = list.length - 1;
   return (
-    <button className="flex min-h-14 w-full items-center gap-3 rounded-lg bg-panel px-3 py-2 text-left" onClick={() => document.getElementById('bookings')?.scrollIntoView({ behavior: 'smooth' })}>
+    <div className="space-y-2 rounded-lg bg-panel p-2">
+    <button className="flex min-h-14 w-full items-center gap-3 px-1 text-left" onClick={() => document.getElementById('bookings')?.scrollIntoView({ behavior: 'smooth' })}>
       <span className="text-brand"><KindIcon kind={sessionFor(next, events)?.kind ?? 'lake'} size={28} /></span>
       <span className="min-w-0 grow"><b className="block">{next.day ? `${dayName(next.day)}, ` : ''}{hours(next)}</b>{next.title}, {next.tickets}{more > 0 && `. ${more} more ${more === 1 ? 'booking' : 'bookings'}`}</span>
     </button>
+    <OpenTickets b={next} />
+    </div>
   );
 }
 
-export function Bookings() {
+export function Bookings({ onPaste }: { onPaste: () => void }) {
   const { bookings, events, venues, now } = useApp();
   const [open, setOpen] = useState<Booking | null>(null);
   const [asking, setAsking] = useState<Booking | null>(null);
@@ -239,21 +246,22 @@ export function Bookings() {
             {list.map((b) => (
               <li key={b.id} className="space-y-2 border-t border-line py-3">
                 <BookingLine b={b} place={placeFor(b, events, venues)} />
+                <OpenTickets b={b} />
                 <div className="flex gap-2">
                   {b.day && <button className="btn grow" onClick={() => addToCalendar(b, placeFor(b, events, venues))}>Remind me</button>}
                   {!b.by && <button className={`btn grow ${b.day ? '' : 'btn-main'}`} onClick={() => setOpen(b)}>{b.day ? 'Change' : 'Choose the day'}</button>}
                 </div>
-                {b.link && <a className="btn w-full" href={b.link} target="_blank" rel="noopener noreferrer">{isEmail(b) ? 'Open booking email' : 'Open tickets'}</a>}
                 <SharedWith b={b} />
                 <PickButton b={b} onAsk={() => setAsking(b)} />
               </li>
             ))}
           </ul>
           {mine.length > 0 && <button className="btn w-full" onClick={() => setSharing(true)}>Share with someone</button>}
-          <p className="text-[15px] text-soft">“Remind me” adds it to your phone’s calendar, which can alert you when this app is closed. This list isn’t your ticket. Opening tickets needs internet, so save them on your phone before you go.</p>
+          <p className="text-[15px] text-soft">“Remind me” adds it to your phone’s calendar, which can alert you when this app is closed. Opening tickets needs internet.</p>
         </>
       ) : <p className="text-soft">Swims and workshops you’ve booked. They stay on this phone, and nobody sees them unless you share them.</p>}
       <button className="btn w-full" onClick={() => setOpen({ id: newId(), title: 'Swim at Lake Gkula', tickets: '', day: null, start: '', end: '' })}>Add a swim</button>
+      <button className="btn w-full" onClick={onPaste}>Paste bookings</button>
       {asking && <AddToPicks b={asking} onClose={() => setAsking(null)} />}
       {sharing && <ShareBookings list={mine} onClose={() => setSharing(false)} />}
       {open && <EditBooking booking={open} onClose={() => setOpen(null)} />}

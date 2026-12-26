@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { DayPlan, LegNote, isClash } from '../components/DayPlan';
+import { Version } from '../components/Version';
 import { Bookings, NextBooking } from '../components/Bookings';
 import { ProfileFields } from '../components/ProfileFields';
 import { ShareCode } from '../components/ShareCode';
@@ -156,7 +157,7 @@ function LiveUpdates({ onShare }: { onShare: () => void }) {
   );
 }
 
-export function Lobby({ onScan, onPick }: { onScan: () => void; onPick: () => void }) {
+export function Lobby({ onScan, onPaste, onPick }: { onScan: () => void; onPaste: () => void; onPick: () => void }) {
   const { plans, me, day, lobby, checkIns, now, live } = useApp();
   const [sharing, setSharing] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -182,7 +183,7 @@ export function Lobby({ onScan, onPick }: { onScan: () => void; onPick: () => vo
         <button className="btn btn-main w-full" onClick={onPick}>Pick where you’ll be</button>
       </section>
       <div className="space-y-8">
-        <Bookings />
+        <Bookings onPaste={onPaste} />
         <LiveUpdates onShare={() => setSharing(true)} />
         <section className="space-y-3">
           <h2 className="text-2xl">{live ? 'Add people, or swap with no internet' : 'Swap plans'}</h2>
@@ -193,6 +194,7 @@ export function Lobby({ onScan, onPick }: { onScan: () => void; onPick: () => vo
           </div>
         </section>
         <CheckIns />
+        <Version />
       </div>
       {sharing && (
         <Sheet title={`Join ${lobby.name}`} onClose={() => setSharing(false)}>

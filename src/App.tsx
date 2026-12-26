@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { UpdateBar } from './components/Version';
 import { BookingLine, BookingReminder, DaySelect } from './components/Bookings';
 import { ReadCode } from './components/ReadCode';
 import { ProfileFields } from './components/ProfileFields';
@@ -6,7 +7,7 @@ import { Icon } from './components/icons';
 import { Sheet } from './components/ui';
 import { db } from './db';
 import { type Profile, freshProfile, joinName, randomAvatar, splitName } from './lib/profile';
-import { type Shared, decodeShared } from './lib/share';
+import { type Shared, decodeShared, encodeBookings } from './lib/share';
 import { festivalDay, isDark } from './lib/time';
 import { Flow } from './screens/Flow';
 import { Food } from './screens/Food';
@@ -66,6 +67,16 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
     setProfile(before ? { ...before, avatar: before.avatar ?? randomAvatar() } : freshProfile());
     setJoining(s);
   }, [lobby, settings, live, say]);
+
+  // Links can open in a different browser from the one the app was installed with, and each keeps its own data.
+  // Pasting works whichever that is. The box to paste into opens when the phone won't share what was copied.
+  const paste = async () => {
+    try {
+      void receive(decodeShared(await navigator.clipboard.readText(), Date.now()));
+    } catch {
+      setOpen('scan');
+    }
+  };
 
   // Opening a shared link lands here. The code is then removed from the address bar.
   const ready = Boolean(app);
@@ -136,6 +147,12 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
             ))}
             <p className="text-soft">They stay on this phone. Nobody sees them unless you share them.</p>
             <button className="btn btn-main w-full">Save to this phone</button>
+            {!__PREVIEW__ && !matchMedia('(display-mode: standalone)').matches && (
+              <div className="space-y-2 border-t border-line pt-4">
+                <p><b>Do you open the app from an icon?</b> This page is a browser, and the two may not share bookings. Copy them, open the app, and tap “Paste bookings” in the Lobby.</p>
+                <button type="button" className="btn w-full" onClick={() => navigator.clipboard.writeText(encodeBookings(booked, booked[0]?.from)).then(() => say('Copied. Now open the app and tap Paste bookings.'), () => say('Copying was blocked.'))}>Copy for the app</button>
+              </div>
+            )}
           </form>
         </Sheet>
       )}
@@ -143,10 +160,11 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
     </>
   );
 
-  if (!lobby || !me) return <><Welcome data={data} settings={app.settings} onScan={() => setOpen('scan')} />{sheets}</>;
+  if (!lobby || !me) return <><UpdateBar /><Welcome data={data} settings={app.settings} onScan={() => setOpen('scan')} />{sheets}</>;
 
   return (
     <AppContext value={{ ...app, live, lobby, me, day, setDay, say }}>
+      <UpdateBar />
       <header className="border-b-2 border-line bg-band pt-[env(safe-area-inset-top)] text-on-band">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <div className="min-w-0 grow">
@@ -162,7 +180,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
         </p>
       <BookingReminder />
       <main className="mx-auto max-w-6xl px-4 pb-32 pt-4">
-        {tab === 'lobby' && <Lobby onScan={() => setOpen('scan')} onPick={() => setTab('pick')} />}
+        {tab === 'lobby' && <Lobby onScan={() => setOpen('scan')} onPaste={paste} onPick={() => setTab('pick')} />}
         {tab === 'pick' && <PickVenues />}
         {tab === 'map' && <Flow />}
         {tab === 'food' && <Food />}

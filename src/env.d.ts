@@ -3,3 +3,5 @@ interface ImportMetaEnv {
   readonly VITE_LIVE_URL?: string;
 }
 declare const __PREVIEW__: boolean;
+/** When this version was built, as an ISO time. */
+declare const __BUILD__: string;

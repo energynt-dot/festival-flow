@@ -6,19 +6,27 @@ import { defineConfig } from 'vitest/config';
 
 // `--mode preview` makes one self-contained HTML file with no service worker, for a quick look.
 // The normal build is the installable, offline app. Relative `base` lets it run from any folder.
+// Each build names itself, and puts the same name on the website for phones to compare with.
+const BUILD = new Date().toISOString();
+
 export default defineConfig(({ mode }) => ({
   base: './',
-  build: { outDir: mode === 'preview' ? 'dist-preview' : 'dist' },
-  define: { __PREVIEW__: JSON.stringify(mode === 'preview') },
+  build: {
+    outDir: mode === 'preview' ? 'dist-preview' : 'dist',
+    // The programme and map get a file of their own, so an update to the app alone is a small download.
+    ...(mode !== 'preview' && { rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'festival', test: /src[\\/]data[\\/]/ }] } } } }),
+  },
+  define: { __PREVIEW__: JSON.stringify(mode === 'preview'), __BUILD__: JSON.stringify(BUILD) },
   plugins: [
     react(),
     tailwindcss(),
+    { name: 'version', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ build: BUILD }) }); } },
     mode === 'preview'
       ? viteSingleFile()
       : VitePWA({
           registerType: 'autoUpdate',
           includeAssets: ['icon.svg', 'apple-touch-icon.png'],
-          workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,webmanifest}'] },
+          workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,webmanifest}'], globIgnores: ['version.json'] },
           manifest: {
             name: 'Feeling I Might…',
             short_name: 'I Might…',
