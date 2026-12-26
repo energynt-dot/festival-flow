@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import type { Leg, Stop } from '../lib/clash';
 import { MIN, clock } from '../lib/time';
 import { useApp } from '../state';
 import { Icon } from './icons';
+import { SessionSheet } from './SessionSheet';
 
 const mins = (n: number) => (n < 90 ? `${Math.round(n)} min` : `${Math.floor(n / 60)} h${n % 60 ? ` ${Math.round(n % 60)} min` : ''}`);
 
@@ -32,26 +34,31 @@ export function LegNote({ leg }: { leg: Leg }) {
 /** A day as numbered stops with the walk between each. */
 export function DayPlan({ stops, legs, colour, onRemove }: { stops: Stop[]; legs: Leg[]; colour: number; onRemove?: (s: Stop) => void }) {
   const { venues } = useApp();
+  const [openId, setOpenId] = useState<string | null>(null);
   return (
-    <ol className="space-y-1">
-      {stops.map((s, i) => {
-        const leg = legs.find((l) => l.to.key === s.key);
-        return (
-          <li key={s.key} className="space-y-1">
-            {leg && <LegNote leg={leg} />}
-            <div className="flex items-center gap-3 rounded-lg bg-panel px-3 py-2">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full font-bold" style={leg && isClash(leg) ? { background: 'var(--warn)', color: 'var(--on-warn)' } : { background: `var(--m${colour})`, color: 'var(--on-m)' }}>{i + 1}</span>
-              <div className="min-w-0 grow leading-snug">
-                <p className="font-semibold">{venues.get(s.venueId)!.name}</p>
-                <p className="text-[15px] text-soft">{s.dropIn && 'Drop in, '}{clock(s.start)} to {clock(s.end)}, {s.title}</p>
+    <>
+      <ol className="space-y-1">
+        {stops.map((s, i) => {
+          const leg = legs.find((l) => l.to.key === s.key);
+          return (
+            <li key={s.key} className="space-y-1">
+              {leg && <LegNote leg={leg} />}
+              <div className="flex items-center gap-3 rounded-lg bg-panel px-3 py-2">
+                <span className="grid size-7 shrink-0 place-items-center rounded-full font-bold" style={leg && isClash(leg) ? { background: 'var(--warn)', color: 'var(--on-warn)' } : { background: `var(--m${colour})`, color: 'var(--on-m)' }}>{i + 1}</span>
+                <div className="min-w-0 grow leading-snug">
+                  <p className="font-semibold">{venues.get(s.venueId)!.name}</p>
+                  <p className="text-[15px] text-soft">{s.dropIn && 'Drop in, '}{clock(s.start)} to {clock(s.end)}{!s.eventId && `, ${s.title}`}</p>
+                  {s.eventId && <button className="min-h-11 text-left text-[15px] underline decoration-soft decoration-1 underline-offset-4" aria-haspopup="dialog" onClick={() => setOpenId(s.eventId!)}>{s.title}</button>}
+                </div>
+                {onRemove && (
+                  <button className="grid size-11 shrink-0 place-items-center" aria-label={`Remove ${s.title}`} onClick={() => onRemove(s)}><Icon name="close" size={18} /></button>
+                )}
               </div>
-              {onRemove && (
-                <button className="grid size-11 shrink-0 place-items-center" aria-label={`Remove ${s.title}`} onClick={() => onRemove(s)}><Icon name="close" size={18} /></button>
-              )}
-            </div>
-          </li>
-        );
-      })}
-    </ol>
+            </li>
+          );
+        })}
+      </ol>
+      {openId && <SessionSheet id={openId} onClose={() => setOpenId(null)} />}
+    </>
   );
 }

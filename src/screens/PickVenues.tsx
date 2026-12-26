@@ -1,9 +1,10 @@
 import { memo, useDeferredValue, useMemo, useState } from 'react';
 import { DayPlan, legText } from '../components/DayPlan';
 import { KIND_NAME, KindIcon } from '../components/icons';
+import { ActSheet, BookLink, SessionSheet } from '../components/SessionSheet';
 import { DayTabs, Dot, Sheet, VenueSelect } from '../components/ui';
 import { type Stop, fitCandidate } from '../lib/clash';
-import { BOOKING, costText, matches } from '../lib/programme';
+import { BOOKING, costText, eventTags, matches } from '../lib/programme';
 import { face, splitName } from '../lib/profile';
 import type { CostFilter } from '../lib/programme';
 import { MIN, atTime, clock, dayLabel, festivalDay } from '../lib/time';
@@ -41,23 +42,21 @@ function OwnPlan({ onClose }: { onClose: () => void }) {
   );
 }
 
-const BookLink = ({ to, children }: { to: string; children: string }) => (
-  <a href={to} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">{children} (needs internet)</a>
-);
-
-interface RowProps { e: Event; venue: string; time: string; picked: boolean; going: CrewMember[]; note: string; level: 'bad' | 'tight' | 'ok'; onToggle: (id: string) => void }
+interface RowProps { e: Event; venue: string; time: string; picked: boolean; going: CrewMember[]; note: string; level: 'bad' | 'tight' | 'ok'; onToggle: (id: string) => void; onOpen: (id: string) => void }
 
 // There are about 270 sessions a day, so a row redraws only when something in it changes.
-const Row = memo(function Row({ e, venue, time, picked, going, note, level, onToggle }: RowProps) {
-  const tags = [e.workshop && 'Workshop', e.ages, e.bookOnline && 'Book online', e.seasonCampersOnly && 'Season campers only', e.dropIn && 'Drop in any time'].filter(Boolean);
+const Row = memo(function Row({ e, venue, time, picked, going, note, level, onToggle, onOpen }: RowProps) {
+  const tags = eventTags(e);
   return (
     <li className="flex items-center gap-3 border-b border-line py-3 [contain-intrinsic-size:auto_110px] [content-visibility:auto]">
       <KindIcon kind={e.kind} />
       <div className="min-w-0 grow leading-snug">
-        <p className="text-[17px] font-bold">{e.title}</p>
-        {e.with && <p className="text-[15px]">{e.with}</p>}
-        <p>{venue}, {time}</p>
-        <p className="mt-0.5 text-[15px]"><b>{costText(e)}</b>{tags.length > 0 && `. ${tags.join('. ')}`}</p>
+        <button className="block min-h-11 w-full text-left" aria-haspopup="dialog" onClick={() => onOpen(e.id)}>
+          <span className="block text-[17px] font-bold underline decoration-soft decoration-1 underline-offset-4">{e.title}</span>
+          {e.with && <span className="block text-[15px]">{e.with}</span>}
+          <span className="block">{venue}, {time}</span>
+          <span className="mt-0.5 block text-[15px]"><b>{costText(e)}</b>{tags.length > 0 && `. ${tags.join('. ')}`}</span>
+        </button>
         {e.bookOnline && <BookLink to={BOOKING.workshops}>Check places and book</BookLink>}
         {e.note && <p className="text-[15px] text-soft">{e.note}</p>}
         {note && <p className={`mt-1 text-[15px] ${level === 'bad' ? 'inline-block rounded bg-warn px-1.5 py-0.5 font-medium text-on-warn' : level === 'tight' ? 'font-semibold' : 'text-soft'}`}>{note}</p>}
@@ -66,7 +65,7 @@ const Row = memo(function Row({ e, venue, time, picked, going, note, level, onTo
       <button aria-pressed={picked} aria-label={`${picked ? 'Picked' : 'Pick'} ${e.title}`} onClick={() => onToggle(e.id)} className={`btn min-w-20 shrink-0 px-3 ${picked ? 'btn-main' : ''}`}>{picked ? 'Picked' : 'Pick'}</button>
     </li>
   );
-}, (a, b) => a.e === b.e && a.picked === b.picked && a.note === b.note && a.level === b.level && a.onToggle === b.onToggle && a.going.map((m) => m.id + m.name).join() === b.going.map((m) => m.id + m.name).join());
+}, (a, b) => a.e === b.e && a.picked === b.picked && a.note === b.note && a.level === b.level && a.onToggle === b.onToggle && a.onOpen === b.onOpen && a.going.map((m) => m.id + m.name).join() === b.going.map((m) => m.id + m.name).join());
 
 export function PickVenues() {
   const app = useApp();
@@ -77,6 +76,8 @@ export function PickVenues() {
   const [typed, setTyped] = useState('');
   const [earlier, setEarlier] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [act, setAct] = useState<string | null>(null);
   const search = useDeferredValue(typed);
   const mine = plans.find((p) => p.member.id === me.id)!;
   const today = useMemo(() => onDay(mine, day), [mine, day]);
@@ -129,7 +130,7 @@ export function PickVenues() {
             {data.venues.filter((v) => data.events.some((e) => e.venueId === v.id)).sort((a, b) => a.name.localeCompare(b.name)).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
           </select>
         </div>
-        <p role="status" className="text-soft">{all.length} {all.length === 1 ? 'session' : 'sessions'} on {dayLabel(day).week} {dayLabel(day).date}. “Included” means no price is printed.</p>
+        <p role="status" className="text-soft">{all.length} {all.length === 1 ? 'session' : 'sessions'} on {dayLabel(day).week} {dayLabel(day).date}. “Included” means no price is printed. Tap a title to read about it.</p>
         {elsewhere.length > 0 && (
           <p className="flex flex-wrap items-center gap-1.5">Also on{elsewhere.map((d) => <button key={d} className="min-h-11 rounded-lg bg-panel px-3 font-semibold" onClick={() => setDay(d)}>{dayLabel(d).week} ({found.get(d)!.length})</button>)}</p>
         )}
@@ -161,7 +162,7 @@ export function PickVenues() {
                 return (
                   <Row key={e.id} e={e} venue={venues.get(e.venueId)!.name} time={`${clock(start)} to ${clock(end)}`} picked={mine.stops.some((s) => s.key === e.id)}
                     going={plans.filter((p) => p.stops.some((s) => s.key === e.id)).map((p) => p.member)} note={note}
-                    level={check.fit === 'ok' || check.fit === 'unmapped' ? 'ok' : check.fit === 'tight' ? 'tight' : 'bad'} onToggle={toggle} />
+                    level={check.fit === 'ok' || check.fit === 'unmapped' ? 'ok' : check.fit === 'tight' ? 'tight' : 'bad'} onToggle={toggle} onOpen={setOpenId} />
                 );
               })}
             </ul>
@@ -171,7 +172,14 @@ export function PickVenues() {
         {street.length > 0 && (
           <div className="space-y-2">
             <h2 className="border-b-2 border-ink pb-1 text-xl">On the streets, no set time</h2>
-            {street.map((u) => <p key={u.period}><b>{u.period}:</b> {u.acts.join(', ')}.</p>)}
+            {street.map((u) => (
+              <div key={u.period}>
+                <h3>{u.period}</h3>
+                <ul className="flex flex-wrap gap-x-4">
+                  {u.acts.map((a) => <li key={a}><button className="min-h-11 text-left underline decoration-soft decoration-1 underline-offset-4" aria-haspopup="dialog" onClick={() => setAct(a)}>{a}</button></li>)}
+                </ul>
+              </div>
+            ))}
           </div>
         )}
       </section>
@@ -184,6 +192,8 @@ export function PickVenues() {
           <button className="btn w-full" onClick={() => setAdding(true)}>Add your own venue and time</button>
         </details>
       </aside>
+      {openId && <SessionSheet id={openId} onClose={() => setOpenId(null)} />}
+      {act && <ActSheet name={act} onClose={() => setAct(null)} />}
       {adding && <OwnPlan onClose={() => setAdding(false)} />}
     </div>
   );

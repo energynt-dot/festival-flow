@@ -202,6 +202,15 @@ export interface Menu {
   sections: { name: string; hours?: string; items: MenuItem[] }[];
 }
 
+/** A short summary, in our own words, of what the printed programme says. */
+export interface About {
+  /** Who it describes, when that is a performer and not the session itself. */
+  name?: string;
+  text: string;
+  /** Page of the programme PDF that has the full description. */
+  page: number;
+}
+
 export interface FestivalData {
   sample: boolean;
   surveyed: boolean;
@@ -219,4 +228,6 @@ export interface FestivalData {
   untimed: { day: string; where: string; period: string; acts: string[] }[];
   /** Things you can pay for that are not sessions, such as lake swims. */
   extras: { title: string; venueId: string; detail: string; hours: string; pricesAud: Record<string, number> }[];
+  /** What each session (by event id) and street act (by name) is about. */
+  descriptions: { source: string; about: Record<string, About>; events: Record<string, number[]>; acts: Record<string, number> };
 }

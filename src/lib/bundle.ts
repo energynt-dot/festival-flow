@@ -1,10 +1,11 @@
+import descriptionsJson from '../data/descriptions.json';
 import mapJson from '../data/map.json';
 import menusJson from '../data/menus.json';
 import programmeJson from '../data/programme.json';
 import type { Area, Event, FestivalData, LonLat, Menu, PathEdge, Shop, Venue } from '../types';
 
 /** Changes whenever any bundled file does, so phones refresh their saved copy. */
-export const DATA_VERSION = `${mapJson.version}.${programmeJson.version}.${menusJson.version}`;
+export const DATA_VERSION = `${mapJson.version}.${programmeJson.version}.${menusJson.version}.${descriptionsJson.version}`;
 
 interface MapFeature {
   geometry: { coordinates: unknown } | null;
@@ -38,5 +39,6 @@ export function readBundle(): FestivalData {
     creeks: layer('creek').map((f) => ({ id: f.properties.id, name: f.properties.name as string, line: f.geometry!.coordinates as LonLat[] })),
     untimed: programmeJson.untimed,
     extras: programmeJson.extras,
+    descriptions: { source: descriptionsJson.source, about: descriptionsJson.about, events: descriptionsJson.events, acts: descriptionsJson.acts },
   };
 }

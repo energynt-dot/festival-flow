@@ -3,7 +3,7 @@ import { readBundle } from '../src/lib/bundle';
 import { planLegs, resolvePicks } from '../src/lib/clash';
 import { demoCrew } from '../src/lib/demo';
 import { makeRouter } from '../src/lib/graph';
-import { type CostFilter, costText, matches } from '../src/lib/programme';
+import { type CostFilter, aboutAct, aboutEvent, costText, matches } from '../src/lib/programme';
 import { festivalDay } from '../src/lib/time';
 import type { Event } from '../src/types';
 
@@ -45,4 +45,31 @@ it('builds a sample crew with a clash in your every day', () => {
   expect(unknown).toBe(0);
   const late = planLegs(stops, 5, routeAt).filter((l) => l.fit === 'late');
   expect(new Set(late.map((l) => festivalDay(l.to.start)))).toEqual(new Set(data.days));
+});
+
+describe('descriptions', () => {
+  const { about, acts, events } = data.descriptions;
+  it('point only at sessions, street acts and text that exist', () => {
+    const ids = new Set(data.events.map((e) => e.id));
+    expect(Object.keys(events).filter((id) => !ids.has(id))).toEqual([]);
+    expect([...Object.values(events).flat(), ...Object.values(acts)].filter((n) => !about[n])).toEqual([]);
+    expect(Object.values(about).filter((a) => !a.text.trim() || !(a.page > 2 && a.page <= 136))).toEqual([]);
+  });
+  it('cover every street act and all but a few sessions', () => {
+    expect(data.untimed.flatMap((u) => u.acts).filter((a) => !aboutAct(data, a).length)).toEqual([]);
+    const missing = data.events.filter((e) => !aboutEvent(data, e.id).length);
+    expect([...new Set(missing.map((e) => e.title))].sort()).toEqual([
+      'All-In Community Jam', 'Chai Chalkboard', 'Circus Workshop Registrations', 'The Words of Uncle Herb Wharton', 'Very Special Guest Dya Singh', 'Winner of ‘The Build’ Talent Quest',
+    ]);
+  });
+  it('put the session before its performers', () => {
+    const e = data.events.find((x) => x.title === 'First Whine of the Day')!;
+    const list = aboutEvent(data, e.id);
+    expect(list[0]!.name).toBeUndefined();
+    expect(list.slice(1).map((a) => a.name)).toContain('Harley Breen');
+  });
+  it('say nothing, without failing, when the programme does', () => {
+    expect(aboutEvent(data, 'nope')).toEqual([]);
+    expect(aboutAct(data, 'nope')).toEqual([]);
+  });
 });

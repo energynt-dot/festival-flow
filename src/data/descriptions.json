@@ -1,0 +1,9727 @@
+{
+"version":1,
+"source":"https://woodfordfolkfestival.com/wp-content/uploads/2026/10/wff-programme-2627.pdf",
+"about":{
+"0":{
+"page":5,
+"text":"Opening ceremony led by the Jinibara community, with song, dance and fire."
+},
+"1":{
+"page":5,
+"text":"New Year's Day closing ceremony, carrying the community's wishes into the new year."
+},
+"2":{
+"page":5,
+"text":"Thousands of people hold candles and share three minutes of silence on New Year's Eve."
+},
+"3":{
+"page":5,
+"text":"Daily workshop where you help the ceremonies team make and carry part of the Renewal closing ceremony."
+},
+"4":{
+"page":5,
+"text":"Learn the Renewal Ceremony songs with choir leader Beat Lehmann, then sing in the ceremony. All levels can join."
+},
+"5":{
+"page":5,
+"text":"Make a traditional-style lantern with guidance. Lantern makers can also join the Renewal Ceremony."
+},
+"7":{
+"name":"Andy Copeman Medicine Man Music feat. Laurel Bay Tree",
+"page":6,
+"text":"Andy Copeman and Laurel Bay Tree have played ceremonial music together for 20 years. Part concert, part meditation."
+},
+"8":{
+"name":"Robin Clayfield and The Sacred Union Labyrinth Ceremonies",
+"page":6,
+"text":"Robin Clayfield's team runs guided ceremonies and music in a labyrinth you can walk, rest and reflect in."
+},
+"9":{
+"name":"Sacred Union Labyrinth Band",
+"page":6,
+"text":"South East Queensland musicians playing strings, percussion, didgeridoo and voice to accompany the labyrinth ceremonies."
+},
+"10":{
+"page":6,
+"text":"Labyrinth ceremony for the start of the festival, about gratitude and setting your intentions."
+},
+"11":{
+"page":6,
+"text":"Candlelit labyrinth ceremony about love and connection with yourself, friends and partners."
+},
+"12":{
+"page":6,
+"text":"Closing labyrinth ceremony for gathering up what the festival gave you before heading into 2027."
+},
+"13":{
+"page":6,
+"text":"Parvyn and a fellow musician play sitar, ragas and folk tunes in a meditative setting."
+},
+"14":{
+"page":6,
+"text":"Solo set by Keyna Wilkins mixing her own pieces with improvisation and loops, inspired by human rights and astronomy."
+},
+"15":{
+"name":"Tenzin Choegyal",
+"page":6,
+"text":"Tibetan-Australian composer and musician with a nomadic family background and three decades of cross-genre work, including with Laurie Anderson."
+},
+"16":{
+"page":7,
+"text":"Tibetan meditation led by Geshe la, covering awareness of thoughts, mantra and breath."
+},
+"17":{
+"page":7,
+"text":"Watch the Monks of Tibet build a sacred sand mandala grain by grain. It is ceremonially dissolved on the last day."
+},
+"18":{
+"page":7,
+"text":"Sunset music and prayer for world peace with the Monks of Tibet, then a walk around the Hilltop Prayer Wheel."
+},
+"19":{
+"page":7,
+"text":"Slide guitar and tabla at sunset on the last evening of the year. A Woodford tradition of over 20 years."
+},
+"20":{
+"page":7,
+"text":"Greet the first sunrise of the new year on Hilltop with chanting from the Monks of Tibet and guest musicians."
+},
+"21":{
+"name":"Monks of Tibet",
+"page":7,
+"text":"Tibetan Buddhist monks who chant, pray and make a sand mandala each year at Woodford."
+},
+"22":{
+"page":7,
+"text":"Candle lighting by the Pond with music by Tenzin Choegyal and chanting monks, inspired by Tibetan butter lamps."
+},
+"23":{
+"page":7,
+"text":"The finished sand mandala is taken apart with chanting, and its coloured sand is poured into the Pond."
+},
+"25":{
+"name":"Noriko Tadano",
+"page":8,
+"text":"Shamisen virtuoso and traditional Japanese singer, named Australian Folk Musician of the Year in 2025."
+},
+"26":{
+"name":"Chris Stout & Catriona McKay",
+"page":9,
+"text":"Scottish duo of 30 years who take traditional instruments somewhere contemporary, inspired by Shetland and Dundee."
+},
+"27":{
+"name":"Chloe Matharu",
+"page":9,
+"text":"Scottish Indian singer, harpist and harmonium player. Her songs draw on her years as a Merchant Navy officer."
+},
+"28":{
+"name":"Stardust Songwriters",
+"page":10,
+"text":"A song circle where songwriters share songs and the craft behind them."
+},
+"29":{
+"name":"Tulua",
+"page":10,
+"text":"Irish four-piece mixing traditional roots with contemporary songs about love, life and place."
+},
+"30":{
+"name":"Maggie Carty",
+"page":10,
+"text":"Irish-raised Melbourne banjo player and singer with a full band. Her debut album is about emigration and identity."
+},
+"31":{
+"name":"Joyce Prescher",
+"page":10,
+"text":"Dutch-born Melbourne songwriter with slow, poetic songs about love, loss and belonging."
+},
+"32":{
+"name":"A.C Saunders",
+"page":10,
+"text":"Guitarist, storyteller and songwriter who has toured nationally with Willie Watson."
+},
+"33":{
+"name":"CHUTNEY",
+"page":10,
+"text":"Seven-piece klezmer folk fusion band playing originals and fresh versions of Eastern European and Middle Eastern dance tunes."
+},
+"34":{
+"name":"Kate Burke",
+"page":11,
+"text":"Folk and country singer and multi-instrumentalist with four Golden Guitar nominations and a new solo album."
+},
+"35":{
+"page":11,
+"text":"A different artist each night with longer stories and songs that rarely make their usual set. Alcohol-free venue."
+},
+"36":{
+"name":"The East Pointers",
+"page":11,
+"text":"Canadian East Coast band with big singalongs and fast tune sets, playing songs of heartbreak and celebration."
+},
+"37":{
+"name":"The Maes",
+"page":12,
+"text":"Sisters Maggie and Elsie Rigby play modern folk with close harmonies, guitar, mandolin, fiddle and banjo."
+},
+"38":{
+"name":"Tenzin Kunsang",
+"page":12,
+"text":"Tibetan singer, dancer and multi-instrumentalist based in Japan, where he runs a Tibetan music school in Tokyo."
+},
+"39":{
+"name":"Jeunae Elita",
+"page":12,
+"text":"Singer and multi-instrumentalist blending medieval modes, laments and slow, heavy hymns."
+},
+"40":{
+"name":"Keyna Wilkins",
+"page":12,
+"text":"Composer and musician across classical, jazz, flamenco and improvisation, using loop pedals and projected visuals."
+},
+"41":{
+"name":"Olivia Rosebery",
+"page":12,
+"text":"Acoustic singer-songwriter whose songs are inspired by forests, rivers, oceans and mountains."
+},
+"42":{
+"name":"Alice Hurwood",
+"page":12,
+"text":"Folk-pop singer and cellist who layers her cello with a loop pedal. Based in Europe."
+},
+"43":{
+"name":"Parvyn",
+"page":12,
+"text":"Former Bombay Royale singer mixing pop with Indian raga, soul and jazz."
+},
+"44":{
+"name":"Tennyson King",
+"page":12,
+"text":"Canadian folk artist blending indie folk with Chinese sounds, on guitar, zhongruan and kick drum, in English and Chinese."
+},
+"45":{
+"name":"Duo Ruut",
+"page":13,
+"text":"Two Estonian women with two voices and one shared zither. Minimal, inventive folk that has toured over 20 countries."
+},
+"46":{
+"name":"Emmy Ryan & The Hard Times",
+"page":14,
+"text":"Award-winning songwriter and band with songs about love, loss, belonging and land."
+},
+"47":{
+"name":"Rupert Bullard",
+"page":14,
+"text":"Tasmanian folk singer, 19, who has won emerging artist awards at Port Fairy and from Folk Alliance Australia."
+},
+"48":{
+"name":"Pirritu",
+"page":14,
+"text":"Ngiyampaa songman with gentle songs about his journey back to land, language and family."
+},
+"49":{
+"name":"East of West",
+"page":14,
+"text":"Trio on double bass, oud and percussion playing original Balkan and Mediterranean music with a jazz edge."
+},
+"50":{
+"name":"Stiff Gins",
+"page":14,
+"text":"Long-running First Nations group led by Kaleena Briggs and Nardi Simpson, with harmonies, language and storytelling."
+},
+"51":{
+"page":14,
+"text":"Six acts share songs on this year's theme in a festival finale."
+},
+"52":{
+"name":"Good Habits",
+"page":15,
+"text":"British indie-folk band with vivid stories and virtuosic playing. Their album reached the UK folk top 40."
+},
+"53":{
+"name":"MZAZA",
+"page":15,
+"text":"Balkan-French folk band led by singer Pauline Maudy, with accordion, violin and Persian kamancheh. Foot-stomping stuff."
+},
+"54":{
+"name":"Milly Moon",
+"page":15,
+"text":"New Zealand storyteller mixing tales, poetry and stripped-back folk songs, both funny and dark."
+},
+"55":{
+"name":"Katherine Priddy",
+"page":15,
+"text":"English folk singer with haunting vocals and poetic songs, who has played Glastonbury and the BBC Proms."
+},
+"56":{
+"name":"Jenny Fitzgibbon & Jeremy Dunlop",
+"page":15,
+"text":"Relaxed duo playing folk, jazz and originals, with warm stories, guitar and fiddle."
+},
+"57":{
+"name":"The Inadequates",
+"page":16,
+"text":"High-energy acoustic trio with tight harmonies, tricky arrangements and hand-embroidered suits."
+},
+"58":{
+"name":"Kavisha Mazzella",
+"page":16,
+"text":"ARIA-winning folk singer of Italian and Anglo-Burmese background. Songs in English and Italian with humour and social justice."
+},
+"59":{
+"page":16,
+"text":"Five northern hemisphere acts play together on their first visit: Duo Ruut, Katherine Priddy, Logan Richard, Tennyson King and Elias Alexander."
+},
+"60":{
+"name":"Elias Alexander",
+"page":16,
+"text":"American multi-instrumentalist looping bagpipes, fiddle, guitar and whistles into songs with electronic beats."
+},
+"61":{
+"name":"The Heart Collectors",
+"page":17,
+"text":"Australian four-piece with sweeping folk ballads, rich harmonies and a touch of Bowie."
+},
+"63":{
+"name":"Manish Pingle and Shen Flindell",
+"page":17,
+"text":"Indian slide guitarist Manish Pingle, on mohan veena, with tabla player Shen Flindell."
+},
+"64":{
+"name":"Luke Robinson",
+"page":17,
+"text":"Bass-voiced poet and songwriter on Australian life and politics, from refugees to climate and farming."
+},
+"65":{
+"name":"Hailey Calvert",
+"page":17,
+"text":"Pilbara-born, Brisbane-based folk singer with a soulful voice and songs of travel, family and love."
+},
+"66":{
+"page":17,
+"text":"Hailey Calvert turns pop hits by the likes of Whitney Houston, George Michael and Beyoncé into folk songs."
+},
+"67":{
+"name":"Parkville",
+"page":17,
+"text":"Dandenong Ranges duo with driving guitar and effects-heavy violin."
+},
+"68":{
+"name":"Norwood",
+"page":17,
+"text":"Melbourne duo blending Americana and alt-folk with rich harmonies and candid, funny stories."
+},
+"69":{
+"name":"Great Aunt",
+"page":17,
+"text":"Folk duo named Folk Alliance Australia's 2024 Duo of the Year, mixing folk and country with punk, jazz and soul."
+},
+"70":{
+"name":"Ali Shkaki",
+"page":17,
+"text":"Kurdish singer and tanbur master, joined by fiddler Laura Targett."
+},
+"71":{
+"name":"Kangaroo Moon",
+"page":18,
+"text":"World, rock and folk fusion band, funky and psychedelic, playing since the early 90s."
+},
+"72":{
+"name":"Good Tunes Band",
+"page":18,
+"text":"David De Santi's band plays traditional tunes for bush dances and European folk dance sets."
+},
+"73":{
+"name":"Latin Waves",
+"page":18,
+"text":"Brisbane band with members from Colombia and El Salvador, playing originals with bolero, bossa nova and Afro-Latin rhythms."
+},
+"74":{
+"name":"Pocket Love Songs",
+"page":18,
+"text":"Two voices in close harmony, mostly unaccompanied, singing funny, odd and touching original poetry."
+},
+"75":{
+"name":"Flook",
+"page":18,
+"text":"Anglo-Irish band known for fast, brilliant playing of traditionally rooted tunes. Touring for over 30 years."
+},
+"76":{
+"name":"Austral",
+"page":18,
+"text":"Melbourne Celtic band with didgeridoo, Irish pipes, fiddle and foot percussion. Made for dancing."
+},
+"77":{
+"name":"Kwasi Bruni Austrocuban Big Band",
+"page":18,
+"text":"Eleven-piece Northern Rivers band playing Cuban jam-style salsa for dancing."
+},
+"78":{
+"name":"Pluck!",
+"page":19,
+"text":"Three guitarists take you around the world, from Mali and flamenco to bluegrass and Celtic, with dad jokes."
+},
+"79":{
+"name":"Lydia Violet",
+"page":19,
+"text":"Iranian-Armenian-American singer and song leader who gets the crowd singing together, with fiddle, banjo and ballads."
+},
+"81":{
+"page":19,
+"text":"Sign up on your own and get drawn into a random band. Each band then prepares a five-minute piece for the competition."
+},
+"83":{
+"page":19,
+"text":"The finalists of the Great Band Competition play off for the title."
+},
+"84":{
+"page":19,
+"text":"Music Camp students and their tutors perform what they learned during the week."
+},
+"85":{
+"name":"Folkaphonic Youth Orchestra",
+"page":19,
+"text":"A group for young folk musicians with workshops and rehearsals, ending in a performance on the last day."
+},
+"86":{
+"page":19,
+"text":"First performance by the festival's youth folk orchestra, led by Emma Nixon."
+},
+"87":{
+"name":"Sarah Calderwood & Paul Brandon",
+"page":19,
+"text":"Celtic singer Sarah Calderwood and musician Paul Brandon, from the band Súnas, with harmonies, humour and stories."
+},
+"88":{
+"name":"The Little Stevies",
+"page":19,
+"text":"Family show from the ARIA-winning ABC Kids favourites, with a live band, funny songs and audience joining in."
+},
+"89":{
+"name":"Echoes Of Cirque",
+"page":20,
+"text":"Four-piece jazz manouche band in the style of 1930s Paris and Django Reinhardt."
+},
+"90":{
+"name":"Brian Conway",
+"page":20,
+"text":"Irish-American fiddle champion with seven albums, who learned from the New York Sligo masters."
+},
+"91":{
+"page":20,
+"text":"Bronx-born Brian Conway tells how he became an Irish fiddler and who taught him."
+},
+"92":{
+"name":"Eve McGrath",
+"page":20,
+"text":"Folk-pop singer-songwriter, 17, with honest songs about growing up."
+},
+"93":{
+"name":"Harriet Killips",
+"page":20,
+"text":"Mullumbimby singer on guitar and piano, with folk songs and wry social commentary."
+},
+"94":{
+"name":"Nicole Murray",
+"page":20,
+"text":"Singer from Cloudstreet and choir leader who gets people singing and playing traditional tunes together."
+},
+"95":{
+"name":"Tarab Ensemble",
+"page":20,
+"text":"Instrumental group reworking classical Arabic music with new arrangements and improvisation."
+},
+"96":{
+"name":"Tim Scanlan & Mana Okubo",
+"page":20,
+"text":"One-man band Tim Scanlan and Japanese fiddler Mana Okubo mix old tunes and drones with modern beats."
+},
+"97":{
+"name":"Bloko da Rua",
+"page":20,
+"text":"Brazilian street carnival band with powerful drumming, samba and funk, fronted by Jess Madhu."
+},
+"98":{
+"name":"Greg Sheehan",
+"page":20,
+"text":"One of Australia's best-known percussionists, with three decades on stage and in the studio."
+},
+"99":{
+"name":"ELEEA",
+"page":20,
+"text":"Solo folk and country traveller with big vocals, a mini guitar and stories from 50 countries."
+},
+"100":{
+"name":"Karavana Flamenca",
+"page":20,
+"text":"Spanish flamenco rumba group with Afro-Cuban rhythms and duelling guitars, based in Alicante."
+},
+"101":{
+"name":"Barleyshakes Duo",
+"page":20,
+"text":"Alan and Kristin Kelly of the Irish band Barleyshakes, on guitar, fiddle and bodhrán."
+},
+"103":{
+"name":"Robert Zielinski and Manuela Centanni",
+"page":21,
+"text":"Fiddler Robert Zielinski and Italian flute player Manuela Centanni play Irish music and tunes about WA's South West."
+},
+"104":{
+"page":21,
+"text":"Irish jigs, reels and slow airs, plus O'Carolan pieces and Robert Zielinski's own tunes."
+},
+"105":{
+"name":"Singing the Future",
+"page":21,
+"text":"Improvised singing under a canopy of ribbons that carry past festival-goers' written dreams for the future."
+},
+"106":{
+"page":21,
+"text":"Live fiddle and flute with photos and bush recordings from Torbay Inlet and the karri forests of WA."
+},
+"107":{
+"name":"Shakura S'Aida",
+"page":22,
+"text":"Canadian roots and soul singer with a powerful voice and three JUNO nominations."
+},
+"108":{
+"name":"Frank Yamma",
+"page":22,
+"text":"Pitjantjatjara songwriter and guitarist who sings in English and his own language."
+},
+"109":{
+"name":"Emma Donovan",
+"page":23,
+"text":"Gumbaynggirr and Noongar soul singer who co-founded Stiff Gins. Her show revisits the soul artists who shaped her."
+},
+"110":{
+"name":"ThornBird",
+"page":23,
+"text":"Solo project of Vikki Thorn from The Waifs, with Americana, blues harp and stories of strong women."
+},
+"111":{
+"name":"Dom Turner & The Rural Blues Project",
+"page":24,
+"text":"Dom Turner of Backsliders reworks 20th-century rural blues and mixes in originals."
+},
+"112":{
+"name":"Kim Churchill",
+"page":24,
+"text":"Laidback folk guitarist and singer who has played Glastonbury and SXSW, with eight studio albums."
+},
+"113":{
+"name":"Karen Lee Andrews",
+"page":24,
+"text":"Singer with a big voice, blending vintage soul and rhythm and blues with her Polynesian heritage."
+},
+"114":{
+"name":"Danella",
+"page":24,
+"text":"Western Australian singer-songwriter with a distinctive voice and a jazzy soul sound."
+},
+"115":{
+"name":"Rosie Tattoo",
+"page":25,
+"text":"Rose Tattoo's songs played as bluegrass, with banjo, double bass and mandolin."
+},
+"116":{
+"name":"Sean Simmons - Songs of the Appalachian Mountains",
+"page":25,
+"text":"Banjo and guitar player who mixes Appalachian songs with the story of the banjo's journey from Africa to America."
+},
+"117":{
+"name":"Logan Richard",
+"page":25,
+"text":"Prince Edward Island singer and guitarist mixing soul, R&B and indie folk."
+},
+"118":{
+"page":25,
+"text":"Logan Richard shares what he has written during three weeks living and working at Woodfordia."
+},
+"119":{
+"name":"Rain Of Animals",
+"page":25,
+"text":"Mandolin, fiddle and guitar duo playing bluegrass and old-time music with improvisation. Based in Scotland."
+},
+"120":{
+"name":"Sons of Atticus",
+"page":26,
+"text":"Golden Guitar-winning alt-country duo Dylan Wright and Matt Joyce, with gritty, foot-stomping songs."
+},
+"121":{
+"name":"Torin Peat",
+"page":26,
+"text":"South-East Queensland singer and multi-instrumentalist, 15, playing blues, country and rock."
+},
+"122":{
+"name":"Otis Namrell & The Blueprints",
+"page":26,
+"text":"Four-piece mixing blues, alt-country, afro-funk, dub and psych rock, led by guitarist Otis Namrell."
+},
+"123":{
+"name":"Horse Drawn Cadillac",
+"page":26,
+"text":"Eight-piece band with two soulful singers, playing originals and rarities with a New Orleans and Chicago feel."
+},
+"124":{
+"name":"Midnight Chicken",
+"page":26,
+"text":"Newcastle quartet with an odd, energetic take on bluegrass and country."
+},
+"125":{
+"name":"Gambirra MOB",
+"page":27,
+"text":"Nine-piece First Nations-led band playing funk, soul and reggae in Yolŋu Matha, English and Spanish."
+},
+"126":{
+"name":"Karl S. Williams",
+"page":27,
+"text":"Travelling singer on piano, guitar and banjo, drawing on country blues, gospel and mountain music."
+},
+"127":{
+"name":"James Alexander and his Solstice Band",
+"page":27,
+"text":"Multi-instrumentalist who shifts from solo looping to a full band with harmonies."
+},
+"128":{
+"name":"Liza Ohlback & the Mercy Train",
+"page":28,
+"text":"Sydney blues singer and band with soul, gospel, blues and New Orleans jazz in three-part harmony."
+},
+"129":{
+"name":"Pierce Brothers",
+"page":28,
+"text":"Melbourne twins who went from busking to a number one Australian album, playing indie folk, blues and roots."
+},
+"130":{
+"name":"Djawarray",
+"page":28,
+"text":"Aboriginal rainforest rock reggae from Kuranda and Cairns, sung in English and Ngirrma with an eight-piece band."
+},
+"131":{
+"name":"The Charles Camilleri Connection",
+"page":28,
+"text":"Barry Charles and Paul Camilleri combine blues, roots, soul and folk with guitars, harmonies and stories."
+},
+"132":{
+"name":"Jack Raymond",
+"page":28,
+"text":"Victorian High Country singer with guitar and stomp box, playing blues and folk he calls mountain roots."
+},
+"133":{
+"name":"Band Of Frequencies",
+"page":28,
+"text":"Sunshine Coast roots band of two decades, known for improvised, high-energy live shows."
+},
+"134":{
+"name":"Rémi Marchand",
+"page":29,
+"text":"French guitarist based in Sydney who plays immersive ambient music shaped by blues, 70s prog and fusion."
+},
+"135":{
+"name":"JMI Jazz Jams",
+"page":29,
+"text":"Jazz jams led by the Jazz Music Institute, a jazz school with roots going back to the late 1970s."
+},
+"136":{
+"name":"Wanderers",
+"page":29,
+"text":"Five-piece Adelaide band with guitar riffs, funky bass and dreamy harmonies."
+},
+"137":{
+"name":"Hat Fitz and Cara",
+"page":29,
+"text":"Husband-and-wife-style roots duo pairing his blues guitar with her drums and soulful voice."
+},
+"138":{
+"name":"The Seeding",
+"page":29,
+"text":"Singer-songwriters Mia Bloom and Conor Alexander, whose songs grow out of activism and community work."
+},
+"139":{
+"name":"Katherine Vavahe",
+"page":29,
+"text":"Cronulla soul and R&B singer, poet and storyteller who sings in several languages."
+},
+"140":{
+"name":"Burger Joint",
+"page":29,
+"text":"Pub-rock-style songs about everyday Australian life, from dogs at the beach to chicken parmies and pay day."
+},
+"141":{
+"name":"Cooee",
+"page":30,
+"text":"Gunai writer Kirli Saunders and musician Mark Chester Harding set her words to wide soundscapes about Country and language."
+},
+"142":{
+"name":"Georgia Mooney",
+"page":30,
+"text":"Former All Our Exes Live in Texas member with wry, cinematic dream-folk."
+},
+"143":{
+"name":"Sixth of the Sun",
+"page":30,
+"text":"Six-piece neo-soul band led by South African singer Chelle Furness, with songs of love, grief and queer identity."
+},
+"144":{
+"name":"Sons Of The East",
+"page":30,
+"text":"Indie folk band behind the hit Into The Sun, with big, soaring songs and sold-out tours."
+},
+"145":{
+"name":"Urthboy",
+"page":31,
+"text":"Newcastle rapper from The Herd with storytelling lyrics and catchy melodies, now on his eighth solo album."
+},
+"146":{
+"name":"Peter Garrett & The Alter Egos",
+"page":31,
+"text":"Midnight Oil's singer and long-time environmental campaigner with his own band."
+},
+"147":{
+"name":"DZ Deathrays",
+"page":31,
+"text":"Loud Australian rock trio with big riffs and singalong choruses, now eight albums in."
+},
+"148":{
+"name":"Jem Cassar-Daley",
+"page":32,
+"text":"Gumbaynggirr and Bundjalung indie-pop singer with a soulful voice and heartfelt songs."
+},
+"149":{
+"name":"Freddy Crabs",
+"page":32,
+"text":"Lo-fi, soulful yacht rock with keyboards, synths and G-funk bass."
+},
+"150":{
+"name":"DEVAURA",
+"page":32,
+"text":"Triple J Unearthed pick with airy vocals and inventive soundscapes. Her songs draw on queer and immigrant life."
+},
+"151":{
+"page":32,
+"text":"Quartet that grew out of The Orkestra Of The Underground, playing drum-heavy, world-inspired jazz."
+},
+"152":{
+"name":"Hot Potato Band",
+"page":32,
+"text":"Nine-piece Sydney brass band that turns a brass show into a dance party."
+},
+"153":{
+"page":33,
+"text":"First Nations artists from Australia and Aotearoa share songs and stories: Stiff Gins, Pirritu, Jess Hitchcock, Theia and Jamaica Moana."
+},
+"154":{
+"name":"Theia",
+"page":33,
+"text":"New Zealand singer blending ethereal folk, Indigenous soul and art rock."
+},
+"155":{
+"name":"Bare Necessities Collective",
+"page":33,
+"text":"Seven-piece party band with horns and percussion, playing Afrobeats, soukous, dancehall and more."
+},
+"156":{
+"name":"Jess Hitchcock",
+"page":33,
+"text":"Opera-trained singer now writing raw country-rock, who also plays in Paul Kelly's touring band."
+},
+"157":{
+"name":"The Dreggs",
+"page":33,
+"text":"Sunshine Coast indie-folk duo who grew from pub gigs to a top three ARIA debut."
+},
+"158":{
+"name":"Sky Eater",
+"page":33,
+"text":"Live dub, dubstep and drum and bass with vocals, keys and an all-female horn section."
+},
+"159":{
+"name":"Elsy Wameyo",
+"page":34,
+"text":"Nairobi-born, Adelaide-raised artist mixing soulful hip-hop and R&B with songs about faith and identity."
+},
+"160":{
+"name":"Jamaica Moana",
+"page":34,
+"text":"Māori and Samoan rapper and ballroom performer from Western Sydney, mixing rap, R&B and soul."
+},
+"161":{
+"name":"TULLARA",
+"page":34,
+"text":"Roots rocker from rural NSW with guitar skill and powerful vocals."
+},
+"162":{
+"name":"Stella Bridie",
+"page":34,
+"text":"Naarm songwriter mixing indie-rock storytelling with pop, about life's quieter moments."
+},
+"163":{
+"name":"Birdland",
+"page":34,
+"text":"Teenage triplets from Perth playing sunny indie-pop."
+},
+"164":{
+"name":"Firetail",
+"page":35,
+"text":"Jazz fusion mixed with South Indian Carnatic music. Their 2025 album was made with a Balinese gamelan orchestra."
+},
+"165":{
+"name":"The Herd",
+"page":35,
+"text":"Influential Australian hip-hop group known for outspoken political lyrics, including 77%."
+},
+"166":{
+"page":35,
+"text":"The Herd celebrate the anniversary of their third album, which included their cover of I Was Only 19, plus other favourites."
+},
+"167":{
+"page":35,
+"text":"Talent quest for comedians, circus performers, magicians and musicians, with prizes to win."
+},
+"168":{
+"name":"Playlunch",
+"page":35,
+"text":"Six-piece led by Liam Bell playing \"bogan funk\": retro dance and Australian nostalgia with suburban humour."
+},
+"170":{
+"name":"Nadav Tabak",
+"page":36,
+"text":"French guitarist, once of Opal Ocean, who builds psy-trance, tribal and Spanish rumba sounds live with loop pedals."
+},
+"171":{
+"name":"The Tryouts",
+"page":36,
+"text":"High-energy duo mixing garage and power pop with jazz-trained vocals and rock grit."
+},
+"172":{
+"name":"Dylan Wright",
+"page":36,
+"text":"Country-pop singer from the Northern Rivers who won Australian Idol in 2024."
+},
+"173":{
+"name":"Sunday Lemonade",
+"page":36,
+"text":"Indie folk and roots duo with catchy grooves and heartfelt stories. Tamworth People's Choice winners."
+},
+"174":{
+"name":"Miya Zawa",
+"page":36,
+"text":"Japanese-Australian singer mixing R&B, soul, pop and dub, with lyrics like diary entries."
+},
+"175":{
+"name":"Isis",
+"page":36,
+"text":"Seven-piece Brisbane band going since the 1990s, known for elaborate, genre-hopping shows."
+},
+"176":{
+"name":"Menajerie",
+"page":37,
+"text":"Brisbane neo-soul band fronted by three women, with lush harmonies and hypnotic grooves."
+},
+"177":{
+"name":"iOTA",
+"page":37,
+"text":"iOTA performs solo and acoustic, with new material and reworked classics such as Bitter Wine."
+},
+"178":{
+"name":"Fugazi Party",
+"page":37,
+"text":"Sydney party band formerly known as Ferrari Party. Fast, loud and made for dancing."
+},
+"179":{
+"name":"NIDALA",
+"page":38,
+"text":"Jabirr-Jabirr and Djugun singer blending soul, R&B and folk with stories of culture and Country."
+},
+"180":{
+"name":"BANKSYA",
+"page":38,
+"text":"Sunshine Coast couple playing indie folk on guitar and banjo, from joyful stompers to quiet ballads."
+},
+"181":{
+"name":"mou",
+"page":38,
+"text":"Intimate songs on keys and guitar about ADHD, substance abuse and mental health, with hope at the centre."
+},
+"182":{
+"name":"Craftworker - Kraftwerk ReKrafted",
+"page":38,
+"text":"Kraftwerk's electronic music played acoustically, with voice, violin, saxophone, double bass, guitar and drums."
+},
+"183":{
+"name":"SOLEIL",
+"page":38,
+"text":"Young band blending surf rock, indie and soul with big vocals, saxophone and trumpet."
+},
+"184":{
+"name":"FVNERAL",
+"page":38,
+"text":"Indie project led by trans non-binary songwriter Tay Blunt, with bold songs and a changing cast of players."
+},
+"185":{
+"name":"Charlie Needs Braces",
+"page":38,
+"text":"GuriNgai sisters who loop music live and add dance, puppetry, stories and language about caring for Country."
+},
+"186":{
+"name":"Tim Freedman’s Moonlit Deck",
+"page":38,
+"text":"The Whitlams' frontman plays his songs with a country feel, joined by pedal steel player Rod McCormack."
+},
+"188":{
+"name":"Solomon",
+"page":39,
+"text":"DJ of three decades playing tribal and global rhythms made for outdoor dance floors."
+},
+"189":{
+"name":"d/jack",
+"page":39,
+"text":"Brisbane vinyl DJ mixing world music, jazz, hip hop, disco, funk and house."
+},
+"190":{
+"name":"CoolHand Luke & Chantal",
+"page":39,
+"text":"Brisbane DJ pair who have played back-to-back for 20 years, from funk to Chicago house."
+},
+"191":{
+"name":"Dj Oroana",
+"page":39,
+"text":"DJ blending Caribbean, Latin and Afro-Latin grooves with house, sometimes with live percussion."
+},
+"192":{
+"name":"Eumundi School of Music",
+"page":39,
+"text":"Talented students from a Sunshine Coast music school co-founded by Katie Noonan, now in its 10th year."
+},
+"193":{
+"name":"DeeJay Katch",
+"page":39,
+"text":"Resin Dogs founder and Brisbane DJ with four decades of hip hop, funk, soul and global grooves."
+},
+"194":{
+"name":"Champions of the Arena",
+"page":40,
+"text":"Live-action game with quests, a new card game and duels. It follows on from the 2025 Champions of Woodfordia."
+},
+"195":{
+"name":"Hoarder's Hall Games",
+"page":40,
+"text":"A games hall out of the sun with over 30 board games to play, with friends or new people."
+},
+"196":{
+"page":40,
+"text":"Drop in and play one of over 30 board games."
+},
+"197":{
+"page":40,
+"text":"Social deduction game for 10 to 20 players. Work out who the demon is before it's too late."
+},
+"198":{
+"page":40,
+"text":"Opening of the Champions of the Arena game. Meet the guilds and find out how the story begins."
+},
+"199":{
+"page":40,
+"text":"The top players from each guild battle for the title of Champion of Champions."
+},
+"202":{
+"name":"Mykel Dixon",
+"page":43,
+"text":"Speaker and author who helps people and organisations bring creativity and life back into work."
+},
+"203":{
+"page":43,
+"text":"Mykel Dixon and Dr Jason Fox on quietly bringing real change to organisations that resist it."
+},
+"204":{
+"page":43,
+"text":"Why taking part, rather than just watching, can change any room or event."
+},
+"205":{
+"page":43,
+"text":"Playful conversation about the future of work and feeling alive while doing it."
+},
+"206":{
+"name":"Bruno Van Swinderen",
+"page":43,
+"text":"Queensland Brain Institute professor who studies attention, sleep and general anaesthesia."
+},
+"207":{
+"page":43,
+"text":"Why we dream, why even flies seem to, and what that says about how consciousness evolved."
+},
+"208":{
+"page":43,
+"text":"Professor van Swinderen and guests explain what a festival does to your brain and why the feeling lasts."
+},
+"209":{
+"name":"Dalia Nassar",
+"page":43,
+"text":"University of Sydney philosophy professor known for explaining hard ideas clearly, and a regular on ABC Radio National."
+},
+"210":{
+"page":43,
+"text":"How art and education might help rebuild trust in democracy."
+},
+"211":{
+"page":43,
+"text":"Is beauty something we need every day? How it can counter speed, distraction and anxiety."
+},
+"212":{
+"name":"Folk the System - Luke Byrnes and Benjamin Gready",
+"page":43,
+"text":"National Folk Fellow Luke Byrnes and sociologist Dr Benjamin Gready mix music, research and talk on folk and politics."
+},
+"213":{
+"page":43,
+"text":"How different political movements claim folk music, and what that means for the people who carry it."
+},
+"214":{
+"page":44,
+"text":"How a mobile solar power project from Southern Cross University works, and why festivals are good places to learn about energy."
+},
+"215":{
+"name":"Costa Georgiadis",
+"page":44,
+"text":"Host of Gardening Australia, landscape architect and environmental educator with a love of compost."
+},
+"216":{
+"page":44,
+"text":"Costa on living with purpose, the power of local community and finding your inner artist."
+},
+"217":{
+"name":"David Peetz",
+"page":44,
+"text":"Emeritus professor who writes about work and unions, and also a poet and singer-songwriter."
+},
+"218":{
+"page":44,
+"text":"Ian Lowe and David Peetz on what AI could do to jobs, the economy and the environment."
+},
+"219":{
+"name":"Daniel Angus",
+"page":44,
+"text":"QUT professor who researches social media, online platforms and our digital future."
+},
+"220":{
+"page":44,
+"text":"How the internet went from anonymous to tracking everything, and whether we can win some privacy back."
+},
+"221":{
+"name":"DrBazH",
+"page":44,
+"text":"Dr Barry Hill leads a project building solar-powered mobile energy systems that have run festival stages."
+},
+"222":{
+"name":"Childhood Summit",
+"page":44,
+"text":"A platform that brings children's ideas about health, the planet and wellbeing to decision makers."
+},
+"223":{
+"page":44,
+"text":"Four young thinkers share their ideas for the future, hosted by Hyahno Moser."
+},
+"224":{
+"name":"Claire Marshall, Cate McQuillen and Geraldine Balcazar Cabrera",
+"page":44,
+"text":"A futurist, a storyteller who founded Get Grubby TV, and a dancer bring stories to life together."
+},
+"225":{
+"page":44,
+"text":"Swap your resolution for a revolution: imagine a fairer, more caring world through story and movement."
+},
+"226":{
+"name":"Esme Dark",
+"page":44,
+"text":"Clinical psychologist, researcher and podcast host who works in psychedelic-assisted therapy."
+},
+"227":{
+"page":44,
+"text":"Dr Sebben and Dr Dark discuss research into psilocybin and MDMA-assisted therapy and how it is used."
+},
+"228":{
+"name":"Sushree Sangita Mohanty",
+"page":44,
+"text":"Indian anthropologist working on Indigenous education, language, heritage and responsible AI."
+},
+"229":{
+"page":44,
+"text":"The painted masks of Odisha in India, and how they bring epic stories to life in street theatre."
+},
+"230":{
+"page":45,
+"text":"Greg Mallory on two times Australian unions refused harmful work: the 1938 Port Kembla dispute and the 1970s green bans."
+},
+"231":{
+"page":45,
+"text":"Greg Mallory reads stories of Brisbane rugby league greats in their own words."
+},
+"232":{
+"name":"Gavin Hardy",
+"page":45,
+"text":"Permaculture teacher and landscape architect who helps communities grow food."
+},
+"233":{
+"name":"Queensland Environmental Action Update",
+"page":45,
+"text":"Campaigners from across Queensland on current environmental issues and how to get involved."
+},
+"234":{
+"name":"Helen Schwencke",
+"page":45,
+"text":"Author and nature educator who helped create Woodfordia's Butterfly Walk."
+},
+"235":{
+"name":"Ecoacoustic All Stars",
+"page":45,
+"text":"Queensland researchers who use sound recordings to help look after nature."
+},
+"236":{
+"page":45,
+"text":"What recordings of frogs, birds and insects reveal about wildlife on the festival site."
+},
+"237":{
+"name":"Emma Brindal",
+"page":45,
+"text":"Permaculture enthusiast who helps run a city farm, including harvest days and long-table meals."
+},
+"238":{
+"page":45,
+"text":"Clay Dawson, 100km silver medallist and Australian captain, tells stories from his running life."
+},
+"239":{
+"name":"Chris Guilding",
+"page":45,
+"text":"President of the Mt Nimmel Hall Committee, with 30 years looking after a 1930s community hall."
+},
+"240":{
+"name":"Greg Mallory",
+"page":45,
+"text":"Brisbane author and labour historian who has written about radical unions and the city's rugby league history."
+},
+"241":{
+"name":"Geoff Wood",
+"page":45,
+"text":"Award-winning ABC broadcaster and music producer."
+},
+"242":{
+"page":45,
+"text":"Geoff Wood talks with hip-hop artists DEVAURA and Urthboy about how music can change things."
+},
+"243":{
+"page":45,
+"text":"Duo Ruut and Chloe Matharu talk zithers, harps, folk song and stretching a tradition."
+},
+"244":{
+"page":45,
+"text":"Members of Flook and the Kwasi Bruni band talk about traditional music, its future and how they create."
+},
+"245":{
+"page":45,
+"text":"Peter Garrett goes through the findings of the public inquiry into the AUKUS submarine deal."
+},
+"246":{
+"page":45,
+"text":"Interactive session with Luo elder Sam Okoth on body, mind and spirit, and life's big transitions."
+},
+"247":{
+"page":46,
+"text":"The site manager and waste experts discuss festival rubbish and what Woodfordia plans to change."
+},
+"248":{
+"page":46,
+"text":"Amanda Jackes looks back on the year, shares future plans and takes questions."
+},
+"249":{
+"page":46,
+"text":"What would an environmental report card for Woodfordia itself show?"
+},
+"250":{
+"page":46,
+"text":"Update on the campaign to put Woodfordia's 500-acre parkland in trust for good."
+},
+"251":{
+"name":"Mark Goddard",
+"page":46,
+"text":"Booking coordinator of Emu Creek Hall, a rustic hall that has served its farming community for over 75 years."
+},
+"252":{
+"name":"Kelly Garner",
+"page":46,
+"text":"Psychology lecturer who studies attention, distraction and how habits form."
+},
+"253":{
+"page":46,
+"text":"Brain science behind routines, from phone habits to patterns that help wellbeing."
+},
+"254":{
+"page":46,
+"text":"Practical ways to garden for wildlife, cooler suburbs and food security."
+},
+"255":{
+"name":"Jen Rae",
+"page":46,
+"text":"Scottish-Métis artist and researcher who co-directs the Centre for Reworlding."
+},
+"256":{
+"page":46,
+"text":"Conversation about a 100-year Indigenous-led project on climate, culture and fairness between generations."
+},
+"257":{
+"name":"David De Santi",
+"page":46,
+"text":"Musician and director of folk festivals with over 40 years in Australian folk."
+},
+"258":{
+"name":"Judy Horacek",
+"page":46,
+"text":"Cartoonist and children's author with a sharp, funny eye on climate, ageing and modern life."
+},
+"259":{
+"name":"Nadia Sunde",
+"page":46,
+"text":"Festival musician and composer who now works with Dementia Australia."
+},
+"260":{
+"page":46,
+"text":"Practical ideas and real stories on including and valuing people living with dementia."
+},
+"261":{
+"name":"Helena Norberg-Hodge and Nina Karnikowski",
+"page":46,
+"text":"Helena founded Local Futures and has worked for local economies for five decades. Nina writes about regenerative travel and ecology."
+},
+"262":{
+"page":46,
+"text":"Conversation about belonging, place and how local connection helps in uncertain times."
+},
+"263":{
+"name":"Jason Fox (Wizard)",
+"page":46,
+"text":"Self-described wizard-philosopher, speaker and author of How to Lead a Quest."
+},
+"264":{
+"page":46,
+"text":"Workshop for people on the edge of a new chapter, using old ideas of fate, myth and quest."
+},
+"265":{
+"name":"Maya Ward",
+"page":47,
+"text":"Writer, dancer and storyteller whose memoir follows an ancient songline along the Birrarung (Yarra)."
+},
+"266":{
+"page":47,
+"text":"Where sacred walking comes from, why it still draws people, and how rhythm and memory fit in."
+},
+"267":{
+"page":47,
+"text":"Card game session about the Reef, what threatens it and what helps."
+},
+"268":{
+"page":47,
+"text":"What threatens Australian nature, and practical ways to restore habitat at home."
+},
+"269":{
+"name":"Lucy Davis",
+"page":47,
+"text":"Cobble Cobble songwoman and educator who has led the Jinibara Dance Group for a decade."
+},
+"270":{
+"page":47,
+"text":"Lucy Davis on using TikTok and social media for First Nations truth-telling."
+},
+"271":{
+"name":"Matilda Brown",
+"page":47,
+"text":"Writer and co-founder of The Good Farm Shop, sharing stories of food, farming and family."
+},
+"272":{
+"page":47,
+"text":"Funny cartoon slideshow about buses, climate, ageing, feminism and green sheep."
+},
+"273":{
+"name":"Kim Serafini",
+"page":47,
+"text":"Speaker and author on resilience, drawing on neuroscience and surviving repeated cardiac episodes."
+},
+"274":{
+"page":47,
+"text":"Hands-on workshop using AI images and guided reflection to picture who you want to become."
+},
+"275":{
+"name":"Larry Sherman",
+"page":47,
+"text":"Neuroscientist, musician and director of the Queensland Brain Institute."
+},
+"276":{
+"page":47,
+"text":"Talk with live music and visuals on what playing and hearing music does to your brain."
+},
+"277":{
+"name":"People For Nature",
+"page":47,
+"text":"Environmental charity helping communities act on biodiversity and climate."
+},
+"278":{
+"page":47,
+"text":"Timorese workers in regional Queensland share stories and photos of life in Australia."
+},
+"279":{
+"name":"Lydia Fairhall",
+"page":47,
+"text":"Worimi artist, songwriter and ordained priest who works with story, spirituality and culture."
+},
+"280":{
+"page":47,
+"text":"Lydia Fairhall, Gambirra and midwife Marianne Wobcke talk about women, creation and lineage."
+},
+"281":{
+"page":47,
+"text":"Lydia Fairhall talks with Theia and Jamaica Moana about refreshing culture for today."
+},
+"282":{
+"name":"Co-Exist Australia",
+"page":47,
+"text":"National community for young adults with hikes, clean-ups, tree planting and campouts."
+},
+"283":{
+"page":47,
+"text":"Meet other young adults who care about nature conservation."
+},
+"284":{
+"name":"Paul Benhaim",
+"page":48,
+"text":"Hemp entrepreneur who started the UK's first hemp food company and works in education and consulting."
+},
+"285":{
+"page":48,
+"text":"How hemp could replace some plastics and help clean soil and water, including PFAS."
+},
+"286":{
+"name":"Thea Newton and Adam Weary",
+"page":48,
+"text":"Part of the founding team of the Woodford Folk Club, which meets monthly."
+},
+"287":{
+"name":"EPIC Pathways",
+"page":48,
+"text":"First Nations-led group mentoring Aboriginal and Torres Strait Islander high school students."
+},
+"288":{
+"page":48,
+"text":"Stories and small group talks about what practical allyship looks like day to day."
+},
+"289":{
+"page":48,
+"text":"How EPIC grew from an idea into a national First Nations-led organisation."
+},
+"290":{
+"page":48,
+"text":"Small group conversations on turning good intentions as an ally into action."
+},
+"291":{
+"name":"Megan Davis",
+"page":48,
+"text":"Constitutional law professor and expert on Indigenous recognition, who helped shape the Referendum Council's dialogues."
+},
+"292":{
+"page":48,
+"text":"Noel Pearson, Megan Davis and Kerry O'Brien discuss Indigenous policy after the referendum."
+},
+"293":{
+"page":48,
+"text":"Jan and Kris on starting and keeping craft circles, from crochet to giant weaving."
+},
+"294":{
+"name":"Noel Pearson",
+"page":48,
+"text":"Cape York leader and lawyer who co-founded the Cape York Land Council and helped negotiate native title law."
+},
+"295":{
+"name":"Kerry O'Brien",
+"page":48,
+"text":"Journalist known for tough political interviews over more than 40 years."
+},
+"296":{
+"name":"Lucinda Kenny",
+"page":48,
+"text":"Ecologist who shows people the hidden world of insects, spiders and other small creatures."
+},
+"297":{
+"name":"Jan Elliott",
+"page":48,
+"text":"Runs Cooroy's Happy Hookers crochet club, with knitting, morning tea and a chat."
+},
+"298":{
+"name":"Richie Merzian",
+"page":49,
+"text":"Clean energy leader with 20 years in climate work across activism, government and industry."
+},
+"299":{
+"page":49,
+"text":"How to build enough clean power in time, now that renewables supply half our electricity."
+},
+"300":{
+"name":"Saphira Bloom-Quinn",
+"page":49,
+"text":"PhD researcher at the University of Sydney who studies Australian mosses."
+},
+"301":{
+"page":49,
+"text":"What mosses are, where they grow and how to look closely at them."
+},
+"302":{
+"name":"Ian Lowe",
+"page":49,
+"text":"Emeritus professor with 40 years of work on energy and climate. His talks usually include a folk song."
+},
+"303":{
+"name":"Scott Gooding",
+"page":49,
+"text":"Chef, nutritionist and author who co-founded The Good Farm Shop."
+},
+"304":{
+"name":"Rising Tide",
+"page":49,
+"text":"Grassroots climate movement from Newcastle campaigning to end coal exports."
+},
+"305":{
+"page":49,
+"text":"Practical training in peaceful protest: history, strategy, preparation and safety."
+},
+"306":{
+"name":"Other-Wise",
+"page":49,
+"text":"A mixed group with expertise in architecture, energy, farming, race relations and resilience."
+},
+"307":{
+"page":49,
+"text":"How people might repair harm, get along and weave community and Country back together."
+},
+"308":{
+"name":"Bianca Sebben",
+"page":49,
+"text":"Clinical psychologist and co-founder of an Indigenous-led psychedelic therapy organisation."
+},
+"309":{
+"name":"Perinatal Dreaming",
+"page":49,
+"text":"Midwife Marianne Wobcke and facilitator Sarah Ripper use story, movement and sound to explore birth and healing."
+},
+"310":{
+"page":49,
+"text":"Small yarning circle on birth experiences, the body and Country."
+},
+"311":{
+"page":49,
+"text":"Guided exploration of birth experiences through Indigenous creation stories and trauma-aware practice."
+},
+"312":{
+"name":"Ian Dearden",
+"page":49,
+"text":"Former discrimination and criminal lawyer who hosts lively panel hypotheticals."
+},
+"313":{
+"name":"Chelsea Watego",
+"page":49,
+"text":"Munanjahli and South Sea Islander professor, writer and head of QUT's Carumba Institute."
+},
+"314":{
+"page":49,
+"text":"The host of the festival's morning run on starting and keeping an active community."
+},
+"315":{
+"page":50,
+"text":"The Larrakia-led effort to protect Lee Point, a coastal bushland area in Darwin, from housing development."
+},
+"316":{
+"page":50,
+"text":"How community halls bring towns together, from the people who run Mt Nimmel and Emu Creek halls."
+},
+"317":{
+"name":"Rachel Ward",
+"page":50,
+"text":"Actor turned director whose documentary Rachel's Farm follows her move to regenerative farming."
+},
+"318":{
+"page":50,
+"text":"How regenerative farming helps soil, animals and food, following Rachel Ward's documentary."
+},
+"319":{
+"name":"Amareswar Galla",
+"page":50,
+"text":"International museum and heritage leader who works for cultural rights and inclusion."
+},
+"320":{
+"page":50,
+"text":"Professor Amareswar Galla on safeguarding living culture through local planning."
+},
+"321":{
+"name":"Te Raukura",
+"page":50,
+"text":"Māori and Irish campaigner and storyteller who leads 350 Australia."
+},
+"322":{
+"name":"Sandeep Gupta",
+"page":50,
+"text":"Doctor interested in what causes chronic illness, including environmental factors."
+},
+"323":{
+"page":50,
+"text":"Dr Sandeep Gupta on lifestyle, environment and staying well for longer."
+},
+"324":{
+"page":50,
+"text":"Dr Sandeep Gupta's view of how mould, chemicals and other exposures may affect health."
+},
+"325":{
+"page":50,
+"text":"Costa Georgiadis and Northey Street City Farm on growing food and community together."
+},
+"326":{
+"page":50,
+"text":"NIDALA goes deeper into themes in her music: culture, custodianship and connection to Country."
+},
+"327":{
+"page":50,
+"text":"The highs and lows of starting a folk club, with people who have done it."
+},
+"328":{
+"page":50,
+"text":"Chelsea Watego asks whether hope is really what we need."
+},
+"330":{
+"name":"Lettering House",
+"page":51,
+"text":"Woodfordia's own post office. Write a letter and a postie will deliver it around the festival."
+},
+"331":{
+"page":51,
+"text":"Make a 45 to 60 second film about Woodfordia on your phone, in four or eight hours. Stewart Tyrrell gets you started."
+},
+"332":{
+"page":51,
+"text":"A quiet place to read, browse and rest."
+},
+"333":{
+"name":"Enga Gallery",
+"page":51,
+"text":"Home of the Papua New Guinean exhibition, with Jeffry Feeger's work. He also paints live around the festival."
+},
+"334":{
+"page":51,
+"text":"A touring, hands-on museum of strange inventions and tributes to explore."
+},
+"335":{
+"page":51,
+"text":"Free-flow writing that starts from listening to nature. Bring a notebook."
+},
+"336":{
+"name":"Sarah Pye",
+"page":51,
+"text":"Science storyteller and author of eight books, with a passion for sun bears."
+},
+"337":{
+"page":51,
+"text":"Writing workshop on observing and describing nature in your own stories."
+},
+"338":{
+"page":51,
+"text":"Playful workshop with Fiona Scott-Norman on writing animal characters with personality."
+},
+"339":{
+"page":51,
+"text":"Writers talk about the libraries that made them."
+},
+"340":{
+"name":"Reuben Kaye",
+"page":52,
+"text":"Loud, political, glittery queer comedian and singer with millions of online views."
+},
+"341":{
+"page":52,
+"text":"Reuben Kaye's sharp, political comedy show, nominated for best show in Edinburgh."
+},
+"342":{
+"name":"The Space Cowboy",
+"page":53,
+"text":"Sideshow performer, stunt artist and multiple world record holder who has toured over 40 countries."
+},
+"343":{
+"page":53,
+"text":"The Space Cowboy's show of stunts, mind reading and electrical tricks."
+},
+"344":{
+"name":"Seamas Carey",
+"page":54,
+"text":"Cornish comedian, musician and writer whose shows look at community."
+},
+"345":{
+"page":54,
+"text":"Interactive clowning show about Geoff, a council worker who hates people but must build a community."
+},
+"346":{
+"page":54,
+"text":"Spankie Jackzon tells the story of growing up as a rural teenage drag queen."
+},
+"347":{
+"name":"Franky Walnut",
+"page":54,
+"text":"Fun Church: a silly, non-religious morning of comedy, singalongs and a gospel covers band."
+},
+"348":{
+"name":"Spankie Jackzon",
+"page":54,
+"text":"New Zealand drag queen, singer and winner of Drag Race Down Under."
+},
+"349":{
+"page":54,
+"text":"Dress-up night of music, punk theatre and silliness for the whole rainbow, with guest Alex Podger."
+},
+"351":{
+"name":"Spaghetti Circus",
+"page":55,
+"text":"Youth circus company from Mullumbimby, going for over 30 years."
+},
+"352":{
+"name":"Earthbound",
+"page":55,
+"text":"Contemporary circus group mixing acrobatics, aerials, puppetry, wire walking and hoops."
+},
+"353":{
+"page":55,
+"text":"Nine acrobats explore life, death and renewal with hoops, juggling and upcycled textiles."
+},
+"354":{
+"name":"Evie Rockaringer Show",
+"page":55,
+"text":"Holder of two Guinness World Records, who performs both record skills live."
+},
+"355":{
+"page":55,
+"text":"Wild West youth circus show with flips, stunts and jokes, by performers aged 11 to 19."
+},
+"356":{
+"name":"Michelle Pearson",
+"page":56,
+"text":"Cabaret maker who mixes strong vocals and humour with social commentary."
+},
+"357":{
+"name":"Nick Robertson",
+"page":56,
+"text":"Melbourne comedian and storyteller who won an emerging artist award at Adelaide Fringe 2025."
+},
+"358":{
+"name":"Peter James",
+"page":56,
+"text":"Brisbane comedian and half of Shad and Pete Save the World."
+},
+"359":{
+"name":"Shad Wicka",
+"page":56,
+"text":"Queensland comedian and host with a laid-back style and quick wit."
+},
+"360":{
+"page":56,
+"text":"Circus comedy about a hotel manager about to be replaced by AI. Partly improvised, so every show differs."
+},
+"361":{
+"name":"Morgan Wilson",
+"page":56,
+"text":"Award-winning circus artist and fool who does a bit of everything."
+},
+"362":{
+"page":56,
+"text":"Write down a problem, put it in the bucket and let comedians Shad Wicka and Peter James try to solve it live."
+},
+"363":{
+"name":"Jaine Mieka",
+"page":56,
+"text":"Aerial silks artist from Aotearoa New Zealand with a bold, offbeat style."
+},
+"364":{
+"name":"Daniel Oldaker",
+"page":56,
+"text":"Physical comedian and circus artist who is playful, mischievous and a festival favourite."
+},
+"365":{
+"page":56,
+"text":"Michelle Pearson's cabaret about body image, with a live band, pop anthems and real stories."
+},
+"366":{
+"page":56,
+"text":"The big comedy night, with Peter James, Lena Moon, Mick Neven, Reuben Kaye, Denise Scott, Harley Breen and more."
+},
+"367":{
+"name":"Nicky Wilkinson",
+"page":57,
+"text":"UK-born comedian and MC who co-founded Sunshine Coast's Funny Coast Comedy."
+},
+"368":{
+"page":57,
+"text":"Learn stand-up from two professionals. Good for budding comics or nervous public speakers."
+},
+"370":{
+"name":"Anna Brennan",
+"page":57,
+"text":"Comedian who jokes about modern dating, sometimes a little rude."
+},
+"371":{
+"name":"Mick Neven",
+"page":57,
+"text":"Stand-up of 23 years with a laid-back style and stories of everyday mishaps."
+},
+"372":{
+"name":"Lauren Edwards",
+"page":57,
+"text":"Millennial stand-up, writer and singer with sell-out shows around the country."
+},
+"373":{
+"name":"The Tipsy Gypsies",
+"page":57,
+"text":"Three veteran musicians on guitar, fiddle and harmonica, playing jazz, blues and Celtic on a one-off tour."
+},
+"374":{
+"page":57,
+"text":"Birdmann and Egg's silly, tender circus comedy with original songs."
+},
+"375":{
+"name":"Em Loe",
+"page":58,
+"text":"Bounce juggler and acrobat who once represented Australia in gymnastics."
+},
+"376":{
+"name":"Nikki Britton",
+"page":58,
+"text":"High-energy storyteller and comedian seen on The Project and Deadloch."
+},
+"377":{
+"name":"Harley Breen",
+"page":58,
+"text":"Comedian and TV host with over 20 solo shows and an everyday-bloke style."
+},
+"378":{
+"page":58,
+"text":"Live Radio Woodfordia show over a glass of wine, with festival stories and guests."
+},
+"379":{
+"name":"Tyler Impossible",
+"page":58,
+"text":"Ten-year-old pianist and unicyclist whose tricks include riding a triple unicycle. His dad is the MC."
+},
+"380":{
+"name":"Dummies Corp",
+"page":58,
+"text":"World-class circus comedy company that makes family shows, founded in 2012."
+},
+"381":{
+"page":58,
+"text":"Ocean-themed family circus show with acrobatics, juggling and slapstick."
+},
+"382":{
+"page":59,
+"text":"A line-up of Australian comedians, from new faces to old hands."
+},
+"383":{
+"name":"Tony Rooke",
+"page":59,
+"text":"Magic, clowning, music and stunts, including a Houdini sword box, with plenty of audience help."
+},
+"384":{
+"page":59,
+"text":"Tony Rooke and Daniel Oldaker play two chaotic chefs in a physical comedy show."
+},
+"385":{
+"name":"Rainee Blake",
+"page":59,
+"text":"Singer and star of the TV series Nashville, known for her Joni Mitchell concert."
+},
+"386":{
+"name":"Trent H Baumann",
+"page":59,
+"text":"Absurd one-liner comic, also known as The Birdmann."
+},
+"387":{
+"page":59,
+"text":"Trent H Baumann shares comedy tricks from 20 years: persona, material and life as an artist."
+},
+"388":{
+"name":"The Iron Maidens",
+"page":59,
+"text":"80s-themed circus with German wheel, hoops, acrobatics and comedy."
+},
+"389":{
+"page":59,
+"text":"Trent H Baumann's absurd trip through the universe with one-liners and an epic soundtrack."
+},
+"390":{
+"page":59,
+"text":"Rainee Blake sings Joni Mitchell's classics and tells the stories behind them, with guitar and dulcimer."
+},
+"391":{
+"page":59,
+"text":"New Year's Day comedy line-up with a bit of everyone."
+},
+"392":{
+"page":60,
+"text":"Two teams debate whether what you don't know can't hurt you. With Wendy Harmer, Fiona Scott-Norman, Ian Lowe and more."
+},
+"393":{
+"name":"Denise Scott",
+"page":60,
+"text":"Much-loved comedian from Mother and Son, back in stand-up after a cancer diagnosis."
+},
+"394":{
+"page":60,
+"text":"Denise Scott's honest new show about sanity, resilience and finding laughs in a cancer ward."
+},
+"395":{
+"name":"Fiona Scott-Norman",
+"page":60,
+"text":"Melbourne humourist, broadcaster and chicken enthusiast who co-hosts Good Morning Woodfordia."
+},
+"396":{
+"name":"Wendy Harmer",
+"page":60,
+"text":"Comedian, author and broadcaster who was a pioneer for women in commercial radio."
+},
+"397":{
+"name":"Victoria Falconer",
+"page":60,
+"text":"Award-winning cabaret artist and multi-instrumentalist who co-leads Sydney's Hayes Theatre."
+},
+"398":{
+"name":"Lena Moon",
+"page":60,
+"text":"Comedian, writer and streamer with chaotic charm and a love of video games."
+},
+"399":{
+"name":"Freddie Arthur",
+"page":60,
+"text":"Mildura comedian who began stand-up as therapy for OCD and has performed at Edinburgh Fringe."
+},
+"400":{
+"page":60,
+"text":"Late-night variety show of aerials, acrobatics, juggling, hoops, roller skating and comedy."
+},
+"401":{
+"name":"Good Morning Woodfordia",
+"page":60,
+"text":"Start the day with Fiona Scott-Norman and Wendy Harmer, with interviews and tips on what's on."
+},
+"405":{
+"name":"The Watch List",
+"page":60,
+"text":"Up-and-coming comedians and others making their Woodford debut."
+},
+"406":{
+"page":61,
+"text":"Free play with hoops, balls and circus gear for toddlers and their carers."
+},
+"407":{
+"page":61,
+"text":"Climb, roll, bounce and play with circus gear, for ages 4 to 7 with a parent or carer."
+},
+"408":{
+"page":61,
+"text":"Climb, roll, bounce and try circus gear, for ages 8 to 12."
+},
+"409":{
+"page":61,
+"text":"Meet and spin with other fire artists. Fuel and safety gear supplied. Experienced fire performers only."
+},
+"410":{
+"page":61,
+"text":"Beginner clowning workshop full of silliness. You need to register."
+},
+"411":{
+"page":61,
+"text":"Learn multi-hoop tricks. You must already be able to spin one hoop, and you need to register."
+},
+"412":{
+"page":61,
+"text":"Beginner juggling and spinning with balls, scarves and clubs."
+},
+"413":{
+"page":61,
+"text":"Go further with tricks, patterns and partner passing. You should already juggle three objects. Ages 12+."
+},
+"414":{
+"page":61,
+"text":"Shared training time for professional and experienced circus artists to practise and swap skills. Ages 16+."
+},
+"415":{
+"page":61,
+"text":"Single-hoop tricks, flow and creative movement with Jaine Mieka. Register first. Ages 12+."
+},
+"416":{
+"page":61,
+"text":"Learn throws, flips and swings in groups of three. No acrobatics experience needed. Register first. Ages 12+."
+},
+"417":{
+"page":61,
+"text":"Build sequences from basic tumbling, first solo and then with partners. Some movement experience helps. Register first."
+},
+"418":{
+"page":61,
+"text":"Learn to juggle three balls, then try tricks with scarves and clubs. For beginners. Register first. Ages 9+."
+},
+"419":{
+"page":61,
+"text":"Aerial skills with Jaine Mieka, for beginners and experienced people. Register first. Ages 12+."
+},
+"420":{
+"page":61,
+"text":"Try hoop, stick and poi spinning with experienced fire artists. Ages 8+."
+},
+"421":{
+"page":61,
+"text":"Acrobatics, juggling, stilts and more with the Spaghetti Circus performers. Register first. Ages 8 to 14."
+},
+"422":{
+"page":63,
+"text":"New Year's Day poetry about firsts of all kinds, plus the Walk-Up of the Year announcement."
+},
+"423":{
+"name":"Anne-Marie Te Whiu",
+"page":63,
+"text":"Poet, editor and weaver whose first collection, Mettle, came out in 2025."
+},
+"424":{
+"page":63,
+"text":"CJ Shaw hosts some of Woodford's best storytellers."
+},
+"425":{
+"page":63,
+"text":"One-woman musical about Tilly, who escapes family violence, lives in her car and rebuilds her life."
+},
+"426":{
+"name":"Ian Mackay",
+"page":63,
+"text":"Offbeat poet and long-time Poets Breakfast host who also performs the work of dead and absent poets."
+},
+"428":{
+"name":"Claire G Coleman",
+"page":63,
+"text":"Wirlomin Noongar author of fiction, non-fiction and verse, including the award-winning Terra Nullius."
+},
+"429":{
+"name":"Penelope Swales",
+"page":63,
+"text":"Lawyer, writer and performer who co-wrote a one-woman musical about family violence and hope."
+},
+"430":{
+"page":64,
+"text":"Jinibara family read from Uncle Noel Blair's life story, from Cherbourg in the 1940s to Native Title holder."
+},
+"431":{
+"name":"Jan 'Yarn' Wositzky and Penny Glass",
+"page":64,
+"text":"Jan co-founded The Bushwackers. Penny is an actor who worked in Chilean prison theatre. Together they tell political stories."
+},
+"432":{
+"page":64,
+"text":"Stories, music and personal history about forgotten people, migrants and staying human in hard times."
+},
+"433":{
+"page":64,
+"text":"Fun, hands-on poetry writing workshop with Ani and CJ, with a short demonstration and simple techniques."
+},
+"434":{
+"name":"Kim Kenyon",
+"page":64,
+"text":"Poet who grew up in a treehouse on a remote island and has competed in the state slam finals."
+},
+"436":{
+"page":64,
+"text":"Ian Mackay hosts an hour of treasured writing by poets of the past."
+},
+"437":{
+"name":"David Hallett",
+"page":64,
+"text":"Performance poet with 50 years of comic, satirical and serious work, on stages from outback towns to New York."
+},
+"438":{
+"page":64,
+"text":"David Hallett performs a century of Australian poems, from Lawson and Paterson to Judith Wright and Oodgeroo Noonuccal."
+},
+"439":{
+"page":64,
+"text":"An evening of queer poetry about lived experience, connection and joy."
+},
+"440":{
+"name":"CJ Shaw",
+"page":64,
+"text":"Rhyming poet who turns modern Australian life into funny, satirical yarns."
+},
+"441":{
+"name":"Serani",
+"page":65,
+"text":"Brisbane performance poet and slam winner exploring identity and belonging."
+},
+"442":{
+"page":65,
+"text":"Musical about a family and the Queenslander house they have lived in since the 90s."
+},
+"443":{
+"name":"Grace Spinks",
+"page":65,
+"text":"Brisbane singer-songwriter and theatre-maker who mixes folk and musical theatre with family stories."
+},
+"444":{
+"name":"Nardi Simpson",
+"page":65,
+"text":"Yuwaalaraay storyteller, founding member of Stiff Gins and award-winning novelist."
+},
+"445":{
+"page":65,
+"text":"Start the day with a mix of new and established poets and spoken word artists."
+},
+"446":{
+"name":"Laniyuk",
+"page":66,
+"text":"Larrakia, Kungarakan, Gurindji and French poet, writer and artist whose work is about culture, language and land."
+},
+"447":{
+"name":"Dakota Feirer",
+"page":66,
+"text":"Bundjalung and Gumbaynggirr storyteller and poet on Indigenous resurgence, masculinity and repair."
+},
+"448":{
+"name":"Rae White",
+"page":66,
+"text":"Award-winning transgender poet and author, founder of Uplift Poetry and 4ZZZ radio presenter."
+},
+"449":{
+"name":"Divlji MC",
+"page":66,
+"text":"Poet and performer who came to Australia as a refugee and writes about grief and joy."
+},
+"450":{
+"name":"Frankie Jaiyeola",
+"page":66,
+"text":"Actor, comedian, singer and dancer whose one-woman shows mix comedy with song and story."
+},
+"451":{
+"page":66,
+"text":"Funny one-woman show about motherhood, identity and mixed heritage. Contains mild sexual references."
+},
+"452":{
+"name":"Nausicaä + Black Square String Quartet",
+"page":66,
+"text":"Poetic songs meet an adventurous string quartet, somewhere between folk and chamber music."
+},
+"453":{
+"page":66,
+"text":"Judith Wright's poetry turned into songs and strings, with spoken word and her own recorded voice."
+},
+"454":{
+"page":66,
+"text":"Take a seat, choose a prompt and chat one-on-one with a poet, who will write something just for you."
+},
+"456":{
+"page":67,
+"text":"Yoga session exploring the myths and meanings behind the poses."
+},
+"457":{
+"name":"Auslan Yoga",
+"page":67,
+"text":"Calm yoga led by Bec, a yoga teacher and Auslan interpreter, made to include the Deaf community."
+},
+"458":{
+"page":67,
+"text":"Calm morning yoga at your own pace, with breath and mindful movement."
+},
+"459":{
+"name":"Anya and Stef of West End Yoga (ft. Christiano del Lobo)",
+"page":67,
+"text":"Brisbane yoga teachers Anya and Stef lead flowing classes with live guitar and singing from Christiano."
+},
+"460":{
+"page":67,
+"text":"Grounding, heart-opening yoga flow with Anya and Stef."
+},
+"461":{
+"page":67,
+"text":"Slow floor-based yoga with long-held poses, deep rest and mantras with harmonium."
+},
+"462":{
+"name":"Andy Green",
+"page":67,
+"text":"Tai Chi teacher of 42 years who runs the Wu Wei School in Kyneton, Victoria."
+},
+"463":{
+"page":67,
+"text":"Gentle introduction to Tai Chi and Qi Gong. All levels."
+},
+"464":{
+"page":68,
+"text":"Gentle hip-opening yoga followed by yoga Nidra, a guided deep rest."
+},
+"465":{
+"name":"Gwyn Williams",
+"page":68,
+"text":"Movement therapist who created Zenthai Shiatsu, a mix of shiatsu, Thai massage and osteopathic techniques."
+},
+"466":{
+"page":68,
+"text":"Yoga with Gwyn Williams for freeing up the hips and lower back."
+},
+"467":{
+"page":68,
+"text":"Sunrise class with spiralling, exploratory movement to build strength without stiffness."
+},
+"468":{
+"page":68,
+"text":"Curious, playful movement and breath session inspired by Zenthai."
+},
+"469":{
+"page":68,
+"text":"Movement and breath practice for letting go of the old year and making space for 2027."
+},
+"470":{
+"name":"Chris Lane",
+"page":68,
+"text":"Guitarist, bansuri flute player and co-founder of OKA who makes soothing music for yoga and meditation."
+},
+"471":{
+"page":68,
+"text":"Quiet early group meditation by the Lake with live bamboo flute."
+},
+"472":{
+"name":"Exhale Yoga",
+"page":68,
+"text":"Hatha, Vinyasa and Yin yoga led by René Goetjes, with a live sound bath."
+},
+"473":{
+"page":68,
+"text":"Gentle Vinyasa and Hatha yoga to calm the mind and body."
+},
+"474":{
+"page":68,
+"text":"Whole-body strengthening yoga to start the day, themed on the sun."
+},
+"475":{
+"page":68,
+"text":"Gentle, restorative movement focused on the heart, kindness and calm."
+},
+"476":{
+"name":"Kunga Yogi Tsering",
+"page":68,
+"text":"Tibetan-born former monk who teaches yoga and meditation around the world."
+},
+"477":{
+"page":68,
+"text":"Slow practice of the Tibetan movements of Tril Khor with breath and stillness. Similar to Hatha yoga."
+},
+"478":{
+"page":68,
+"text":"Slow, supported poses with mindfulness and singing bowls. For deep rest."
+},
+"479":{
+"page":68,
+"text":"Meditation, breathwork and gentle movement to help you settle."
+},
+"480":{
+"page":68,
+"text":"Fast-paced practice of flowing movement and focused breath to build heat and energy."
+},
+"481":{
+"page":68,
+"text":"Silent group meditation beside Lake Gkula in the morning."
+},
+"482":{
+"page":68,
+"text":"Feel-good morning dance that starts gently and builds."
+},
+"483":{
+"page":68,
+"text":"Tantric yoga practice based on the moon, sun and fire."
+},
+"485":{
+"name":"Honor Morningstar",
+"page":69,
+"text":"5Rhythms dance teacher who leads free movement sessions with live world music."
+},
+"486":{
+"page":69,
+"text":"Dance session for releasing tension and settling the mind."
+},
+"487":{
+"page":69,
+"text":"Wild, playful free dance. Let go and move however you like."
+},
+"488":{
+"name":"Mark Purser",
+"page":69,
+"text":"Yoga and meditation teacher of 25 years, with live music from Shivam Rath."
+},
+"489":{
+"page":69,
+"text":"Movement, breath, mantra and meditation focused on the heart."
+},
+"490":{
+"page":69,
+"text":"Yoga, breath and mantra session that works through each chakra."
+},
+"491":{
+"page":69,
+"text":"Yoga exploring balance between opposites, such as sun and moon."
+},
+"492":{
+"name":"Heart Breath Awakening",
+"page":69,
+"text":"Guided circular breathwork with Laurel, with live music from Andy."
+},
+"493":{
+"page":69,
+"text":"Continuous, connected breathwork for lightness and calm."
+},
+"494":{
+"page":69,
+"text":"Conscious breathing session to lift energy and restore balance."
+},
+"495":{
+"page":69,
+"text":"Heart-focused breathwork about love and opening up."
+},
+"496":{
+"name":"ILLUME Girls",
+"page":69,
+"text":"Six-piece led by Gumatj matriarch Gambirra and her daughters, with harmonies and chants in Yolŋu Matha and English."
+},
+"497":{
+"page":69,
+"text":"Gambirra and her daughters lead breath, voice and movement drawn from ancestral knowledge."
+},
+"498":{
+"page":69,
+"text":"Yoga with no music, just you, the early birds and the view."
+},
+"499":{
+"name":"The Shakti Collective",
+"page":69,
+"text":"Four singer-songwriters and sound healers with rich harmonies and uplifting songs to sing and dance to."
+},
+"500":{
+"page":69,
+"text":"Sing and dance along to uplifting, harmony-rich songs."
+},
+"501":{
+"name":"Sarah White",
+"page":69,
+"text":"Environmental educator who leads mindful, reflective nature walks."
+},
+"502":{
+"page":69,
+"text":"Silent guided walk to look back on the year and set an intention for the next."
+},
+"503":{
+"name":"Kirtan Alive Collective",
+"page":69,
+"text":"Six-piece kirtan group playing call-and-response devotional music with harmonium, flute, violin and drums."
+},
+"504":{
+"page":69,
+"text":"Seated kirtan singing mixed with medicine songs and sacred folk."
+},
+"508":{
+"page":70,
+"text":"Yoga and deep breathing to open the chest and shoulders, themed on letting go."
+},
+"509":{
+"name":"Lisa Raquel Cowan - LRC in Motion",
+"page":70,
+"text":"Sunshine Coast movement teacher with a dance degree who blends several styles of body practice."
+},
+"510":{
+"page":70,
+"text":"Gentle Qigong with slow movement and breath, to find calm in the middle of the festival."
+},
+"511":{
+"name":"Lee Hardisty",
+"page":70,
+"text":"Kundalini yoga teacher and multi-instrumentalist whose playful classes include dance and song."
+},
+"512":{
+"name":"Janita Billingham",
+"page":70,
+"text":"Brisbane harpist playing traditional music from Ireland, Brittany and beyond."
+},
+"513":{
+"page":70,
+"text":"Energetic Kundalini practice followed by meditation and deep rest."
+},
+"514":{
+"page":70,
+"text":"Movement session about being present, expressing yourself and letting go of what's stuck."
+},
+"515":{
+"page":70,
+"text":"Kundalini yoga with no music, focused on your movement, breath and surroundings."
+},
+"516":{
+"page":70,
+"text":"Kundalini yoga with posture, movement and live music, ending in a song."
+},
+"517":{
+"name":"Sally Meredith",
+"page":70,
+"text":"Sunshine Coast teacher blending yoga, Qigong, dance and bodywork."
+},
+"518":{
+"page":70,
+"text":"Uplifting Vinyasa flow to wake you up and set the tone for the day."
+},
+"519":{
+"page":70,
+"text":"Slow Yin yoga with long, supported holds, hip openers and forward folds."
+},
+"520":{
+"page":70,
+"text":"Steadying evening yoga with standing balances and core work."
+},
+"521":{
+"name":"Festival Feet",
+"page":70,
+"text":"Friendly, gratitude-based running group led by Clay Dawson. All levels welcome."
+},
+"523":{
+"name":"Bring A Plate Dance",
+"page":71,
+"text":"Inclusive dance company bringing artists, community groups and audiences together to share dance from around the world."
+},
+"524":{
+"page":71,
+"text":"Playful all-levels dance workshop. You may be invited to join the Common Ground performance."
+},
+"525":{
+"name":"Oruru Carnaval and Andean Dancers",
+"page":71,
+"text":"Performers from Bolivia, Chile and Peru with dances from the Oruro Carnival, live instruments and bright costumes."
+},
+"526":{
+"page":71,
+"text":"Learn energetic warrior dances from the Amazonian lowlands and Bolivia."
+},
+"527":{
+"page":71,
+"text":"New Year's Eve show of Bolivian dances, costumes and rhythms."
+},
+"528":{
+"page":71,
+"text":"Australian bush dance with every step called and taught. No partner or experience needed."
+},
+"529":{
+"page":71,
+"text":"Learn the hora, an easy circle dance, and help try to make Australia's biggest one."
+},
+"530":{
+"name":"Dance Brave! All-Accessible Dance!",
+"page":71,
+"text":"Dance for every body, on wheels, feet, hands or knees. Led by Sarah from her wheelchair."
+},
+"531":{
+"page":72,
+"text":"Glamorous cabaret with Brazilian dance and live Latin jazz."
+},
+"532":{
+"page":72,
+"text":"Learn a traditional Luo welcoming dance from Africa with voice, drums and body percussion."
+},
+"533":{
+"page":72,
+"text":"Learn an African dance that honours the hyena and tells of its disappearance from Luo regions."
+},
+"534":{
+"name":"Yumi",
+"page":72,
+"text":"Traditional Thai dancer who specialises in the dances of Isan, in northeast Thailand."
+},
+"535":{
+"page":72,
+"text":"The finalists battle it out alongside professional dancers from Elements Collective."
+},
+"536":{
+"name":"Evoke Dance & Theatre Company",
+"page":72,
+"text":"Dance and theatre company telling stories through movement and music."
+},
+"537":{
+"page":72,
+"text":"Learn Colombia's fast-footed style of salsa, then dance. No experience needed."
+},
+"538":{
+"page":72,
+"text":"Learn Puerto Rican ChaCha steps. All levels."
+},
+"539":{
+"name":"Badtjala Dancers",
+"page":72,
+"text":"Young Badtjala women keeping their songs, dances and culture alive."
+},
+"540":{
+"name":"Elements Collective",
+"page":72,
+"text":"Brisbane hip hop dance company founded in 2010 by champion b-girl Flix."
+},
+"541":{
+"page":72,
+"text":"Street dance session with some of Queensland's strongest dancers battling head to head. All ages."
+},
+"542":{
+"page":72,
+"text":"Qualifying round for the dance battle, open to people from the earlier workshops."
+},
+"543":{
+"name":"Confidance Cloggers",
+"page":72,
+"text":"Brisbane group mixing Appalachian clogging with modern music."
+},
+"544":{
+"page":72,
+"text":"Learn clogging, a percussive step dance from the Appalachian mountains."
+},
+"545":{
+"page":72,
+"text":"High-energy clogging session with basic rhythms and steps."
+},
+"546":{
+"page":72,
+"text":"Learn basic clogging steps and turn your feet into part of the music."
+},
+"547":{
+"name":"Eamonn O'Flaherty",
+"page":72,
+"text":"Contact improvisation teacher who founded the Body Choir troupe."
+},
+"548":{
+"page":72,
+"text":"Try contact dance with lifts, spins and partner work. Beginners and experienced dancers welcome. Ages 18+."
+},
+"549":{
+"page":73,
+"text":"Hip hop grooves, party dances and freestyle basics. All ages and levels."
+},
+"550":{
+"name":"Kizuna Taiko",
+"page":73,
+"text":"Gold Coast group playing Japanese taiko drums on stage and in workshops."
+},
+"551":{
+"page":73,
+"text":"High-energy performance of traditional Japanese taiko drumming."
+},
+"552":{
+"page":73,
+"text":"Try taiko drumming and dance movement together. No experience needed. All ages."
+},
+"553":{
+"name":"Mathan Dubh",
+"page":73,
+"text":"Duo playing lively Scottish dance music."
+},
+"554":{
+"page":73,
+"text":"New Year's Eve Scottish dancing with callers to guide you. Family-friendly, no partner needed."
+},
+"555":{
+"page":73,
+"text":"See regional Thai dances and learn some of the moves, costumes and meanings."
+},
+"556":{
+"page":73,
+"text":"Learn the high-kicking French CanCan. No experience needed."
+},
+"557":{
+"name":"Gubbi Gubbi Dance",
+"page":73,
+"text":"Sunshine Coast group led by song man Lyndon Davis, sharing Kabi Kabi dances and stories."
+},
+"558":{
+"page":73,
+"text":"Family workshop with Gubbi Gubbi song, dance, didjeridoo, art and stories of Country."
+},
+"559":{
+"page":73,
+"text":"Scottish dance party with every dance called and taught. No partner needed."
+},
+"560":{
+"name":"Mad Dance House",
+"page":73,
+"text":"Brisbane dance studio, open since 2003, teaching everything from hip-hop to ballet."
+},
+"561":{
+"page":73,
+"text":"Learn simple hip hop party dances. All ages, beginners welcome."
+},
+"562":{
+"page":73,
+"text":"Dance to samba, forró, funk and more with live Brazilian drumming."
+},
+"563":{
+"page":73,
+"text":"Join a Luo rhythm circle with drums, body percussion and voice."
+},
+"564":{
+"page":74,
+"text":"Easy Australian bush dancing with a friendly caller. No experience needed."
+},
+"565":{
+"name":"The CoTen - Traditional Japanese Performing Arts",
+"page":74,
+"text":"Classical Japanese dance, Butoh and taiko drums bring ancient Japanese myths to life."
+},
+"566":{
+"page":74,
+"text":"Try Butoh, an unusual Japanese dance form between tradition and the avant-garde."
+},
+"567":{
+"page":74,
+"text":"New Year's Eve bush dance for the whole family with the band Good Tunes. Easy dances for everyone."
+},
+"568":{
+"page":74,
+"text":"Family Bollywood and bhangra dance with Harsel, Parvyn and Khiaan Singh. All ages."
+},
+"569":{
+"page":74,
+"text":"Learn the basics of English Morris dancing."
+},
+"570":{
+"name":"YJ Dance",
+"page":74,
+"text":"Gold Coast and Brisbane K-pop dance group for all ages and abilities."
+},
+"571":{
+"page":74,
+"text":"Watch K-pop dancing, then learn some of the moves."
+},
+"572":{
+"page":74,
+"text":"A night of K-pop performance with chances to join in."
+},
+"573":{
+"page":74,
+"text":"Japanese dance theatre telling the myth of Amano Iwato with Butoh, classical dance and taiko drums."
+},
+"574":{
+"page":74,
+"text":"Learn about Butoh and Nihon Buyo, a traditional Japanese dance form."
+},
+"575":{
+"page":74,
+"text":"Join in African dance from the Luo people, with energetic movement and rhythm."
+},
+"576":{
+"name":"Mayi Wunba",
+"page":74,
+"text":"Djabugay and Western Yalanji dance troupe from Far North Queensland, led by Bertie Riley."
+},
+"577":{
+"page":74,
+"text":"Learn easy, fast partner dances. All levels."
+},
+"578":{
+"name":"Markham Galut",
+"page":75,
+"text":"Papua New Guinean dancer, choreographer, actor and musician from Morobe Province."
+},
+"579":{
+"page":75,
+"text":"Learn Papua New Guinean dance by watching, repeating and moving together. No experience needed."
+},
+"580":{
+"page":75,
+"text":"Learn traditional dances from Gyimes in Transylvania, from slow and graceful to very fast."
+},
+"581":{
+"page":75,
+"text":"Djabugay and Western Yalanji dance, didgeridoo, painting and stories, hands-on."
+},
+"582":{
+"name":"Zumpa",
+"page":75,
+"text":"Italian folk and world music with a gypsy flavour, inspired by fishing villages and olive groves."
+},
+"583":{
+"page":75,
+"text":"Dance party with Italian village dances, led by Zumpà."
+},
+"584":{
+"page":75,
+"text":"Family dance to Italian, folk and gypsy-style music."
+},
+"585":{
+"name":"Transylvanian Circle Dance",
+"page":75,
+"text":"Andrew Kocsis and Nora Kovacs share circle dances from remote Transylvania, with fiddle. All ages."
+},
+"586":{
+"page":75,
+"text":"Learn simple Hungarian circle dances to live fiddle."
+},
+"587":{
+"name":"Melbourne Scandi Session",
+"page":75,
+"text":"Fiddle, nyckelharpa and guitar playing dance tunes from Sweden, Norway and Finland."
+},
+"588":{
+"page":75,
+"text":"Quick introduction to Scandinavian dances, including polska and waltz."
+},
+"589":{
+"page":75,
+"text":"Easy Scandinavian social dances with the Melbourne Scandi Session. Beginners welcome."
+},
+"590":{
+"page":75,
+"text":"Learn lively Irish céilí dances. No experience needed."
+},
+"591":{
+"name":"Jinibara Dance Group",
+"page":75,
+"text":"Traditional Owners of the Woodford area sharing Jinibara stories, culture and dance across generations."
+},
+"592":{
+"page":76,
+"text":"Playful game where you invent objects from possible futures."
+},
+"593":{
+"page":76,
+"text":"Learn some Auslan and about Deaf culture. Beginners welcome."
+},
+"594":{
+"page":76,
+"text":"Jan Wositzky and Penny Glass on how stories work, with tips for performing them."
+},
+"595":{
+"page":76,
+"text":"Laniyuk and Te Raukura share practical skills for handling conflict in communities and movements."
+},
+"596":{
+"page":76,
+"text":"Free evening play space for making stories with puppets. All ages."
+},
+"597":{
+"page":76,
+"text":"Interactive game about navigating change and imagining possible futures."
+},
+"598":{
+"page":76,
+"text":"Learn to work a marionette in a silly, energetic workout."
+},
+"599":{
+"page":76,
+"text":"Guided sensory session for slowing down and connecting with nature."
+},
+"600":{
+"page":76,
+"text":"Learn rumba flamenca rhythms through clapping, percussion and guitar. Bring a guitar or percussion instrument."
+},
+"601":{
+"page":76,
+"text":"Explore Balkan rhythms and Eastern melodies. Bring your instrument. Singers welcome too."
+},
+"602":{
+"page":76,
+"text":"Learn bluegrass guitar techniques and rhythms with Marcus Church."
+},
+"603":{
+"page":76,
+"text":"Learn the Irish frame drum with Rory Kelly. Bring your bodhrán. All levels."
+},
+"604":{
+"page":76,
+"text":"Tricks and licks for playing gypsy jazz and blues on the fiddle."
+},
+"605":{
+"page":76,
+"text":"Group session making a \"compass\" for decisions that care for nature as well as people."
+},
+"606":{
+"page":76,
+"text":"Basics of freediving, including relaxing and holding your breath."
+},
+"607":{
+"name":"The Mad Scrabblers",
+"page":76,
+"text":"Megs and John, tournament Scrabble players and club hosts, run friendly word games."
+},
+"608":{
+"page":76,
+"text":"Quick-fire speed Scrabble for singles and anyone who wants to meet people. Clothes stay on."
+},
+"609":{
+"page":76,
+"text":"Sign up for daily classes in fiddle, whistle, flute, guitar, bodhrán and voice. Bring your own instrument."
+},
+"610":{
+"page":77,
+"text":"Look closely at the mosses around Woodfordia and learn to identify them."
+},
+"611":{
+"page":77,
+"text":"See Helen Schwencke's new butterfly artworks along the Butterfly Walk."
+},
+"612":{
+"page":77,
+"text":"Light trap night walk to see nocturnal insects up close. Bring a torch."
+},
+"613":{
+"page":77,
+"text":"Guided walk to find butterflies, bugs and other small creatures."
+},
+"614":{
+"page":77,
+"text":"Nature walk with Milly Moon, a short writing exercise and group singing."
+},
+"615":{
+"page":77,
+"text":"Learn how to hold and play the Irish frame drum, plus its history."
+},
+"616":{
+"page":77,
+"text":"Learn classic Celtic tunes on fiddle or mandolin with Kristin Kelly. Banjos welcome."
+},
+"617":{
+"page":77,
+"text":"First steps on the Irish fiddle with Kristin Kelly."
+},
+"618":{
+"page":77,
+"text":"Learn to accompany folk songs and tunes with Alan Kelly. Bring a guitar."
+},
+"619":{
+"page":77,
+"text":"Introduction to folk singing with Penny Davies. Everyone can join in."
+},
+"620":{
+"page":77,
+"text":"Learn folk songs and easy harmonies with Penny Davies."
+},
+"621":{
+"page":77,
+"text":"Basics of folk guitar with Alan Kelly."
+},
+"622":{
+"page":77,
+"text":"Hear and learn about classical Arab music, its scales and improvisation, with Tarab Ensemble."
+},
+"623":{
+"page":77,
+"text":"Learn a klezmer tune with the band Chutney. String and wind players can bring instruments."
+},
+"624":{
+"page":77,
+"text":"Learn Irish tunes in the New York Sligo style with Brian Conway. Bring an instrument."
+},
+"625":{
+"page":77,
+"text":"Learn to sing Scottish songs at full volume. Ages 6+."
+},
+"626":{
+"page":77,
+"text":"Learn migration-shaped songs and unusual rhythms with MZAZA. Lyrics and sheet music provided."
+},
+"627":{
+"page":77,
+"text":"Kids write an original song with singer-songwriter Harriet and may perform it together."
+},
+"628":{
+"page":77,
+"text":"Workshop on the fiddle music of Mick Doherty, from a famous Donegal family."
+},
+"629":{
+"page":77,
+"text":"Folk tunes, phrasing and technique for flute and whistle players."
+},
+"630":{
+"page":77,
+"text":"First steps on the Irish flute or whistle with Belinda Tucker."
+},
+"631":{
+"page":77,
+"text":"Learn short songs of joy and lament by ear and sing them together outdoors."
+},
+"634":{
+"page":78,
+"text":"Sing along to sea shanties with Fishpatrick from The Salty Sirens and friends."
+},
+"635":{
+"page":78,
+"text":"Learn lively Québécois reels, jigs and \"crooked\" tunes."
+},
+"636":{
+"page":78,
+"text":"The East Pointers host a session of Prince Edward Island fiddle tunes."
+},
+"637":{
+"page":78,
+"text":"Learn rounds, tongue twisters and easy harmonies with Good Habits."
+},
+"638":{
+"page":78,
+"text":"Modern queer sea shanties with harmonies and accordion."
+},
+"639":{
+"name":"The Salty Sirens",
+"page":78,
+"text":"Queer shanty group with four-part harmonies, fiddle, accordion, cello and whistle."
+},
+"640":{
+"page":78,
+"text":"Late-night informal music session. The people who turn up to play set the mood."
+},
+"641":{
+"page":78,
+"text":"Sing in harmony with Maggie and Elsie Rigby, learning songs by ear."
+},
+"642":{
+"page":79,
+"text":"Play or listen to jigs, reels and hornpipes. Musicians welcome."
+},
+"643":{
+"page":79,
+"text":"Tunes from Galicia, Brittany, the Basque Country and other lesser-known Celtic places."
+},
+"644":{
+"page":79,
+"text":"Session of Scottish reels, jigs, strathspeys and marches."
+},
+"645":{
+"page":79,
+"text":"Django Reinhardt-style jam for all players. Chord sheets provided."
+},
+"646":{
+"page":79,
+"text":"Old Australian bush dance tunes with Andy Paterson."
+},
+"647":{
+"page":79,
+"text":"Young trad players lead their favourite tunes at their favourite speeds."
+},
+"648":{
+"page":79,
+"text":"Bluegrass jam on fiddles, guitars, banjos, basses and mandolins."
+},
+"649":{
+"page":79,
+"text":"Brass jam with everything from Balkan tunes to pop covers. Mistakes welcome."
+},
+"650":{
+"page":79,
+"text":"Learn old-time tunes by ear with Louise Bally."
+},
+"651":{
+"page":79,
+"text":"Group singing with Don Jarmey and friends."
+},
+"652":{
+"page":79,
+"text":"Sea shanties with Don Jarmey and friends."
+},
+"653":{
+"page":79,
+"text":"New Orleans street band music with Ken Field."
+},
+"654":{
+"page":79,
+"text":"Folk tunes from Sweden, Norway, Denmark and Finland."
+},
+"655":{
+"page":79,
+"text":"Late-night drum circle, a long-standing Chai Tent tradition. Bring drums or percussion."
+},
+"656":{
+"page":79,
+"text":"Bring a ukulele or just your voice. Chords are projected, no experience needed."
+},
+"657":{
+"page":79,
+"text":"Irish-themed music session led by women."
+},
+"658":{
+"page":79,
+"text":"Traditional rural American fiddle tunes, ballads and songs."
+},
+"659":{
+"page":79,
+"text":"Historical English and Australian colonial dance tunes. Suits strings, woodwind, piano and guitar."
+},
+"660":{
+"page":79,
+"text":"Gypsy-style jam with Karavana Flamenca and A Las Raices. Bring an instrument."
+},
+"661":{
+"page":79,
+"text":"Learn tunes slowly, with plenty of repeats, in a relaxed session with Nicole Murray."
+},
+"662":{
+"page":79,
+"text":"David De Santi shares tunes from around the world. Acoustic instruments welcome, sheet music provided."
+},
+"663":{
+"page":79,
+"text":"Learn Italian tunes from David De Santi's tunebook. Sheet music provided."
+},
+"664":{
+"page":79,
+"text":"Bigger New Year's Eve edition of the Chai Tent's nightly percussion jam."
+},
+"665":{
+"name":"Andrew Clermont’s Supper Club",
+"page":79,
+"text":"Andrew Clermont leads a night of genre-hopping music with special guests."
+},
+"668":{
+"page":82,
+"text":"Contouring and other ways to make more striking face designs. Ages 14+."
+},
+"669":{
+"page":82,
+"text":"Sew your own pair of shorts from start to finish. Ages 14+."
+},
+"670":{
+"page":82,
+"text":"Needle-felt a toadstool from wool to stand, pin on a hat or hang. Ages 16+."
+},
+"671":{
+"page":82,
+"text":"Draw with both hands at once in a guided art therapy session about process and self-awareness."
+},
+"672":{
+"page":82,
+"text":"Cut leaves from copper sheet and colour them with a torch. Ages 15+."
+},
+"673":{
+"page":82,
+"text":"Learn basket weaving while Aunty Barb and Ann-Maree share stories. All levels."
+},
+"674":{
+"page":82,
+"text":"Turn old teatowels into a lined bumbag. Basic sewing experience helps. Ages 16+."
+},
+"675":{
+"page":82,
+"text":"Parents and kids make a calm-me-down kit with a children's counsellor and an occupational therapist."
+},
+"676":{
+"page":82,
+"text":"Make and decorate your own leather belt. Ages 18+."
+},
+"677":{
+"page":82,
+"text":"Make a pair of leather sandals with Pendragon Shoes. All levels. Ages 16+."
+},
+"678":{
+"page":82,
+"text":"Learn about herbs and spices with a naturopath and blend your own chai."
+},
+"679":{
+"page":82,
+"text":"Turn copper and brass offcuts into plant-inspired earrings."
+},
+"680":{
+"page":82,
+"text":"Watercolour basics using flowers and leaves. Ages 14+."
+},
+"681":{
+"page":82,
+"text":"Learn to find plants in your backyard and build a small terrarium to take home."
+},
+"682":{
+"page":82,
+"text":"Make an art therapy piece with henna, watercolour and pen, inspired by Rumi and Islamic art."
+},
+"683":{
+"page":82,
+"text":"Weave the top of your own stool in two parts. For beginners. Ages 14+."
+},
+"684":{
+"page":82,
+"text":"Make a collage that expresses your ideas and feelings. Ages 12+."
+},
+"686":{
+"page":83,
+"text":"Print your own artwork on a shirt and bag, and take home the screens. Ages 15+."
+},
+"687":{
+"page":83,
+"text":"Women gather to weave earrings and share stories with Aboriginal artist Sharni Ferrari."
+},
+"688":{
+"page":83,
+"text":"Try charcoal drawing, from lines and tone to landscapes. No experience needed."
+},
+"689":{
+"page":83,
+"text":"Loose sketching, odd movement exercises and messy painting to quiet your inner critic."
+},
+"690":{
+"page":83,
+"text":"Make deep-blue sun prints on paper and fabric using plants, lace and found objects."
+},
+"691":{
+"page":83,
+"text":"Life drawing with magic lanterns, shadows and theatrical light. Nude, semi-nude and costumed models. Ages 18+."
+},
+"692":{
+"page":83,
+"text":"Weave something wearable from invasive plant fibres with Bundjalung weaver Bindimu. Ages 16+."
+},
+"694":{
+"page":84,
+"text":"Make a flower collage from fabric scraps, paper and paint. All levels. Ages 14+."
+},
+"695":{
+"page":84,
+"text":"Weave a long-lasting crown from cat's claw vine and add faux flowers and ribbons. Ages 10+."
+},
+"696":{
+"page":84,
+"text":"Make layered prints with a gel plate, plants and textured fabric. Ages 12+."
+},
+"697":{
+"page":84,
+"text":"Bring an unfinished sewing project or a question and get help. Machines and materials available."
+},
+"698":{
+"page":84,
+"text":"Wet-felt a crossbody bag big enough for a phone or glasses. Ages 15+."
+},
+"699":{
+"page":84,
+"text":"Make colourful felted hair wraps and extensions. Ages 15+."
+},
+"700":{
+"page":84,
+"text":"Shape clay pinch pots inspired by pods, nests and shells. Firing and postage cost extra. Ages 14+."
+},
+"701":{
+"page":84,
+"text":"Wander Woodfordia sketching and painting with a guide. You keep a watercolour kit. Ages 14+."
+},
+"702":{
+"page":84,
+"text":"Sew your own skirt with roomy pockets over two sessions. Ages 14+."
+},
+"703":{
+"page":84,
+"text":"Blend your own herbal teas with naturopath Dominique Livkamal. Ages 16+."
+},
+"704":{
+"page":84,
+"text":"Make a pendant from desert hardwood with a set stone and burnt-in designs. All levels. Ages 16+."
+},
+"705":{
+"page":84,
+"text":"Make seamless felt bangles from wool."
+},
+"706":{
+"page":84,
+"text":"Felt a sculptural wizard hat from colourful wool."
+},
+"707":{
+"page":84,
+"text":"Relaxed art journaling with collage, mark making and texture. No art skills needed."
+},
+"708":{
+"page":84,
+"text":"Make a floral wall hanging from recycled fabric, paint and simple embroidery. Ages 14+."
+},
+"709":{
+"page":84,
+"text":"Fill a page with marks and colour, then hunt for beautiful moments in it. No experience needed. Ages 18+."
+},
+"711":{
+"page":85,
+"text":"Women and children weave a flower lei and learn some Hawaiian chant."
+},
+"712":{
+"page":85,
+"text":"Make a drum lampshade for a pendant or table lamp. Ages 14+."
+},
+"713":{
+"page":85,
+"text":"Learn to tie, identify and undo useful knots. Ropes supplied. Ages 10+."
+},
+"714":{
+"page":85,
+"text":"Learn to knit by making hand warmers. Beginners welcome. Ages 12+."
+},
+"715":{
+"page":85,
+"text":"Paint an arrangement of objects, fruit and flowers in acrylics. Ages 14+."
+},
+"716":{
+"page":85,
+"text":"Make a colourful glass mosaic suncatcher. Ages 10+."
+},
+"717":{
+"page":85,
+"text":"Make a leather feather inspired by the glossy black cockatoo, for a cuff, bookmark or hat band. Ages 18+."
+},
+"719":{
+"page":85,
+"text":"Burn your own design into a timber goblet. Ages 16+."
+},
+"720":{
+"page":85,
+"text":"Weave a water bottle holder from discarded fishing net rope collected on Arnhem Land beaches."
+},
+"721":{
+"page":85,
+"text":"Playful, affirming textile and paint workshop celebrating vulva art. Ages 18+."
+},
+"722":{
+"page":85,
+"text":"Hand-stitch a textile brooch with an experienced maker. No experience needed."
+},
+"723":{
+"page":85,
+"text":"Paint your face or body with colours, stencils and biodegradable glitter. Ages 14+."
+},
+"724":{
+"page":85,
+"text":"Decorate a leather band to fit your own hat. Ages 18+."
+},
+"725":{
+"page":85,
+"text":"Weave a small basket from old fishing nets and recycled materials, and learn the story behind ghost nets."
+},
+"726":{
+"page":85,
+"text":"Weave a hand broom or tiny broom earrings from recycled fishing net rope."
+},
+"728":{
+"page":86,
+"text":"Queer teens make their own small booklet of art, poetry and stories. Ages 13 to 19."
+},
+"729":{
+"page":86,
+"text":"Sew a sun hat you can wear two ways. Ages 14+."
+},
+"730":{
+"page":86,
+"text":"See the light-themed sculpture that potters build up piece by piece through the festival."
+},
+"731":{
+"page":86,
+"text":"Make a pair of sterling silver cuff earrings. Ages 14+."
+},
+"732":{
+"page":86,
+"text":"Introductory lesson on the pottery wheel. Get muddy and throw a bowl."
+},
+"733":{
+"page":86,
+"text":"Sunset pottery wheel lesson for two, whether partners or friends."
+},
+"734":{
+"page":86,
+"text":"Make something wearable with punch needle, colour and texture."
+},
+"735":{
+"page":86,
+"text":"Weave a small mug rug or wall hanging on a mini loom. Ages 13+."
+},
+"736":{
+"page":86,
+"text":"Learn to draw simple objects in proportion with graphite and charcoal. No experience needed. Ages 15+."
+},
+"737":{
+"page":86,
+"text":"Decorate a timber box with burnt designs and inlay an Australian opal."
+},
+"738":{
+"page":86,
+"text":"Build a camera from scavenged materials, take photos around the festival and develop them in a darkroom."
+},
+"739":{
+"page":86,
+"text":"Life drawing with Dr Bill Platz and a surprise guest model. Beginners welcome."
+},
+"740":{
+"page":86,
+"text":"Knot a gemstone bracelet with crystal beads."
+},
+"741":{
+"page":86,
+"text":"Put together and string your own marionette from clay pieces and recycled bits. Ages 13+."
+},
+"742":{
+"page":86,
+"text":"Make a wearable mask from papier-mâché and recycled materials. Ages 12+."
+},
+"744":{
+"page":87,
+"text":"Tips from a naturopath for making cold brew iced teas."
+},
+"745":{
+"page":87,
+"text":"Pick a tarot card and embroider its design in backstitch. For beginners. Ages 16+."
+},
+"746":{
+"page":87,
+"text":"Carve a pantry scoop from pine and learn the basics of wood carving. Beginner friendly."
+},
+"747":{
+"page":87,
+"text":"Bring a white t-shirt and tie dye it. No skills needed. Ages 5+."
+},
+"748":{
+"page":87,
+"text":"Make a stained glass flower using copper foil and solder. Ages 18+."
+},
+"749":{
+"page":87,
+"text":"Build a steampunk hat with gears and chains. Ages 15+."
+},
+"750":{
+"page":87,
+"text":"Decorate a calico bag with paint, fabric pieces and stitching."
+},
+"751":{
+"page":87,
+"text":"Learn portrait photography and practise on the streets of Woodfordia. Bring a camera or phone. Ages 12+."
+},
+"752":{
+"page":87,
+"text":"Unhurried hand stitching with colour and upcycled fabrics."
+},
+"753":{
+"page":87,
+"text":"Guided movement and reflection, then a collage drawn from your dreams and memories."
+},
+"754":{
+"page":87,
+"text":"Make a stained glass heart or sun panel. Ages 18+."
+},
+"755":{
+"page":87,
+"text":"Make your own textured sterling silver ring. Ages 14+."
+},
+"756":{
+"page":87,
+"text":"Make a silver leaf pendant and learn silversmithing basics."
+},
+"757":{
+"page":87,
+"text":"Make a set of silver stacking rings."
+},
+"758":{
+"page":87,
+"text":"Arrange a dried flower bouquet to take home. All levels. Ages 10+."
+},
+"759":{
+"page":87,
+"text":"Knot a beaded necklace with a crystal pendant."
+},
+"761":{
+"page":88,
+"text":"Carve a wooden stingray from Australian pine, with carving basics and safety."
+},
+"762":{
+"page":88,
+"text":"Drop in, weave at your own pace and enjoy the company. Ages 14+."
+},
+"763":{
+"page":88,
+"text":"Wrap a crystal in macramé to make a necklace."
+},
+"764":{
+"page":88,
+"text":"Make a mini zine with poet Rae White. No experience needed."
+},
+"765":{
+"page":88,
+"text":"Learn three weaving stitches with hand-dyed raffia. Ages 14+."
+},
+"766":{
+"page":88,
+"text":"Make a gemstone choker with simple micro-macramé."
+},
+"767":{
+"page":88,
+"text":"Carve a wooden chicken and learn traditional carving basics. Beginner friendly."
+},
+"768":{
+"page":88,
+"text":"Carve a wooden spoon the old way, then oil it and take it home. Ages 18+."
+},
+"769":{
+"page":88,
+"text":"Weave a turtle or tortoise from cat's claw vine, an invasive weed. Ages 12+."
+},
+"770":{
+"page":88,
+"text":"Weave an oval basket from cat's claw vine, an invasive weed. Ages 12+."
+},
+"771":{
+"page":88,
+"text":"Paint outdoors with equipment provided. Beginners and experienced artists welcome."
+},
+"772":{
+"page":88,
+"text":"Design a mermaid, fairy or siren crown. Ages 15+."
+},
+"773":{
+"page":88,
+"text":"Print your own design onto fabric using ink and drawing. All levels."
+},
+"774":{
+"page":88,
+"text":"Turn board game pieces, toys and pencils into jewellery. Ages 8+."
+},
+"775":{
+"page":88,
+"text":"Play with watercolours, textas and salt. Ages 8+."
+},
+"776":{
+"page":88,
+"text":"Weave a small lightshade from cat's claw vine, an invasive weed. Ages 12+."
+},
+"777":{
+"page":88,
+"text":"Write and draw for the festival's community zine, led by Jeremy Staples and now in its eighth year."
+},
+"779":{
+"page":90,
+"text":"Family circus with juggling, hoops, knives and bowling balls."
+},
+"780":{
+"page":90,
+"text":"Luke Forrester juggles clubs, balls and umbrellas in a fast, funny show."
+},
+"782":{
+"page":90,
+"text":"Stilt-walking fire fighters who cool the crowd with cold air and water."
+},
+"784":{
+"page":90,
+"text":"The festival's slowest lifeguards patrol in slow motion."
+},
+"785":{
+"page":90,
+"text":"Moss-covered performers move slowly, like stacked stone towers coming to life."
+},
+"786":{
+"name":"Miss Bubbles",
+"page":91,
+"text":"Bubble artist with giant bubbles, homemade contraptions and a bubble bicycle."
+},
+"787":{
+"page":91,
+"text":"A giant rubber duck and thousands of bubbles roam the festival."
+},
+"788":{
+"page":91,
+"text":"Miss Bubbles rides past on a wind-powered bicycle, blowing bubbles."
+},
+"790":{
+"page":91,
+"text":"Glen and Glenda roam the cafes and serve a menu of jokes, songs and dramatic monologues."
+},
+"791":{
+"page":91,
+"text":"Two funny, mysterious travellers who followed a bright star here to share wisdom and mischief."
+},
+"792":{
+"name":"Jeffry Feeger",
+"page":91,
+"text":"Papua New Guinean artist best known for portraits and paintings of people."
+},
+"793":{
+"page":91,
+"text":"Watch Jeffry Feeger paint live, responding to the music and people around him."
+},
+"794":{
+"name":"Fairytale Flow",
+"page":91,
+"text":"Fauns on jumping stilts and a unicycle, with flute and harp."
+},
+"797":{
+"page":91,
+"text":"Have your fortune told with household objects and scattered tools."
+},
+"798":{
+"page":91,
+"text":"Playful photo mission with tips for better selfies."
+},
+"799":{
+"name":"Woodford Morris Dancers",
+"page":91,
+"text":"Morris dancers from across Australia, who gather at Woodford each year."
+},
+"800":{
+"name":"O, The Observer & Dot",
+"page":92,
+"text":"Roving street-theatre pair: a cosmic eye and its living camera."
+},
+"803":{
+"page":92,
+"text":"Two silent wanderers with pockets of odd trinkets, who draw you into games and mysterious exchanges."
+},
+"805":{
+"page":92,
+"text":"A laneway of living statues by two-time world champions."
+},
+"806":{
+"name":"Lian Husi Timor",
+"page":92,
+"text":"Timorese performers from South East Queensland with music, group dances and storytelling."
+},
+"807":{
+"page":92,
+"text":"Finley Wegener turns Woodfordia's natural sounds into a live, experimental sound work."
+},
+"808":{
+"page":92,
+"text":"A sailboat from another world to explore, with projections, sound and interactive objects."
+},
+"809":{
+"name":"Beach Volleyball",
+"page":92,
+"text":"Silly characters play volleyball by their own rules against unexpected opponents."
+},
+"810":{
+"name":"Jasper Fleer",
+"page":93,
+"text":"Tasmanian juggler, 21, with a rhythmic, musical show."
+},
+"811":{
+"name":"The Butterflies",
+"page":93,
+"text":"Giant colourful butterflies swoop through the streets at twilight."
+},
+"812":{
+"name":"April Lee Fields",
+"page":93,
+"text":"Author, singer and spoken word artist who reads her own work over music."
+},
+"813":{
+"page":93,
+"text":"April wanders with a basket of tea, offering small tea ceremonies and poems."
+},
+"814":{
+"page":93,
+"text":"Janita Billingham wanders as a woodland spirit, playing harp in quiet corners."
+},
+"815":{
+"page":93,
+"text":"Glamorous ibis characters roam the streets looking for love and respect."
+},
+"816":{
+"page":93,
+"text":"Charlie Chaplin-inspired street characters with humour and tenderness."
+},
+"817":{
+"name":"Green Man At Large",
+"page":93,
+"text":"The Green Man of Celtic tradition wanders the streets with live melodeon and whistle."
+},
+"818":{
+"name":"Confashional",
+"page":93,
+"text":"Interactive performance and installation about fashion guilt and clothing waste."
+},
+"819":{
+"page":94,
+"text":"Make and decorate mud doughnuts with Costa the Garden Gnome."
+},
+"820":{
+"page":94,
+"text":"Build towering mud burgers with Costa the Garden Gnome."
+},
+"821":{
+"page":94,
+"text":"Learn a song together, then sing it on stage as a choir. All ages."
+},
+"822":{
+"page":94,
+"text":"Nature walk and yarning circle where kids speak up for nature, ending in a parade."
+},
+"823":{
+"page":94,
+"text":"Make mud pizzas with dirtgirl and scrapboy."
+},
+"824":{
+"name":"dirtgirlworld",
+"page":94,
+"text":"Characters from the TV show, including Costa the Garden Gnome, dirtgirl and scrapboy."
+},
+"825":{
+"page":94,
+"text":"Songs, dancing and games with the whole dirtgirlworld family."
+},
+"826":{
+"page":94,
+"text":"Sculpt and decorate mud pies with dirtgirl and scrapboy."
+},
+"827":{
+"page":94,
+"text":"The big muddy finale, with giant mud pies, music and laughter."
+},
+"828":{
+"name":"Amazing Fun For Kids",
+"page":95,
+"text":"Creative kids' space run by Robyn Mackenzie, who has 23 years of teaching, making and face painting."
+},
+"829":{
+"page":95,
+"text":"Make your own flower crown. All ages."
+},
+"830":{
+"name":"Andrea Soler",
+"page":95,
+"text":"Musician who has taught ukulele to kids and adults for over a decade."
+},
+"831":{
+"page":95,
+"text":"Learn easy ukulele chords, strumming and fun songs. Ages 6+."
+},
+"832":{
+"name":"Bella The Bookworm",
+"page":95,
+"text":"Playful storyteller who brings books to life with a suitcase and a spotty rug."
+},
+"833":{
+"page":95,
+"text":"Improvise, play characters and make up stories together. Ages 7+."
+},
+"834":{
+"page":95,
+"text":"Movement and dance inspired by the book Giraffes Can't Dance. All ages."
+},
+"835":{
+"name":"2 Be Cool - Play Chess",
+"page":95,
+"text":"A chess-loving family. Tony has run chess clubs for 30 years."
+},
+"836":{
+"page":95,
+"text":"Play and learn chess with puzzles and games. Beginners welcome. Ages 6+."
+},
+"837":{
+"page":95,
+"text":"Play for fun or compete for the open and junior chess titles. Ages 6+."
+},
+"838":{
+"name":"Bee Playful",
+"page":95,
+"text":"An engineer and an occupational therapist who teach kids about bees through play."
+},
+"839":{
+"page":95,
+"text":"Build a native bee or bug hotel from recycled materials to take home."
+},
+"840":{
+"page":95,
+"text":"Paint yourself with bright festival colours and patterns. All ages."
+},
+"841":{
+"page":95,
+"text":"Build cubbies, teepees and stages with bamboo and loose parts."
+},
+"842":{
+"page":95,
+"text":"Daytime New Year countdown party for kids, with music, dancing and surprises."
+},
+"843":{
+"name":"Amelie Ecology",
+"page":95,
+"text":"Dr Amelie Vanderstock turns her research on native bees into musical theatre."
+},
+"844":{
+"page":95,
+"text":"Games and music about native bees, their homes and flowers. All ages."
+},
+"845":{
+"page":95,
+"text":"Science musical about soil, seeds and insects, with a band of bugs."
+},
+"848":{
+"page":96,
+"text":"Playful breathing with bubbles. Ages 3+."
+},
+"849":{
+"page":96,
+"text":"Looping, trumpet, puppets and stories about caring for Country, with plenty of joining in."
+},
+"850":{
+"name":"Children of Yoga",
+"page":96,
+"text":"Chloe, originally from France, teaches yoga to kids and families through play."
+},
+"851":{
+"page":96,
+"text":"Partner poses, balances and circle yoga for families. No experience needed. All ages."
+},
+"852":{
+"page":96,
+"text":"Family yoga with tricks, games, a story and breathing."
+},
+"853":{
+"page":96,
+"text":"Slow, sensory nature games and creative activities. All ages."
+},
+"854":{
+"name":"BvG Collective",
+"page":96,
+"text":"Help build a big textile and papier-mâché landscape of Woodfordia, led by Sophia Broese van Groenou and Alice de Groot."
+},
+"855":{
+"name":"Belle Blume",
+"page":96,
+"text":"Children's songwriter, producer and performer with roots in soul music and teaching."
+},
+"856":{
+"page":96,
+"text":"Belle Blume and a six-piece band play songs from her album Bubbaloo for the whole family."
+},
+"857":{
+"name":"Grandma and Bunky the Very Naughty Monkey",
+"page":96,
+"text":"Grandma Jandra and her cheeky puppet monkey who is always stealing bananas."
+},
+"858":{
+"name":"Brave Dreamers",
+"page":96,
+"text":"Sarah King's playful workshops about joy and looking after yourself. All ages."
+},
+"859":{
+"page":96,
+"text":"Make a paper costume from old books and sewing patterns, then wear it in the street parade."
+},
+"860":{
+"name":"Claire Marshall and Amanda Reeves",
+"page":96,
+"text":"A futurist and an arts therapist who use art to imagine the future."
+},
+"861":{
+"page":96,
+"text":"Make a tiny future world in a matchbox and add it to a shared exhibition."
+},
+"862":{
+"name":"Nancy Brown",
+"page":96,
+"text":"Artist who works with communities on murals, screen printing, ceramics and mosaics."
+},
+"863":{
+"page":96,
+"text":"Welcome the new year with playful family yoga and breathing."
+},
+"864":{
+"page":97,
+"text":"Learn about Jinibara language and culture through stories and pictures with Traditional Custodians."
+},
+"865":{
+"name":"Play with Clay",
+"page":97,
+"text":"Schoolteacher Sammy J runs joyful, hands-on clay sessions."
+},
+"866":{
+"page":97,
+"text":"Make whatever you like from clay and natural materials. All ages."
+},
+"867":{
+"name":"Lala Land",
+"page":97,
+"text":"Dress-ups and costume making for kids."
+},
+"869":{
+"page":97,
+"text":"Old, timeless tales for children. Ages 5+."
+},
+"870":{
+"name":"Jenni Cargill-Strong",
+"page":97,
+"text":"Award-winning storyteller who also teaches kids gardening."
+},
+"871":{
+"page":97,
+"text":"Dance party with songs, games, bubbles and glitter. Ages 2+."
+},
+"872":{
+"name":"Junior Burger",
+"page":97,
+"text":"Funny kids' band whose songs sit between nursery rhymes and pop."
+},
+"873":{
+"page":97,
+"text":"Junior Burger's singalong show, with It's Bin Night and I Help My Mum with the Dishes. All ages."
+},
+"874":{
+"name":"Jinibara Speaks",
+"page":97,
+"text":"Emerging Jinibara leaders share language, stories and songs, carrying on Uncle Noel Blair's work."
+},
+"875":{
+"page":97,
+"text":"Meet Jinibara language and culture through stories and pictures with Traditional Custodians. Ages 4+."
+},
+"876":{
+"page":97,
+"text":"Paint and carve a seashell to wear or hang in your tent. Ages 5+."
+},
+"877":{
+"page":97,
+"text":"Paint and print your own hand fan. Ages 5+."
+},
+"878":{
+"page":97,
+"text":"Gather greenery and make a hat to blend into nature. Ages 5+."
+},
+"879":{
+"page":97,
+"text":"Screen-print your own bunting banner. Ages 5+."
+},
+"880":{
+"page":97,
+"text":"Make a screen-printed cloth lantern. Ages 5+."
+},
+"881":{
+"name":"Hana Fiesta",
+"page":97,
+"text":"Circus artist, juggler and dancer who trained at the national circus school and performed with Circus Oz."
+},
+"882":{
+"name":"Chill Club",
+"page":97,
+"text":"A quiet space to rest and recharge. Ages 6+."
+},
+"884":{
+"name":"Lisa Iselin, Sundog Craft",
+"page":98,
+"text":"Lisa Iselin runs children's workshops making puppets, bags and masks from recycled materials."
+},
+"885":{
+"page":98,
+"text":"Make a sun, star or moon mask. Ages 5+."
+},
+"886":{
+"page":98,
+"text":"Make an animal puppet, then use it to tell stories."
+},
+"887":{
+"page":98,
+"text":"Earth-loving stories with joining in, told by Jenni Cargill-Strong. Ages 4 to 10."
+},
+"888":{
+"page":98,
+"text":"Learn to shape and tell your own story with an award-winning storyteller."
+},
+"889":{
+"name":"Kids Are Great",
+"page":98,
+"text":"Jenny Sader and friends teach circus to kids every day. Ages 12 and under."
+},
+"890":{
+"page":98,
+"text":"Learn circus skills and turn them into a performance."
+},
+"891":{
+"page":98,
+"text":"Final rehearsal for young circus performers before the closing show."
+},
+"892":{
+"page":98,
+"text":"Make a fluffy monster puppet and tell its story. Ages 5+."
+},
+"893":{
+"page":98,
+"text":"Turn recycled materials into bottle carriers and shopping bags. Ages 5+."
+},
+"894":{
+"page":98,
+"text":"Dig and build in a sand pit among the trees. All ages."
+},
+"895":{
+"name":"Domino the Jester",
+"page":98,
+"text":"Wayne van Wijk returns as his jester character after 13 years, with circus and comedy."
+},
+"896":{
+"page":98,
+"text":"Learn simple magic tricks and misdirection with Domino the Jester."
+},
+"897":{
+"page":98,
+"text":"Domino the Jester's funny circus and magic show, including balancing."
+},
+"898":{
+"page":99,
+"text":"How birds fly, build nests and sing. All ages."
+},
+"899":{
+"page":99,
+"text":"How mammals live, keep warm and care for their young. All ages."
+},
+"900":{
+"page":99,
+"text":"Build and design your own ideas at your own pace with expert help. Ages 8+."
+},
+"901":{
+"page":99,
+"text":"A reading space for older kids, with a mysterious locked shelf. Ages 8+."
+},
+"902":{
+"name":"Little Zen Stars Mindfulness with Dinah",
+"page":99,
+"text":"Dinah de Regt leads calm sessions of breathing, movement, stories and singing bowls for kids."
+},
+"903":{
+"page":99,
+"text":"Gentle stretching, a story and sound bowls. Ages 3 to 7."
+},
+"904":{
+"page":99,
+"text":"Try Odissi, a classical Indian dance, and become jungle animals from traditional tales. Ages 5+."
+},
+"905":{
+"page":99,
+"text":"Learn dances from different parts of Thailand with Yumi."
+},
+"906":{
+"page":99,
+"text":"Help write a group poem over three days with a poet."
+},
+"907":{
+"page":99,
+"text":"Bring your teddy on a playful backstage adventure with live music."
+},
+"908":{
+"name":"Professor Hero and Family",
+"page":99,
+"text":"Family who teach kids and adults about Woodfordia's animals."
+},
+"909":{
+"page":99,
+"text":"Make a frog mask and join a frog race. All ages."
+},
+"910":{
+"page":99,
+"text":"How reptiles move, stay cool and survive. All ages."
+},
+"911":{
+"name":"Little Wing Puppets",
+"page":99,
+"text":"Children's puppet theatre company that has toured every Australian state."
+},
+"912":{
+"page":99,
+"text":"Funny puppet show about a lonely inventor who builds a robot with feelings."
+},
+"913":{
+"page":99,
+"text":"Make a robot from rescued materials and take it home."
+},
+"914":{
+"page":99,
+"text":"Dr Sarah Pye tells true stories of scientists helping Queensland's wildlife, from bilbies to gliding mammals."
+},
+"915":{
+"name":"Lillian Warrum",
+"page":99,
+"text":"Odissi classical dancer who runs a dance school on the Sunshine Coast."
+},
+"917":{
+"page":100,
+"text":"Jungle adventure with games, trails and stories. Ages 5+."
+},
+"918":{
+"page":100,
+"text":"Craft space run by kids, for kids. Ages 7+."
+},
+"919":{
+"name":"Phoebe Hilton",
+"page":100,
+"text":"Dance teacher who helps young people build confidence."
+},
+"920":{
+"page":100,
+"text":"Try a mix of dance styles and work towards an end-of-festival performance. Ages 7+."
+},
+"921":{
+"page":100,
+"text":"Final dance rehearsal before the closing show."
+},
+"922":{
+"name":"Nicolette Forte",
+"page":100,
+"text":"Singer-songwriter with a warm mix of acoustic pop and folk."
+},
+"923":{
+"page":100,
+"text":"Help write a song that becomes part of the live show. All abilities."
+},
+"924":{
+"name":"Andrea Gillham",
+"page":100,
+"text":"Dance artist from Townsville who teaches with Dancenorth."
+},
+"925":{
+"page":100,
+"text":"Easy dance routines to 70s, 80s and 90s hits, for all generations and abilities."
+},
+"926":{
+"name":"Zesty Productions",
+"page":100,
+"text":"Danielle Aquilina brings improvised comedy and silliness for kids and grown-ups."
+},
+"927":{
+"page":100,
+"text":"Treasure hunts, pirate tricks and games with a pirate guide. Ages 5+."
+},
+"928":{
+"page":100,
+"text":"Dinosaur games, stories and activities."
+},
+"929":{
+"page":100,
+"text":"Fairy tale games and stories with a whimsical guide."
+},
+"930":{
+"name":"Spencer Hitchen",
+"page":100,
+"text":"Award-winning nature photographer and conservationist, aged 15."
+},
+"931":{
+"page":100,
+"text":"Nature walk with Spencer Hitchen, with simple wildlife photo tips. Bring a camera if you have one."
+},
+"932":{
+"name":"Clowns of Woodfordia",
+"page":100,
+"text":"Roving clown characters, including a wandering gardener and the Woodford Rangers."
+},
+"935":{
+"page":100,
+"text":"Final kids' concert to celebrate everything made and learned at the festival. All ages."
+},
+"936":{
+"page":101,
+"text":"Get your face painted as a creature, a character or a work of art."
+},
+"937":{
+"page":101,
+"text":"Calm play space with books and movement for babies and toddlers. Ages 0 to 3."
+},
+"938":{
+"page":101,
+"text":"Last practice for kids before the closing show. Ages 5 to 12."
+},
+"939":{
+"page":101,
+"text":"Gentle harp music with Janita Billingham, butterfly wings and ribbons. Kids can move and play. All ages."
+},
+"940":{
+"page":101,
+"text":"Bubbles, storytelling and a wind- and pedal-powered bubble bike. Ages 4+."
+},
+"941":{
+"name":"Sam Okoth",
+"page":101,
+"text":"Kenyan Luo musician, performer, choreographer and community worker, also known as Samoko."
+},
+"942":{
+"page":101,
+"text":"The Okoth family share African song, dance, rhythm and stories. All ages."
+},
+"943":{
+"name":"Humarimba",
+"page":101,
+"text":"Giant wooden xylophone invented by Linsey Pollak. Grab a stick and play it with a partner."
+},
+"944":{
+"name":"Morris Dancers Group Dance",
+"page":101,
+"text":"Dance with the Morris dancers before the noon countdown. No experience needed. All ages."
+},
+"945":{
+"name":"Sunny Days - Rise, Nourish & Thrive",
+"page":101,
+"text":"Artists who support Sunshine Coast families experiencing domestic violence through craft and creativity."
+},
+"946":{
+"page":101,
+"text":"Make a small parachute toy from upcycled materials and launch it. Ages 6+."
+},
+"947":{
+"page":101,
+"text":"Decorate a seed pod to make your own shaker. Ages 6+."
+},
+"948":{
+"page":101,
+"text":"Make a boat or basket from palm fronds. Ages 6+."
+},
+"949":{
+"page":101,
+"text":"Make a fairy or gnome wand from natural and recycled materials. Ages 6+."
+},
+"950":{
+"page":101,
+"text":"Kids' street parade with costumes, music and performers to dance along with."
+},
+"952":{
+"page":101,
+"text":"Quiet, cosy space for stories, books and rest."
+},
+"953":{
+"page":101,
+"text":"Learn Appalachian clogging in easy group routines. All ages."
+},
+"954":{
+"name":"Tim Mullooly",
+"page":102,
+"text":"Theatrical storyteller who has entertained families for 40 years with stories, songs and poems."
+},
+"955":{
+"page":102,
+"text":"Old and new tales for the whole family, with plenty of imagination and laughs."
+},
+"956":{
+"page":102,
+"text":"Sing, dance and play with live looping with Charlie Needs Braces. Ages 0 to 12."
+},
+"957":{
+"page":102,
+"text":"Discover the tiny creatures living in Woodfordia's pond. Ages 5+."
+},
+"958":{
+"name":"The Fairy Green",
+"page":102,
+"text":"Melaina Faranda, storyteller and author of more than 70 books for children and young adults."
+},
+"959":{
+"page":102,
+"text":"Make tiny people, families or villages to carry in your pocket. All ages."
+},
+"960":{
+"page":102,
+"text":"Weave your own dream catcher-style piece. All ages."
+},
+"961":{
+"name":"Tie Dye Magic",
+"page":102,
+"text":"Tie dye a piece of clothing or fabric to take home. $5 cash per item. Ages 5+."
+},
+"962":{
+"page":102,
+"text":"Puzzles, sensory play and hands-on activities for little ones. Ages 0 to 3."
+},
+"963":{
+"page":102,
+"text":"Kids share ideas to help shape the future of TinLids."
+},
+"965":{
+"page":102,
+"text":"A ship to climb aboard for open-ended pretend play. All ages."
+},
+"966":{
+"page":102,
+"text":"Build, move and experiment at your own pace in a makers' space. Ages 5 to 7."
+},
+"967":{
+"page":102,
+"text":"Musical story about a tree lost in a storm, ending with two wooden dancing puppets. All ages."
+},
+"968":{
+"page":102,
+"text":"Energetic Bolivian dances with leaps, colourful costumes, drums and panpipes."
+},
+"969":{
+"page":102,
+"text":"Musicians from other stages drop in to play for parents and kids."
+},
+"1001":{
+"name":"Irish Mythen",
+"page":19,
+"text":"Irish-born singer based in Canada, with a powerful voice and moving stories. Has played Glastonbury and the Sydney Opera House."
+},
+"1002":{
+"name":"Kate Miller-Heidke",
+"page":37,
+"text":"Classically trained singer of pop, folk and opera, who sang for Australia at Eurovision 2019 and wrote Muriel's Wedding: The Musical."
+},
+"1003":{
+"name":"Mario Queen of the Circus",
+"page":57,
+"text":"Loud, funny circus show with character comedy, stunts and plenty of audience participation."
+},
+"1004":{
+"page":19,
+"text":"One of four rounds where bands made of randomly drawn musicians play for a place in the final."
+}
+},
+"events":{
+"g56j":[
+471,
+470
+],
+"gxvx":[
+513,
+511
+],
+"5kpa":[
+606
+],
+"olbv":[
+489,
+488
+],
+"tapm":[
+498,
+465
+],
+"kfc2":[
+521
+],
+"eyqx":[
+16,
+15,
+21
+],
+"4xmq":[
+514,
+485,
+511
+],
+"5zgj":[
+473,
+472
+],
+"fnbp":[
+445,
+440,
+449,
+426,
+434
+],
+"87x4":[
+63
+],
+"8xwl":[
+301,
+300
+],
+"1854":[
+334
+],
+"0ghu":[
+333
+],
+"a64q":[
+332
+],
+"cney":[
+85
+],
+"ehyr":[
+593
+],
+"5wcd":[
+809
+],
+"esxm":[
+607
+],
+"it80":[
+690
+],
+"0zyr":[
+518,
+512,
+517
+],
+"a1nr":[
+406,
+889
+],
+"0van":[
+965
+],
+"2dgw":[
+851,
+850
+],
+"1i4t":[
+841
+],
+"a8zm":[
+894
+],
+"q12t":[
+966
+],
+"9nzd":[
+725
+],
+"3sis":[
+755
+],
+"jt0i":[
+952
+],
+"ynmk":[
+871,
+881
+],
+"ugsu":[
+695
+],
+"jt6m":[
+396,
+401,
+395
+],
+"h6x7":[
+857
+],
+"00mi":[
+767
+],
+"55zn":[
+656
+],
+"w5ej":[
+345,
+344
+],
+"8dge":[
+661
+],
+"pi2s":[
+331
+],
+"6dku":[
+330
+],
+"ach2":[
+716
+],
+"xja4":[
+119
+],
+"x4hz":[
+819,
+824
+],
+"40aw":[
+347
+],
+"4wdg":[
+707
+],
+"ar9t":[
+946,
+945
+],
+"9tij":[
+266,
+265
+],
+"xor0":[
+407,
+889
+],
+"rcly":[
+957,
+296
+],
+"88tl":[
+937
+],
+"uwm2":[
+732
+],
+"j02a":[
+196,
+195
+],
+"06zi":[
+592
+],
+"o4es":[
+68
+],
+"76io":[
+686
+],
+"2buk":[
+833,
+832
+],
+"wmwe":[
+875,
+874
+],
+"n57w":[
+4
+],
+"sp6k":[
+104,
+103
+],
+"9sxn":[
+381,
+380
+],
+"f121":[
+598
+],
+"jtcn":[
+331
+],
+"390h":[
+10,
+8,
+9
+],
+"nr73":[
+867
+],
+"bbch":[
+5
+],
+"7ibh":[
+936
+],
+"4tt2":[
+17
+],
+"wrwt":[
+771
+],
+"aogc":[
+793,
+792
+],
+"xg2f":[
+777
+],
+"bz68":[
+408,
+889
+],
+"z98f":[
+866,
+865
+],
+"yec1":[
+943
+],
+"jkkq":[
+118,
+117
+],
+"dfy5":[
+3
+],
+"268m":[
+211,
+209
+],
+"encl":[
+463,
+462
+],
+"7sm7":[
+128
+],
+"6eq5":[
+902
+],
+"mdxj":[
+81
+],
+"0gqq":[
+1001
+],
+"owl5":[
+931,
+930
+],
+"mq4q":[
+433,
+423,
+440
+],
+"p5s5":[
+856,
+855
+],
+"47dm":[
+885,
+884
+],
+"cg7m":[
+650
+],
+"xql8":[
+643
+],
+"gn1x":[
+705
+],
+"cgca":[
+747
+],
+"glgk":[
+230,
+240
+],
+"5j0g":[
+900
+],
+"0ebk":[
+622,
+95
+],
+"j5yh":[
+558,
+557
+],
+"7eik":[
+708
+],
+"u80t":[
+179
+],
+"0cme":[
+867
+],
+"4o4d":[
+927,
+926
+],
+"kn7t":[
+955,
+954
+],
+"xuye":[
+859
+],
+"663i":[
+413
+],
+"oem1":[
+861,
+860
+],
+"4ml4":[
+765
+],
+"7906":[
+731
+],
+"48wb":[
+52
+],
+"7vcl":[
+292,
+291,
+295,
+294
+],
+"qqt3":[
+253,
+252
+],
+"asnj":[
+588,
+587
+],
+"flwe":[
+123
+],
+"5nwx":[
+355,
+351
+],
+"v91j":[
+91,
+90
+],
+"t291":[
+430,
+591
+],
+"qlyi":[
+759
+],
+"ig6y":[
+360,
+364
+],
+"dhhj":[
+876,
+862
+],
+"sd2g":[
+638
+],
+"mvc9":[
+732
+],
+"e568":[
+867
+],
+"0k2y":[
+831,
+830
+],
+"tfab":[
+621
+],
+"xavs":[
+942,
+941
+],
+"2l4v":[
+129
+],
+"nrud":[
+714
+],
+"so10":[
+539
+],
+"mnwf":[
+864,
+874
+],
+"hc90":[
+415,
+363
+],
+"dcvz":[
+173
+],
+"nmif":[
+274,
+273
+],
+"50rb":[
+724
+],
+"jqun":[
+116
+],
+"smbc":[
+738
+],
+"6cz8":[
+932
+],
+"o4tw":[
+609
+],
+"x2nd":[
+844,
+843
+],
+"k3o3":[
+183
+],
+"6s7q":[
+959,
+958
+],
+"d2sw":[
+288,
+287
+],
+"7j63":[
+890,
+889
+],
+"i6oh":[
+953,
+543
+],
+"ej2a":[
+37
+],
+"6sfv":[
+737
+],
+"nq02":[
+566,
+565
+],
+"s3yy":[
+618
+],
+"fdp3":[
+757
+],
+"xy95":[
+425,
+429
+],
+"cbs8":[
+918
+],
+"ghd3":[
+388
+],
+"j65a":[
+658
+],
+"duzw":[
+940,
+786
+],
+"baha":[
+112
+],
+"egh8":[
+56
+],
+"igpz":[
+109
+],
+"imf9":[
+410,
+380
+],
+"g0mv":[
+741
+],
+"kw0n":[
+198,
+194
+],
+"ly3y":[
+925,
+924
+],
+"he5o":[
+680
+],
+"mwrt":[
+249,
+302
+],
+"dcw1":[
+890,
+889
+],
+"1ri6":[
+888,
+870
+],
+"z7w0":[
+71
+],
+"eal0":[
+325,
+215,
+232,
+237
+],
+"d3e3":[
+616
+],
+"lnc2":[
+692
+],
+"pxbe":[
+167
+],
+"98dr":[
+194
+],
+"3ih3":[
+591
+],
+"afhb":[
+961
+],
+"v9du":[
+869,
+958
+],
+"gqy1":[
+904,
+915
+],
+"0lrb":[
+914,
+336
+],
+"xm0e":[
+569,
+799
+],
+"yv4l":[
+134
+],
+"wnti":[
+732
+],
+"hvks":[
+76
+],
+"vdw4":[
+89
+],
+"aqoi":[
+968,
+525
+],
+"og50":[
+829,
+828
+],
+"tg0y":[
+854
+],
+"hy86":[
+882
+],
+"irzi":[
+421,
+351
+],
+"gspq":[
+146
+],
+"r26a":[
+256,
+428,
+255,
+423
+],
+"yhi7":[
+678
+],
+"qf8n":[
+353,
+352
+],
+"h3w2":[
+659
+],
+"fllk":[
+754
+],
+"togh":[
+920,
+919
+],
+"kpp2":[
+629
+],
+"xhmi":[
+773
+],
+"2rpx":[
+26
+],
+"6jmp":[
+962
+],
+"qcnt":[
+132
+],
+"jju0":[
+171
+],
+"a1s3":[
+774
+],
+"uy8h":[
+721
+],
+"1psd":[
+460,
+459
+],
+"0zal":[
+563,
+941
+],
+"6lfo":[
+378,
+377
+],
+"ljvt":[
+180
+],
+"tpit":[
+411,
+388
+],
+"ofxp":[
+873,
+872
+],
+"43vr":[
+54
+],
+"3d9o":[
+451,
+450
+],
+"xjf3":[
+561,
+560
+],
+"dt6d":[
+373
+],
+"bwa9":[
+620
+],
+"i0be":[
+756
+],
+"63na":[
+203,
+263,
+202
+],
+"a8ds":[
+581,
+576
+],
+"tu6f":[
+39
+],
+"oncw":[
+150
+],
+"d6p6":[
+644
+],
+"9n5z":[
+689
+],
+"kd8s":[
+530,
+858
+],
+"flo7":[
+29
+],
+"khc1":[
+107
+],
+"bqa1":[
+343,
+342
+],
+"nhc8":[
+47
+],
+"fpd4":[
+603
+],
+"w00f":[
+608,
+607
+],
+"td0p":[
+764,
+448
+],
+"zo13":[
+164
+],
+"nmiz":[
+551,
+550
+],
+"mg9t":[
+596
+],
+"slva":[
+160
+],
+"jskj":[
+124
+],
+"g2en":[
+969
+],
+"cg5r":[
+95
+],
+"fuyz":[
+0
+],
+"xiy4":[
+161
+],
+"g97h":[
+302
+],
+"wy3z":[
+528,
+72
+],
+"ebp1":[
+127
+],
+"152e":[
+409
+],
+"fafb":[
+400,
+354,
+361,
+363,
+375,
+397
+],
+"a8o7":[
+653
+],
+"vym1":[
+640
+],
+"yb7n":[
+197,
+195
+],
+"2j17":[
+182
+],
+"eu7y":[
+382,
+358,
+367,
+370,
+371,
+398
+],
+"fkvz":[
+105
+],
+"a7r5":[
+28,
+32,
+58,
+64,
+132
+],
+"1zi6":[
+168
+],
+"a5y4":[
+61
+],
+"5ths":[
+176
+],
+"lu8k":[
+612,
+296
+],
+"9szu":[
+390,
+385
+],
+"as5w":[
+136
+],
+"p2fh":[
+125
+],
+"2mvx":[
+57
+],
+"fe51":[
+96
+],
+"fq6d":[
+130
+],
+"rckl":[
+346,
+348
+],
+"oqb7":[
+647
+],
+"v66m":[
+185
+],
+"utrb":[
+152
+],
+"9us4":[
+100
+],
+"ghxv":[
+133
+],
+"eicg":[
+77
+],
+"zdpo":[
+101
+],
+"ot9q":[
+46
+],
+"lhbc":[
+140
+],
+"9u0q":[
+178
+],
+"qw0m":[
+188
+],
+"3xgp":[
+655
+],
+"2gxa":[
+471,
+470
+],
+"58rx":[
+474,
+472
+],
+"77h2":[
+606
+],
+"unk7":[
+519,
+512,
+517
+],
+"xfua":[
+515,
+511
+],
+"sphw":[
+599
+],
+"ky2a":[
+521
+],
+"pfwp":[
+477,
+38
+],
+"5t1o":[
+510,
+509
+],
+"dl3q":[
+445,
+431,
+440,
+447,
+426
+],
+"z6x9":[
+54
+],
+"fk2q":[
+276,
+94,
+275
+],
+"6wto":[
+334
+],
+"h55x":[
+333
+],
+"4rzp":[
+332
+],
+"eza7":[
+85
+],
+"o03f":[
+593
+],
+"g6da":[
+809
+],
+"whd8":[
+607
+],
+"apnx":[
+698
+],
+"ch16":[
+717
+],
+"061r":[
+493,
+492
+],
+"7vnh":[
+695
+],
+"w33p":[
+406,
+889
+],
+"61im":[
+965
+],
+"cabg":[
+763
+],
+"vivj":[
+841
+],
+"7eo3":[
+894
+],
+"nb1c":[
+966
+],
+"tcty":[
+720
+],
+"5d6v":[
+757
+],
+"e3y4":[
+839,
+838
+],
+"jxjq":[
+952
+],
+"okzo":[
+910,
+908
+],
+"pelc":[
+852,
+850
+],
+"dj3i":[
+396,
+401,
+395
+],
+"w12k":[
+857
+],
+"1lah":[
+656
+],
+"pxca":[
+602,
+57
+],
+"6552":[
+331
+],
+"a4h0":[
+330
+],
+"x520":[
+63
+],
+"3tyr":[
+820,
+824
+],
+"3m9c":[
+347
+],
+"i2gi":[
+912,
+911
+],
+"dbf2":[
+610,
+300
+],
+"unun":[
+688
+],
+"j236":[
+262,
+261
+],
+"1ucp":[
+407,
+889
+],
+"krxp":[
+355,
+351
+],
+"lr0z":[
+661
+],
+"b019":[
+732
+],
+"knco":[
+196,
+195
+],
+"wxnf":[
+326,
+179
+],
+"42p7":[
+458,
+457
+],
+"c33m":[
+93
+],
+"gl1w":[
+840,
+828
+],
+"knk1":[
+749
+],
+"1azz":[
+869,
+958
+],
+"jgp6":[
+957,
+296
+],
+"et1a":[
+900
+],
+"9gh7":[
+4
+],
+"0grt":[
+44
+],
+"8n9q":[
+1004
+],
+"rylq":[
+598
+],
+"7k0g":[
+331
+],
+"o5uj":[
+134
+],
+"3xzp":[
+867
+],
+"n0jb":[
+5
+],
+"gdtv":[
+936
+],
+"zzzj":[
+943
+],
+"lzu8":[
+17
+],
+"9jj4":[
+793,
+792
+],
+"l5j2":[
+777
+],
+"jnv7":[
+953,
+543
+],
+"gytj":[
+408,
+889
+],
+"irld":[
+3
+],
+"ioy3":[
+233
+],
+"9u8n":[
+586,
+585
+],
+"0f4h":[
+132
+],
+"px1u":[
+902
+],
+"e3z6":[
+672
+],
+"a5pe":[
+335,
+265
+],
+"bezi":[
+34
+],
+"7hn9":[
+861,
+860
+],
+"kl1j":[
+368,
+371,
+367
+],
+"wnk2":[
+581,
+576
+],
+"e307":[
+959,
+958
+],
+"fuy8":[
+67
+],
+"ijon":[
+653
+],
+"j7cq":[
+866,
+865
+],
+"0ky3":[
+663
+],
+"ufso":[
+214,
+221
+],
+"zlny":[
+928,
+926
+],
+"egkl":[
+597
+],
+"zj3m":[
+897,
+895
+],
+"5qf1":[
+30
+],
+"rk5y":[
+29
+],
+"bqnc":[
+867
+],
+"cnvt":[
+831,
+830
+],
+"q3rt":[
+713
+],
+"vgg2":[
+412,
+889
+],
+"4bv8":[
+388
+],
+"qh05":[
+776
+],
+"yqbh":[
+756
+],
+"qn95":[
+947,
+945
+],
+"c2e5":[
+245,
+146
+],
+"3drc":[
+323,
+322
+],
+"0lig":[
+918
+],
+"g6zq":[
+888,
+870
+],
+"7of0":[
+526,
+525
+],
+"qjud":[
+137
+],
+"qype":[
+658
+],
+"ukz1":[
+231,
+240
+],
+"6qu8":[
+923,
+922
+],
+"ud9o":[
+708
+],
+"0ez4":[
+722
+],
+"y934":[
+646
+],
+"fc1u":[
+732
+],
+"l1aj":[
+867
+],
+"o4ml":[
+617
+],
+"2o34":[
+104,
+103
+],
+"spos":[
+704
+],
+"mg95":[
+414
+],
+"nvdu":[
+604,
+373
+],
+"gl6f":[
+591
+],
+"1ln1":[
+961
+],
+"34yz":[
+864,
+874
+],
+"ty1d":[
+112
+],
+"4p43":[
+64
+],
+"5v4q":[
+318,
+271,
+303,
+317
+],
+"es92":[
+768
+],
+"1moo":[
+754
+],
+"uxqm":[
+177
+],
+"lzht":[
+890,
+889
+],
+"j4th":[
+618
+],
+"8nu2":[
+821,
+824
+],
+"j4dm":[
+390,
+385
+],
+"fqvs":[
+873,
+872
+],
+"c4k0":[
+524,
+523
+],
+"kq61":[
+775
+],
+"4m06":[
+871,
+881
+],
+"0szx":[
+289,
+287
+],
+"q9s7":[
+755
+],
+"ni4i":[
+834,
+832
+],
+"nly5":[
+651
+],
+"g74p":[
+940,
+786
+],
+"esd6":[
+844,
+843
+],
+"67fn":[
+107
+],
+"m9n5":[
+42
+],
+"j7up":[
+117
+],
+"4vca":[
+741
+],
+"la0j":[
+932
+],
+"9b9a":[
+250
+],
+"49gv":[
+890,
+889
+],
+"agx9":[
+616
+],
+"ib2t":[
+701
+],
+"9x2u":[
+194
+],
+"1ncf":[
+925,
+924
+],
+"du9z":[
+607
+],
+"pnyr":[
+886,
+884
+],
+"7ivv":[
+315,
+446,
+321
+],
+"ep3m":[
+153,
+48,
+50,
+156,
+160,
+154
+],
+"rry0":[
+139
+],
+"u0q0":[
+904,
+915
+],
+"00bn":[
+673
+],
+"tuuh":[
+374
+],
+"dlfy":[
+167
+],
+"iis5":[
+539
+],
+"m1v8":[
+533,
+941
+],
+"pz0x":[
+937
+],
+"wq4f":[
+675
+],
+"pvjy":[
+662,
+72
+],
+"d7lm":[
+70
+],
+"zuhw":[
+732
+],
+"4ezd":[
+629
+],
+"6tw1":[
+854
+],
+"3y4u":[
+694
+],
+"p00z":[
+879,
+862
+],
+"282d":[
+421,
+351
+],
+"lt30":[
+163
+],
+"fqup":[
+856,
+855
+],
+"21uu":[
+227,
+308,
+226
+],
+"xhhh":[
+381,
+380
+],
+"sa8b":[
+46
+],
+"q728":[
+430,
+591
+],
+"6bnv":[
+896,
+895
+],
+"2fk5":[
+339,
+217,
+258,
+395,
+423,
+302
+],
+"srd3":[
+920,
+919
+],
+"bart":[
+882
+],
+"0i5y":[
+645
+],
+"9anb":[
+124
+],
+"j332":[
+360,
+364
+],
+"tgvg":[
+47
+],
+"vt8d":[
+466,
+470,
+465
+],
+"4g12":[
+620
+],
+"jr1h":[
+729
+],
+"qxy9":[
+378,
+377
+],
+"0iz8":[
+552,
+550
+],
+"z8l8":[
+530,
+858
+],
+"bbj2":[
+579,
+578
+],
+"llbj":[
+172
+],
+"subg":[
+181
+],
+"gict":[
+871,
+881
+],
+"okl1":[
+721
+],
+"ltlm":[
+293,
+297
+],
+"edli":[
+735
+],
+"2rmz":[
+731
+],
+"tbdk":[
+37
+],
+"4j84":[
+41
+],
+"kcvj":[
+750
+],
+"1t6y":[
+272,
+258
+],
+"hx2e":[
+31
+],
+"wwra":[
+13,
+43
+],
+"dpm1":[
+758
+],
+"ijvb":[
+603
+],
+"hehp":[
+648
+],
+"f9tj":[
+524,
+523
+],
+"j5bc":[
+113
+],
+"9zlf":[
+95
+],
+"x9td":[
+411,
+388
+],
+"cwpm":[
+365,
+356
+],
+"x04n":[
+728
+],
+"co26":[
+353,
+352
+],
+"oazm":[
+696
+],
+"hb39":[
+733
+],
+"lduw":[
+596
+],
+"omaa":[
+154
+],
+"mbv3":[
+115
+],
+"rypl":[
+969
+],
+"rw43":[
+739
+],
+"u7jo":[
+1002
+],
+"atb2":[
+96
+],
+"zokk":[
+116
+],
+"e75t":[
+197,
+195
+],
+"yta6":[
+755
+],
+"cgi3":[
+264,
+263
+],
+"wcof":[
+572,
+570
+],
+"p999":[
+50
+],
+"xa47":[
+548,
+547
+],
+"y8k0":[
+74
+],
+"ulu3":[
+22,
+15,
+21,
+38
+],
+"dajp":[
+123
+],
+"dlid":[
+504,
+503
+],
+"tg7c":[
+92
+],
+"mym9":[
+657
+],
+"e6x7":[
+373
+],
+"i6yv":[
+382,
+358,
+367,
+372,
+371
+],
+"4f2s":[
+28,
+34,
+48,
+69,
+79
+],
+"ptjt":[
+176
+],
+"7xwz":[
+400,
+354,
+361,
+363,
+375,
+397
+],
+"fq4n":[
+159
+],
+"o693":[
+409
+],
+"8ifq":[
+105
+],
+"ip97":[
+156
+],
+"6r9k":[
+100
+],
+"huq2":[
+52
+],
+"axkz":[
+89
+],
+"w45p":[
+87
+],
+"wecu":[
+130
+],
+"11pz":[
+642
+],
+"ivtf":[
+346,
+348
+],
+"qhhi":[
+35,
+1001
+],
+"ho6o":[
+186
+],
+"u488":[
+157
+],
+"cef4":[
+71
+],
+"xp6b":[
+343,
+342
+],
+"v00c":[
+160
+],
+"imyq":[
+26
+],
+"v2et":[
+562,
+97
+],
+"ho4u":[
+68
+],
+"it44":[
+78
+],
+"wc6x":[
+33
+],
+"cm1d":[
+133
+],
+"g3gp":[
+142
+],
+"ayec":[
+119
+],
+"0xkx":[
+152
+],
+"spq9":[
+170
+],
+"pr1v":[
+76
+],
+"1doi":[
+125
+],
+"52ot":[
+53
+],
+"54sf":[
+185
+],
+"8yjv":[
+57
+],
+"42q2":[
+128
+],
+"pp2g":[
+136
+],
+"s46i":[
+189
+],
+"41rr":[
+655,
+97
+],
+"2mmx":[
+481,
+488
+],
+"mz9o":[
+494,
+492
+],
+"mbse":[
+606
+],
+"kq8d":[
+467,
+470,
+465
+],
+"f3ck":[
+510,
+509
+],
+"sqzf":[
+521
+],
+"10ck":[
+16,
+15,
+21
+],
+"f3pq":[
+486,
+511,
+485
+],
+"jm5a":[
+520,
+512,
+517
+],
+"2kuc":[
+445,
+437,
+440,
+444,
+426
+],
+"q5c7":[
+78
+],
+"cl2j":[
+268,
+277
+],
+"f1tq":[
+334
+],
+"5hta":[
+333
+],
+"p3es":[
+332
+],
+"mreb":[
+85
+],
+"m30i":[
+593
+],
+"erog":[
+809
+],
+"70el":[
+607
+],
+"afzu":[
+873,
+872
+],
+"myfd":[
+695
+],
+"7i29":[
+700
+],
+"a1g6":[
+478,
+38,
+476
+],
+"cnu6":[
+738
+],
+"c4pn":[
+406,
+889
+],
+"yhkb":[
+965
+],
+"8qzt":[
+836,
+835
+],
+"znc9":[
+605
+],
+"99fy":[
+841
+],
+"brbt":[
+894
+],
+"7tbm":[
+966
+],
+"ihof":[
+769
+],
+"18kk":[
+755
+],
+"g71r":[
+952
+],
+"jypg":[
+851,
+850
+],
+"wr5s":[
+396,
+401,
+395
+],
+"xjyt":[
+857
+],
+"rw9b":[
+656
+],
+"molk":[
+628,
+103
+],
+"oate":[
+330
+],
+"bw3w":[
+1001
+],
+"ixqf":[
+822,
+824
+],
+"5uj9":[
+347
+],
+"fa5q":[
+701
+],
+"8gx9":[
+613,
+296
+],
+"8txl":[
+736
+],
+"rpx4":[
+960,
+958
+],
+"1ddn":[
+722
+],
+"1eey":[
+311,
+309
+],
+"cs1b":[
+407,
+889
+],
+"6woz":[
+912,
+911
+],
+"lcre":[
+937
+],
+"axsv":[
+646
+],
+"2r1o":[
+732
+],
+"2llk":[
+196,
+195
+],
+"ghcr":[
+715
+],
+"6r45":[
+833,
+832
+],
+"lee2":[
+458,
+457
+],
+"lkyp":[
+46
+],
+"zsoh":[
+502,
+501
+],
+"vetx":[
+4
+],
+"lap6":[
+58
+],
+"43no":[
+1004
+],
+"0hf7":[
+598
+],
+"rx3y":[
+956,
+185
+],
+"qzf2":[
+7
+],
+"wno1":[
+867
+],
+"ds8g":[
+5
+],
+"9e85":[
+936
+],
+"m5mk":[
+17
+],
+"q5nq":[
+793,
+792
+],
+"g5fk":[
+839,
+838
+],
+"b6t0":[
+777
+],
+"9ekb":[
+379
+],
+"igtd":[
+408,
+889
+],
+"n2h5":[
+866,
+865
+],
+"xibz":[
+905,
+534
+],
+"a33n":[
+734
+],
+"s9a5":[
+3
+],
+"4uxp":[
+463,
+462
+],
+"9fg1":[
+121
+],
+"rdlz":[
+69
+],
+"405e":[
+902
+],
+"zhpn":[
+373
+],
+"tru8":[
+861,
+860
+],
+"vkwx":[
+374
+],
+"pk7s":[
+381,
+380
+],
+"sc5w":[
+649
+],
+"h0la":[
+900
+],
+"0j4i":[
+220,
+219
+],
+"c1sa":[
+679
+],
+"lv2o":[
+645
+],
+"aijt":[
+430,
+591
+],
+"t7eq":[
+929,
+926
+],
+"ho03":[
+601,
+49
+],
+"8ifs":[
+171
+],
+"3dw7":[
+626,
+53
+],
+"sfdi":[
+955,
+954
+],
+"nsuh":[
+438,
+437
+],
+"38nv":[
+867
+],
+"o0uc":[
+774
+],
+"desn":[
+725
+],
+"n9qk":[
+731
+],
+"pu85":[
+539
+],
+"p569":[
+216,
+215
+],
+"lcv8":[
+859
+],
+"pxy4":[
+414
+],
+"3bot":[
+931,
+930
+],
+"klrp":[
+544,
+543
+],
+"6cx1":[
+128
+],
+"wrau":[
+29
+],
+"b5y4":[
+831,
+830
+],
+"2fta":[
+451,
+450
+],
+"subz":[
+849,
+185
+],
+"z5zn":[
+694
+],
+"5u05":[
+878,
+862
+],
+"dewz":[
+204,
+202
+],
+"zxvd":[
+732
+],
+"fe6o":[
+867
+],
+"wde0":[
+630
+],
+"r1ad":[
+290,
+287
+],
+"nw6y":[
+659
+],
+"ktp6":[
+71
+],
+"oute":[
+355,
+351
+],
+"nh9e":[
+163
+],
+"irji":[
+61
+],
+"2jip":[
+864,
+874
+],
+"38l8":[
+890,
+889
+],
+"orbh":[
+618
+],
+"vpk5":[
+823,
+824
+],
+"pod8":[
+591
+],
+"ahlu":[
+948,
+945
+],
+"gizb":[
+674
+],
+"qj7i":[
+897,
+895
+],
+"6o04":[
+75
+],
+"gu5e":[
+580,
+585
+],
+"2cqt":[
+26
+],
+"or1k":[
+716
+],
+"hyhq":[
+757
+],
+"sa71":[
+15,
+423,
+434,
+441,
+446,
+444,
+447
+],
+"0ajv":[
+892,
+884
+],
+"4ujk":[
+180
+],
+"544p":[
+280,
+125,
+309,
+279
+],
+"eqva":[
+901
+],
+"9kvl":[
+904,
+915
+],
+"s3ip":[
+136
+],
+"zgpe":[
+267,
+277
+],
+"m3k3":[
+417,
+352
+],
+"4mok":[
+648
+],
+"m5g2":[
+642
+],
+"d1i3":[
+741
+],
+"lq5l":[
+932
+],
+"9mq0":[
+890,
+889
+],
+"gj7z":[
+616
+],
+"fwrq":[
+751
+],
+"yd88":[
+194
+],
+"tcvk":[
+939,
+512
+],
+"0gsq":[
+675
+],
+"clgl":[
+699
+],
+"deq6":[
+59,
+44,
+45,
+55,
+60,
+117
+],
+"rzji":[
+854
+],
+"m9g6":[
+687
+],
+"7wkw":[
+167
+],
+"f32g":[
+579,
+578
+],
+"tpb3":[
+903,
+902
+],
+"7e7y":[
+388
+],
+"xdb3":[
+43
+],
+"wlgc":[
+571,
+570
+],
+"ae9w":[
+744
+],
+"wyx7":[
+158
+],
+"qu41":[
+732
+],
+"5pad":[
+887,
+870
+],
+"yv2u":[
+943
+],
+"m0e6":[
+629
+],
+"ydo3":[
+614,
+54
+],
+"1mrq":[
+680
+],
+"j91u":[
+961
+],
+"5s1t":[
+845,
+843
+],
+"9aqa":[
+299,
+302,
+298
+],
+"bitg":[
+421,
+351
+],
+"q6on":[
+316,
+239,
+251,
+312
+],
+"q6wz":[
+963
+],
+"22ng":[
+389,
+386
+],
+"99kn":[
+453,
+452
+],
+"idn6":[
+882
+],
+"cf6g":[
+641,
+37
+],
+"kbmb":[
+594,
+431
+],
+"84dc":[
+920,
+919
+],
+"s360":[
+668
+],
+"x9yf":[
+962
+],
+"wqgu":[
+107
+],
+"vs80":[
+460,
+459
+],
+"1v5d":[
+620
+],
+"x1tp":[
+611,
+234
+],
+"qix3":[
+773
+],
+"ukfi":[
+378,
+376,
+377
+],
+"xuw5":[
+1002
+],
+"fi7c":[
+117
+],
+"bkxe":[
+416,
+388
+],
+"s5o5":[
+353,
+352
+],
+"a6sy":[
+635
+],
+"pcu6":[
+60
+],
+"dcmc":[
+541,
+540
+],
+"ku5e":[
+357,
+358,
+370,
+399,
+405
+],
+"uoj2":[
+740
+],
+"vjuc":[
+756
+],
+"8kb1":[
+379
+],
+"06no":[
+242,
+145,
+150,
+241
+],
+"so5q":[
+42
+],
+"5he1":[
+603
+],
+"c90a":[
+384,
+364,
+383
+],
+"q6kf":[
+581,
+576
+],
+"stxk":[
+32
+],
+"8qmo":[
+530,
+858
+],
+"d60a":[
+719
+],
+"p79c":[
+140
+],
+"ovdo":[
+55
+],
+"8klk":[
+14,
+40
+],
+"5rae":[
+673
+],
+"x63e":[
+608,
+607
+],
+"zv1m":[
+728
+],
+"1bqn":[
+647
+],
+"eg6x":[
+36
+],
+"v1oq":[
+50
+],
+"dq8l":[
+33
+],
+"48w3":[
+236,
+235
+],
+"rmh2":[
+671
+],
+"lur5":[
+573,
+565
+],
+"zb9f":[
+542,
+540
+],
+"82k9":[
+733
+],
+"7owz":[
+596
+],
+"5p80":[
+115
+],
+"3i33":[
+969
+],
+"3fen":[
+691
+],
+"dxr8":[
+70
+],
+"q6zv":[
+64
+],
+"c311":[
+197,
+195
+],
+"htho":[
+731
+],
+"2411":[
+45
+],
+"u1yf":[
+548,
+547
+],
+"2iu1":[
+179
+],
+"e5bo":[
+22,
+15,
+21,
+38
+],
+"o83j":[
+575,
+941
+],
+"ip5g":[
+124
+],
+"jmtc":[
+500,
+499
+],
+"csag":[
+132
+],
+"ebdk":[
+11,
+8,
+9
+],
+"hpok":[
+150
+],
+"pqvp":[
+161
+],
+"yonp":[
+28,
+30,
+47,
+99,
+116
+],
+"9kda":[
+186
+],
+"sfxz":[
+177
+],
+"d8m3":[
+343,
+342
+],
+"9r6d":[
+651
+],
+"0ffn":[
+612,
+296
+],
+"7y26":[
+105
+],
+"g046":[
+95
+],
+"6sm6":[
+27
+],
+"nax9":[
+366,
+101,
+340,
+359,
+371,
+376,
+377,
+393,
+398,
+358
+],
+"2uet":[
+383
+],
+"znln":[
+113
+],
+"jufe":[
+91,
+90
+],
+"8ida":[
+345,
+344
+],
+"epis":[
+35,
+25
+],
+"ouab":[
+78
+],
+"huwg":[
+537,
+536
+],
+"lpy3":[
+145
+],
+"xzvq":[
+164
+],
+"z7tu":[
+400,
+354,
+361,
+363,
+375,
+397
+],
+"w1xa":[
+52
+],
+"n78m":[
+57
+],
+"93fl":[
+658
+],
+"chbl":[
+1003
+],
+"68q5":[
+65
+],
+"9syk":[
+137
+],
+"rp7w":[
+123
+],
+"rg81":[
+142
+],
+"qg5v":[
+564,
+76
+],
+"ckwx":[
+96
+],
+"6mn9":[
+125
+],
+"josb":[
+183
+],
+"jc6k":[
+151
+],
+"kn2c":[
+100
+],
+"yc74":[
+53
+],
+"o8de":[
+640
+],
+"np9s":[
+89
+],
+"bzoi":[
+152
+],
+"ofp7":[
+122
+],
+"s177":[
+130
+],
+"nbef":[
+190
+],
+"kmxq":[
+655,
+77
+],
+"slep":[
+471,
+470
+],
+"g8ct":[
+483,
+488
+],
+"4dly":[
+606
+],
+"smp3":[
+516,
+511
+],
+"hoon":[
+498,
+517
+],
+"pw1p":[
+599
+],
+"qczm":[
+521
+],
+"hwmk":[
+479,
+38,
+476
+],
+"mabw":[
+510,
+509
+],
+"3wh5":[
+445,
+74,
+440,
+441,
+452
+],
+"y9n4":[
+40
+],
+"dhfw":[
+207,
+94,
+377,
+206
+],
+"w3mu":[
+334
+],
+"os0d":[
+333
+],
+"cg32":[
+332
+],
+"mcco":[
+85
+],
+"r2kq":[
+593
+],
+"2y0m":[
+809
+],
+"r5jw":[
+607
+],
+"svf9":[
+768
+],
+"8ebh":[
+461,
+459
+],
+"1ytt":[
+406,
+889
+],
+"hgaz":[
+965
+],
+"jh5v":[
+836,
+835
+],
+"cg3s":[
+716
+],
+"876s":[
+841
+],
+"95zq":[
+894
+],
+"8003":[
+966
+],
+"lwap":[
+692
+],
+"kusg":[
+757
+],
+"xbb2":[
+907,
+857,
+926,
+932,
+958
+],
+"v5bs":[
+952
+],
+"n1ci":[
+853,
+832
+],
+"uczw":[
+851,
+850
+],
+"n2qn":[
+396,
+401,
+395
+],
+"8h0d":[
+656
+],
+"197o":[
+637,
+52
+],
+"grsu":[
+430,
+591
+],
+"zhe6":[
+330
+],
+"mf11":[
+68
+],
+"i1um":[
+861,
+860
+],
+"0xkf":[
+347
+],
+"zo24":[
+751
+],
+"m4yr":[
+686
+],
+"y4ck":[
+324,
+322
+],
+"zbb5":[
+407,
+889
+],
+"15cz":[
+774
+],
+"8e1r":[
+379
+],
+"bicu":[
+661
+],
+"78an":[
+732
+],
+"30ot":[
+196,
+195
+],
+"ddb2":[
+458,
+457
+],
+"kn3d":[
+57
+],
+"pn9w":[
+856,
+855
+],
+"6bsi":[
+679
+],
+"sezh":[
+869,
+958
+],
+"070s":[
+848,
+858
+],
+"9g71":[
+898,
+908
+],
+"ta8t":[
+4
+],
+"szv4":[
+707
+],
+"7dsr":[
+98
+],
+"u5de":[
+1004
+],
+"35sm":[
+598
+],
+"4aa0":[
+7
+],
+"fu94":[
+867
+],
+"w41o":[
+5
+],
+"770r":[
+936
+],
+"10s5":[
+17
+],
+"3c82":[
+793,
+792
+],
+"07m0":[
+777
+],
+"8hq5":[
+408,
+889
+],
+"e1o4":[
+58
+],
+"8zcy":[
+3
+],
+"73x8":[
+210,
+209
+],
+"cemg":[
+577,
+585
+],
+"ixf6":[
+111
+],
+"avui":[
+902
+],
+"vvx6":[
+595,
+321,
+446
+],
+"pl7h":[
+45
+],
+"ev60":[
+821,
+824
+],
+"43ft":[
+387,
+386
+],
+"km04":[
+960,
+958
+],
+"6kxm":[
+923,
+922
+],
+"ye3i":[
+355,
+351
+],
+"6zfu":[
+653
+],
+"mtw6":[
+866,
+865
+],
+"hse1":[
+654
+],
+"1djs":[
+900
+],
+"e0vk":[
+337,
+336
+],
+"g4cg":[
+624,
+90
+],
+"psdh":[
+436,
+74,
+426,
+437,
+440,
+447,
+452
+],
+"2snv":[
+61
+],
+"txwv":[
+867
+],
+"jzel":[
+414
+],
+"dfg7":[
+775
+],
+"6vxc":[
+931,
+930
+],
+"o5ex":[
+756
+],
+"xq2d":[
+15,
+21
+],
+"6c0u":[
+893,
+884
+],
+"khv4":[
+107
+],
+"eas5":[
+218,
+302,
+217
+],
+"a28h":[
+285,
+284
+],
+"37ux":[
+937
+],
+"di4i":[
+943
+],
+"yi7c":[
+555,
+534
+],
+"6w2r":[
+69
+],
+"ow2w":[
+831,
+830
+],
+"4o99":[
+425,
+429
+],
+"n3lk":[
+581,
+576
+],
+"jf3d":[
+880,
+862
+],
+"irrg":[
+669
+],
+"77le":[
+662,
+72
+],
+"p6q5":[
+732
+],
+"6t6r":[
+867
+],
+"5fn7":[
+619
+],
+"7qdk":[
+30
+],
+"wxfp":[
+706
+],
+"l2sd":[
+670
+],
+"1g8e":[
+925,
+924
+],
+"dx33":[
+79
+],
+"i5ab":[
+192
+],
+"q76n":[
+906,
+447,
+812
+],
+"zv5t":[
+381,
+380
+],
+"skuz":[
+826,
+824
+],
+"95h5":[
+162
+],
+"l7nl":[
+270,
+269
+],
+"01h3":[
+32
+],
+"lz4a":[
+497,
+496
+],
+"xu5f":[
+88
+],
+"673x":[
+618
+],
+"fv55":[
+421,
+351
+],
+"trg3":[
+897,
+895
+],
+"hbw2":[
+747
+],
+"wr4r":[
+538,
+536
+],
+"a9av":[
+314,
+521
+],
+"senq":[
+890,
+889
+],
+"v17a":[
+770
+],
+"yc98":[
+755
+],
+"f9c1":[
+1003
+],
+"xvro":[
+675
+],
+"uerq":[
+948,
+945
+],
+"t378":[
+901
+],
+"orhb":[
+658
+],
+"bdyn":[
+904,
+915
+],
+"3gfv":[
+113
+],
+"p25j":[
+338,
+395
+],
+"smc9":[
+281,
+160,
+154,
+279
+],
+"4ym1":[
+741
+],
+"jn0e":[
+616
+],
+"3d12":[
+771
+],
+"pr4z":[
+194
+],
+"hngl":[
+557
+],
+"5jp4":[
+607
+],
+"fa2l":[
+44
+],
+"gp0x":[
+418,
+388
+],
+"os0f":[
+110
+],
+"698u":[
+161
+],
+"kg2c":[
+353,
+352
+],
+"rf5a":[
+758
+],
+"ydse":[
+75
+],
+"m925":[
+890,
+889
+],
+"kwvt":[
+854
+],
+"t215":[
+167
+],
+"xu7e":[
+845,
+843
+],
+"ya9x":[
+961
+],
+"1wlk":[
+649
+],
+"ezjn":[
+918
+],
+"3xo0":[
+887,
+870
+],
+"le7n":[
+532,
+941
+],
+"fea2":[
+647
+],
+"jcfv":[
+732
+],
+"yh0w":[
+629
+],
+"pv1l":[
+384,
+364,
+383
+],
+"cgbf":[
+260,
+259
+],
+"faz8":[
+652
+],
+"bsdy":[
+955,
+954
+],
+"p2gg":[
+690
+],
+"uh2s":[
+882
+],
+"4atg":[
+410,
+380
+],
+"3m94":[
+896,
+895
+],
+"61r2":[
+920,
+919
+],
+"i6lt":[
+745
+],
+"p39o":[
+87
+],
+"ug2i":[
+591
+],
+"g62p":[
+63
+],
+"e1ev":[
+31
+],
+"7jmn":[
+519,
+512,
+517
+],
+"xjs9":[
+154
+],
+"zgn4":[
+620
+],
+"43yz":[
+394,
+393
+],
+"fh6c":[
+611,
+234
+],
+"qib1":[
+702
+],
+"wchi":[
+378,
+376,
+377
+],
+"ll69":[
+108
+],
+"dzmu":[
+179
+],
+"417b":[
+388
+],
+"8bd4":[
+825,
+824
+],
+"shlw":[
+574,
+565
+],
+"eqqg":[
+713
+],
+"ccdv":[
+419,
+363
+],
+"vat3":[
+683
+],
+"vd04":[
+731
+],
+"0xnb":[
+53
+],
+"8m0d":[
+243,
+27,
+45,
+241
+],
+"o6er":[
+645
+],
+"juyc":[
+496
+],
+"u1vz":[
+93
+],
+"a8du":[
+18,
+15,
+21,
+38
+],
+"h7fo":[
+392,
+313,
+395,
+396,
+302,
+397,
+1003
+],
+"yj51":[
+603
+],
+"94qf":[
+78
+],
+"lfrq":[
+704
+],
+"vfdu":[
+137
+],
+"ogq2":[
+689
+],
+"wfsk":[
+684
+],
+"kf6x":[
+374
+],
+"frba":[
+36
+],
+"jquz":[
+160
+],
+"6pph":[
+721
+],
+"xjpv":[
+529,
+33
+],
+"2831":[
+535,
+540
+],
+"c9j0":[
+733
+],
+"5rdv":[
+596
+],
+"ldyj":[
+969
+],
+"ff6h":[
+739
+],
+"yfg0":[
+174
+],
+"rwrq":[
+47
+],
+"tbd0":[
+1001
+],
+"1b4g":[
+644
+],
+"iyc9":[
+55
+],
+"xwib":[
+197,
+195
+],
+"nlr5":[
+755
+],
+"s8f0":[
+41
+],
+"uvh0":[
+126
+],
+"0ma7":[
+22,
+15,
+21,
+38
+],
+"2w1c":[
+166,
+165
+],
+"7osi":[
+531,
+536
+],
+"mkrp":[
+122
+],
+"65nv":[
+504,
+503
+],
+"4o0n":[
+420
+],
+"ozg2":[
+27
+],
+"bis4":[
+175
+],
+"9xsh":[
+382,
+357,
+367,
+371,
+372,
+398
+],
+"r4qu":[
+184
+],
+"g5ly":[
+28,
+42,
+54,
+172,
+177
+],
+"e40p":[
+343,
+342
+],
+"i8il":[
+142
+],
+"d30h":[
+409
+],
+"u1ks":[
+657
+],
+"r825":[
+105
+],
+"m00l":[
+50
+],
+"xpad":[
+128
+],
+"y9kh":[
+124
+],
+"byns":[
+104,
+103
+],
+"za82":[
+383
+],
+"n4sr":[
+35,
+70
+],
+"0h3p":[
+26
+],
+"ggpz":[
+151
+],
+"stjn":[
+583,
+582
+],
+"ykkj":[
+373
+],
+"7qfp":[
+182
+],
+"oldc":[
+341,
+340
+],
+"ydn6":[
+170
+],
+"1zrc":[
+400,
+361,
+363,
+375,
+397
+],
+"53di":[
+642
+],
+"zbef":[
+185
+],
+"84d8":[
+660,
+100
+],
+"86s5":[
+29
+],
+"rmm0":[
+96
+],
+"c2cl":[
+127
+],
+"ue7i":[
+120
+],
+"tq3c":[
+130
+],
+"9d1s":[
+164
+],
+"n2u7":[
+349
+],
+"tu3f":[
+155
+],
+"mgxg":[
+143
+],
+"tslx":[
+60
+],
+"z7sz":[
+76
+],
+"ciy5":[
+125
+],
+"tdwp":[
+71
+],
+"upre":[
+89
+],
+"b9s8":[
+158
+],
+"twt1":[
+193
+],
+"qosr":[
+655
+],
+"58xd":[
+481,
+488
+],
+"6ga6":[
+508,
+517,
+512
+],
+"18vx":[
+606
+],
+"g73p":[
+475,
+472
+],
+"eadj":[
+510,
+509
+],
+"xevm":[
+521
+],
+"5api":[
+16,
+15,
+21
+],
+"6q6e":[
+495,
+492
+],
+"vfjc":[
+482,
+511,
+485
+],
+"eor6":[
+445,
+431,
+440
+],
+"7n0d":[
+631,
+94
+],
+"1mri":[
+247
+],
+"s37n":[
+334
+],
+"ub7b":[
+333
+],
+"y3na":[
+332
+],
+"c0ly":[
+85
+],
+"0thb":[
+683
+],
+"tpka":[
+593
+],
+"rfy6":[
+809
+],
+"k52j":[
+607
+],
+"jnxa":[
+719
+],
+"azyd":[
+676
+],
+"dajo":[
+490,
+488
+],
+"7iws":[
+672
+],
+"3etg":[
+406,
+889
+],
+"9l0v":[
+965
+],
+"bp69":[
+852,
+850
+],
+"02am":[
+841
+],
+"8gio":[
+894
+],
+"7c2w":[
+966
+],
+"v6ry":[
+755
+],
+"ab4r":[
+707
+],
+"r2ky":[
+961
+],
+"nmg2":[
+857
+],
+"jef8":[
+952
+],
+"g7vx":[
+837,
+835
+],
+"ug1o":[
+396,
+401,
+395
+],
+"8xwp":[
+656
+],
+"ojhh":[
+254,
+234
+],
+"a3x3":[
+648
+],
+"flsz":[
+330
+],
+"0qrv":[
+88
+],
+"n2la":[
+347
+],
+"gu96":[
+912,
+911
+],
+"1qy1":[
+702
+],
+"erd8":[
+305,
+304
+],
+"wypk":[
+407,
+889
+],
+"t6cx":[
+902
+],
+"sedw":[
+732
+],
+"qpyl":[
+196,
+195
+],
+"o9xh":[
+748
+],
+"g0m7":[
+848,
+858
+],
+"ornr":[
+458,
+457
+],
+"ea7q":[
+174
+],
+"p6wb":[
+502,
+501
+],
+"arko":[
+867
+],
+"fb7y":[
+827,
+824
+],
+"8g6e":[
+4
+],
+"uqtj":[
+49
+],
+"aqau":[
+379
+],
+"390w":[
+866,
+865
+],
+"tba8":[
+1004
+],
+"stah":[
+598
+],
+"in46":[
+5
+],
+"kyxc":[
+17
+],
+"5sfj":[
+771
+],
+"0faw":[
+793,
+792
+],
+"4ycr":[
+557
+],
+"zy85":[
+905,
+534
+],
+"2kjk":[
+777
+],
+"zm3v":[
+408,
+889
+],
+"d1c7":[
+681
+],
+"op0f":[
+37
+],
+"1j9t":[
+3
+],
+"r46m":[
+307,
+306
+],
+"tl0q":[
+545,
+543
+],
+"8ltr":[
+131
+],
+"yxjs":[
+120
+],
+"ti4k":[
+831,
+830
+],
+"si9p":[
+909,
+908
+],
+"gyx8":[
+859
+],
+"z2c7":[
+653
+],
+"j1l2":[
+662,
+72
+],
+"f3l7":[
+867
+],
+"27la":[
+871,
+881
+],
+"d23m":[
+917,
+926
+],
+"x6h6":[
+742
+],
+"ju8a":[
+246,
+941
+],
+"0foa":[
+600,
+100
+],
+"qgsu":[
+432,
+431
+],
+"es0a":[
+950,
+830,
+860,
+867,
+881,
+889,
+926,
+932,
+954,
+799
+],
+"yenq":[
+99
+],
+"9v2x":[
+421,
+351
+],
+"vxz1":[
+745
+],
+"nt9n":[
+746
+],
+"mxao":[
+381,
+380
+],
+"u4ny":[
+69
+],
+"68z1":[
+770
+],
+"vzmr":[
+731
+],
+"mzsa":[
+944,
+799
+],
+"62pn":[
+141
+],
+"ualc":[
+328,
+302,
+313
+],
+"0jqo":[
+223,
+222
+],
+"hl4c":[
+842,
+824
+],
+"6ch5":[
+590,
+76
+],
+"83au":[
+114
+],
+"bfvi":[
+649
+],
+"4f8x":[
+732
+],
+"l42d":[
+615
+],
+"1pm0":[
+414
+],
+"por7":[
+180
+],
+"8ymj":[
+591
+],
+"11v7":[
+753
+],
+"so8h":[
+36
+],
+"9bax":[
+144
+],
+"pnob":[
+442,
+443
+],
+"pakh":[
+906,
+423
+],
+"b6mx":[
+949,
+945
+],
+"80iv":[
+345,
+344
+],
+"o9rv":[
+173
+],
+"unoh":[
+229,
+228
+],
+"md74":[
+44
+],
+"qygj":[
+618
+],
+"4jsn":[
+773
+],
+"45ta":[
+43
+],
+"4t59":[
+549,
+560
+],
+"cc5g":[
+388
+],
+"z3gd":[
+766
+],
+"zwgk":[
+757
+],
+"mg9p":[
+72
+],
+"aqec":[
+645
+],
+"kcf2":[
+877,
+862
+],
+"gwa3":[
+124
+],
+"8pop":[
+713
+],
+"zxfg":[
+634
+],
+"m299":[
+834,
+832
+],
+"8tgb":[
+741
+],
+"i5pq":[
+278,
+806
+],
+"aqwq":[
+616
+],
+"kif7":[
+854
+],
+"7o7c":[
+751
+],
+"vbwd":[
+194
+],
+"bafg":[
+272,
+258
+],
+"6ov9":[
+418,
+388
+],
+"qhnm":[
+896,
+895
+],
+"hsn3":[
+890,
+889
+],
+"l795":[
+148
+],
+"085p":[
+139
+],
+"dbai":[
+31
+],
+"7e3z":[
+762
+],
+"334j":[
+368,
+371,
+367
+],
+"0qsu":[
+167
+],
+"uoi0":[
+362,
+358,
+359
+],
+"orow":[
+34
+],
+"w12c":[
+695
+],
+"okmv":[
+556,
+536
+],
+"q6js":[
+25
+],
+"f661":[
+629
+],
+"bd7z":[
+955,
+954
+],
+"pyk3":[
+963
+],
+"fe1j":[
+967,
+431
+],
+"xpcs":[
+45
+],
+"vsvh":[
+205,
+202
+],
+"303k":[
+903,
+902
+],
+"83ge":[
+703
+],
+"v3qs":[
+410,
+380
+],
+"4tre":[
+355,
+351
+],
+"3tlk":[
+636,
+36
+],
+"5fn2":[
+920,
+919
+],
+"8x57":[
+579,
+578
+],
+"1yoj":[
+723
+],
+"zszl":[
+913,
+911
+],
+"tvrf":[
+46
+],
+"z1yi":[
+111
+],
+"7e57":[
+312
+],
+"jp9j":[
+160
+],
+"5ntw":[
+747
+],
+"u8en":[
+480,
+38,
+476
+],
+"qq21":[
+962
+],
+"5m4e":[
+620
+],
+"8t3j":[
+378,
+376,
+377
+],
+"7fh3":[
+48
+],
+"sxxo":[
+882
+],
+"rytz":[
+365,
+356
+],
+"v6qi":[
+55
+],
+"px7w":[
+554,
+553
+],
+"ejb8":[
+419,
+363
+],
+"42a6":[
+430,
+591
+],
+"z880":[
+726
+],
+"q38d":[
+756
+],
+"0iji":[
+749
+],
+"yjcf":[
+244,
+75,
+77,
+241
+],
+"gx5h":[
+424,
+440,
+444,
+447,
+812,
+870
+],
+"2b4i":[
+40
+],
+"j61w":[
+709
+],
+"2i3x":[
+663
+],
+"gbfj":[
+658
+],
+"3e00":[
+730
+],
+"taq2":[
+7
+],
+"my17":[
+712
+],
+"l5vc":[
+603
+],
+"tul2":[
+116
+],
+"lba4":[
+32
+],
+"0n0k":[
+19,
+63
+],
+"vyas":[
+581,
+576
+],
+"9y90":[
+108
+],
+"kcpj":[
+925,
+924
+],
+"cqbb":[
+353,
+352
+],
+"ntvu":[
+76
+],
+"o4r2":[
+184
+],
+"gxgp":[
+684
+],
+"jisc":[
+721
+],
+"qmau":[
+527,
+525
+],
+"602j":[
+596
+],
+"y32t":[
+439,
+446,
+448,
+160,
+423,
+428
+],
+"61mc":[
+969
+],
+"wr4l":[
+691
+],
+"917a":[
+39
+],
+"o3us":[
+54
+],
+"ac75":[
+175
+],
+"dzzt":[
+197,
+195
+],
+"oisi":[
+731
+],
+"5pjl":[
+73
+],
+"lsrv":[
+548,
+547
+],
+"k5c6":[
+22,
+15,
+21,
+38
+],
+"7dbj":[
+642
+],
+"8rr8":[
+149
+],
+"fo1d":[
+567,
+72
+],
+"1tly":[
+137
+],
+"aia1":[
+500,
+499
+],
+"yrg0":[
+70
+],
+"auue":[
+75
+],
+"yg39":[
+382,
+358,
+372,
+376,
+398,
+399
+],
+"k1pe":[
+127
+],
+"2wf9":[
+28,
+31,
+65,
+126,
+171
+],
+"nm6l":[
+343,
+342
+],
+"d4mp":[
+612,
+296
+],
+"1gk1":[
+27
+],
+"svhx":[
+106,
+103
+],
+"4ilh":[
+79
+],
+"ttpu":[
+117,
+133
+],
+"nsec":[
+648
+],
+"ibxv":[
+78
+],
+"qocr":[
+115
+],
+"ic7q":[
+183
+],
+"6n5g":[
+35,
+58
+],
+"4vg5":[
+147
+],
+"mlr6":[
+511
+],
+"zr08":[
+107
+],
+"kl72":[
+100
+],
+"f68q":[
+400,
+361,
+363,
+364,
+375
+],
+"06vo":[
+651
+],
+"17i2":[
+52
+],
+"qwgp":[
+138
+],
+"37et":[
+29
+],
+"32z7":[
+171
+],
+"cdw0":[
+96
+],
+"5wbi":[
+33
+],
+"dm0b":[
+178
+],
+"oxap":[
+36
+],
+"jaz2":[
+155
+],
+"86u1":[
+664,
+151,
+98
+],
+"62yj":[
+77
+],
+"ap03":[
+2
+],
+"hykh":[
+135
+],
+"730t":[
+122
+],
+"vg0l":[
+119
+],
+"gxfe":[
+61
+],
+"e39q":[
+176
+],
+"f6t2":[
+185
+],
+"5zln":[
+170
+],
+"s2nx":[
+188
+],
+"s0wl":[
+60
+],
+"etke":[
+164
+],
+"td21":[
+20,
+15,
+21,
+38
+],
+"dhp4":[
+481,
+488
+],
+"e37y":[
+456,
+459
+],
+"vy91":[
+487,
+511,
+485
+],
+"wswu":[
+521
+],
+"c32w":[
+491,
+488
+],
+"n0ez":[
+464,
+472
+],
+"tbr1":[
+422,
+426,
+440
+],
+"phfs":[
+334
+],
+"mimi":[
+333
+],
+"ojkl":[
+332
+],
+"dc8x":[
+593
+],
+"yizf":[
+809
+],
+"vkv2":[
+607
+],
+"yb5p":[
+468,
+470,
+465
+],
+"jqp0":[
+631,
+94
+],
+"r8rd":[
+406,
+889
+],
+"9w8c":[
+965
+],
+"twdo":[
+841
+],
+"3hod":[
+894
+],
+"4uq9":[
+952
+],
+"5ab8":[
+677
+],
+"3kg0":[
+396,
+401,
+395
+],
+"9jc1":[
+937
+],
+"bhao":[
+871,
+881
+],
+"irxj":[
+656
+],
+"lug4":[
+587
+],
+"1yc3":[
+330
+],
+"si5u":[
+29
+],
+"ghbe":[
+283,
+282
+],
+"07v0":[
+613,
+296
+],
+"wn29":[
+320,
+319
+],
+"79jp":[
+738
+],
+"y05v":[
+407,
+889
+],
+"hnaz":[
+682
+],
+"wt6l":[
+659
+],
+"j5p8":[
+732
+],
+"hylf":[
+196,
+195
+],
+"qg4t":[
+735
+],
+"czpi":[
+755
+],
+"u8ii":[
+904,
+915
+],
+"kzxq":[
+54
+],
+"h9jh":[
+857
+],
+"awyz":[
+48
+],
+"ig8b":[
+866,
+865
+],
+"2vh2":[
+598
+],
+"6dz8":[
+12,
+8,
+9
+],
+"28a7":[
+863,
+850
+],
+"v3qq":[
+716
+],
+"egay":[
+936
+],
+"k5mj":[
+938
+],
+"ftco":[
+17
+],
+"wxb5":[
+888,
+870
+],
+"im6x":[
+793,
+792
+],
+"23dz":[
+558,
+557
+],
+"oi1i":[
+821,
+824
+],
+"bxx0":[
+753
+],
+"cd17":[
+839,
+838
+],
+"51d3":[
+752
+],
+"uzj2":[
+421,
+351
+],
+"irxt":[
+925,
+924
+],
+"o7ob":[
+373
+],
+"x8xb":[
+208,
+377,
+15,
+94,
+206
+],
+"uni4":[
+463,
+462
+],
+"lml2":[
+114
+],
+"4rtl":[
+86,
+85
+],
+"xqnq":[
+87
+],
+"ww5n":[
+379
+],
+"mwjf":[
+902
+],
+"b03d":[
+1001
+],
+"qxbu":[
+327,
+257,
+286,
+312
+],
+"lrk9":[
+648
+],
+"e7cc":[
+932
+],
+"asiq":[
+921,
+919
+],
+"yun6":[
+432,
+431
+],
+"a69q":[
+100
+],
+"6ysy":[
+408,
+889
+],
+"9m7c":[
+968,
+525
+],
+"y8h7":[
+546,
+543
+],
+"qycu":[
+1003
+],
+"k10h":[
+310,
+309
+],
+"7j5s":[
+931,
+930
+],
+"jbm8":[
+681
+],
+"c5wv":[
+639
+],
+"hj7t":[
+887,
+870
+],
+"r8gc":[
+173
+],
+"0ep6":[
+213,
+212
+],
+"ezgg":[
+127
+],
+"svzj":[
+84
+],
+"tr39":[
+732
+],
+"dqqf":[
+899,
+908
+],
+"aodc":[
+891,
+889
+],
+"enk0":[
+772
+],
+"hf2k":[
+413
+],
+"drbj":[
+625,
+27
+],
+"mcs3":[
+646
+],
+"fni0":[
+867
+],
+"989g":[
+627,
+93
+],
+"6mgw":[
+943
+],
+"mnpc":[
+711
+],
+"wc6b":[
+756
+],
+"6fq0":[
+360,
+364
+],
+"9830":[
+906,
+444
+],
+"erdw":[
+75
+],
+"pzut":[
+119
+],
+"436z":[
+589
+],
+"5xfb":[
+740
+],
+"rvq3":[
+688
+],
+"u2rl":[
+829,
+828
+],
+"xy9q":[
+697
+],
+"egiv":[
+42
+],
+"tjn0":[
+126
+],
+"vpah":[
+55
+],
+"h28y":[
+225,
+224
+],
+"95j1":[
+882
+],
+"j0sd":[
+388
+],
+"gfh6":[
+867
+],
+"wtdi":[
+581,
+576
+],
+"qlha":[
+111
+],
+"o2ns":[
+696
+],
+"66l9":[
+414
+],
+"dd0x":[
+643
+],
+"nvz2":[
+741
+],
+"776j":[
+623,
+33
+],
+"s27w":[
+854
+],
+"x2h4":[
+194
+],
+"troj":[
+607
+],
+"ucfd":[
+761
+],
+"35pl":[
+935,
+830,
+889,
+895,
+919,
+922,
+954,
+379
+],
+"l6zy":[
+174
+],
+"vffm":[
+37
+],
+"tt7a":[
+568,
+43
+],
+"c00n":[
+732
+],
+"xaqy":[
+962
+],
+"t3aq":[
+248
+],
+"srzn":[
+757
+],
+"fdyd":[
+442,
+443
+],
+"kx60":[
+167
+],
+"il9i":[
+961
+],
+"uayw":[
+69
+],
+"3aor":[
+943
+],
+"5z9f":[
+171
+],
+"eokg":[
+901
+],
+"qgc2":[
+579,
+578
+],
+"jmk1":[
+238,
+521
+],
+"yph7":[
+700
+],
+"vsaq":[
+355,
+351
+],
+"jfuz":[
+644
+],
+"h6z6":[
+469,
+465,
+470
+],
+"y97k":[
+199,
+194
+],
+"l3hj":[
+871,
+881
+],
+"qyku":[
+25
+],
+"2aoi":[
+23,
+15,
+21
+],
+"w8ny":[
+689
+],
+"4j5b":[
+34
+],
+"zkxz":[
+66,
+65
+],
+"7bge":[
+539
+],
+"2ily":[
+691
+],
+"vmht":[
+378,
+376,
+377
+],
+"umzk":[
+36
+],
+"r7zy":[
+52
+],
+"wzac":[
+77
+],
+"uyez":[
+416,
+388
+],
+"g3vc":[
+687
+],
+"xyx6":[
+78
+],
+"pnsf":[
+453,
+452
+],
+"5av6":[
+138
+],
+"6kqp":[
+131
+],
+"sigg":[
+584,
+582
+],
+"wthi":[
+651
+],
+"xa5r":[
+115
+],
+"8vby":[
+647
+],
+"89xp":[
+731
+],
+"h4gs":[
+391,
+357,
+367,
+370,
+371,
+398,
+399
+],
+"b43c":[
+353,
+352
+],
+"2n10":[
+45
+],
+"6loj":[
+83
+],
+"f19v":[
+596
+],
+"147z":[
+61
+],
+"2ejk":[
+92
+],
+"2ie4":[
+133
+],
+"bd2u":[
+40
+],
+"cdzv":[
+30
+],
+"zmiv":[
+1
+],
+"tozh":[
+26
+],
+"1ruc":[
+559,
+553
+],
+"bdqg":[
+89
+],
+"9p81":[
+135
+],
+"8fn4":[
+642
+],
+"gzy1":[
+197,
+195
+],
+"k1zy":[
+164
+],
+"ejdu":[
+158
+],
+"2wrj":[
+71
+],
+"7awx":[
+400,
+361,
+363,
+364,
+375
+],
+"w7uv":[
+51,
+50,
+58,
+117,
+46,
+171,
+1001
+],
+"bj93":[
+96
+],
+"2quz":[
+60
+],
+"15fr":[
+57
+],
+"1lzl":[
+665
+],
+"5c02":[
+170
+],
+"ajuk":[
+98
+],
+"39lv":[
+191
+]
+},
+"acts":{
+"Bogart and Evangeline":803,
+"Bogart and Eveline":803,
+"Buoy Watch: Slow Patrol":784,
+"Circus Family Picnic":779,
+"Community Service":345,
+"Confashional":818,
+"Dave and Terry Tell Your Fortune":797,
+"Duck, Duck, Pop":787,
+"Fairytale Flow":794,
+"Green Man at Large":817,
+"Hearing Now":807,
+"Ibis Love":815,
+"Jasper Fleer":810,
+"Juggling Supercharged":780,
+"Living Statue Laneway":805,
+"Miss Bubbles’ Bicycle":788,
+"O, The Observer & Dot":800,
+"Oruru Carnaval and Andean Dancers":525,
+"PoeTea":813,
+"Poetry Prescriptions":454,
+"Save the Mullet":798,
+"Sentinels of Stone":785,
+"The Butterflies":811,
+"The Charlies":816,
+"The Fire Fighters":782,
+"The Firefighters":782,
+"The Wandering Harp":814,
+"Two Wise Men":791,
+"Voyager":808,
+"Waiter Service":790,
+"Woodford Morris Dancers":799
+}
+}

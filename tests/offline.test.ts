@@ -31,6 +31,7 @@ describe('with no network', () => {
     expect(saved).toBe(true);
     expect(festival.venues.some((v) => v.name === 'Lake Gkula')).toBe(true);
     expect((await db.festival.get('current'))!.data.edges.length).toBe(festival.edges.length);
+    expect(Object.keys((await db.festival.get('current'))!.data.descriptions.events).length).toBeGreaterThan(1500);
   });
   it('opens again from the saved copy, keeping who you are', async () => {
     await start();

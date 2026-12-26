@@ -1,4 +1,4 @@
-import type { Event, Kind } from '../types';
+import type { About, Event, FestivalData, Kind } from '../types';
 
 /** The festival's own booking pages. They need signal, so nothing in the app may depend on them. */
 export const BOOKING = {
@@ -27,3 +27,16 @@ export function matches(e: Event, venueName: string, f: { search: string; kind: 
   const text = plain(`${e.title} ${e.with ?? ''} ${venueName}`);
   return plain(f.search).split(/\s+/).every((word) => text.includes(word));
 }
+
+export const eventTags = (e: Event) =>
+  [e.workshop && 'Workshop', e.ages, e.bookOnline && 'Book online', e.seasonCampersOnly && 'Season campers only', e.dropIn && 'Drop in any time'].filter((t): t is string => Boolean(t));
+
+/** What the programme says about a session: the session first, then who is in it. Empty when it says nothing. */
+export const aboutEvent = ({ descriptions: d }: Pick<FestivalData, 'descriptions'>, id: string): About[] => (d.events[id] ?? []).map((n) => d.about[n]!);
+
+export function aboutAct({ descriptions: d }: Pick<FestivalData, 'descriptions'>, name: string): About[] {
+  const n = d.acts[name];
+  return n === undefined ? [] : [d.about[n]!];
+}
+
+export const programmePage = (source: string, page: number) => `${source}#page=${page}`;
