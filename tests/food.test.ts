@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { readBundle } from '../src/lib/bundle';
-import { findFood, menuOf, placeShops } from '../src/lib/food';
-import type { FestivalData, Menu } from '../src/types';
+import { addedShops, findFood, markOf, menuOf, placeShops } from '../src/lib/food';
+import { isFull, readRecord, writeRecord } from '../src/lib/live';
+import { MAX_FOOD_NOTE, decodeShared, encodePin } from '../src/lib/share';
+import type { CrewMember, FestivalData, Menu, Pin } from '../src/types';
 
 const data = readBundle();
 const falafel = data.menus.find((m) => m.id === 'falafel')!;
@@ -47,5 +49,45 @@ describe('searching', () => {
   it('lists a menu on its own only until it has a shop', () => {
     expect(findFood({ ...data, menus: [{ ...falafel, shop: null }] }, 'petra').loose).toHaveLength(1);
     expect(findFood(matched, 'petra').loose).toEqual([]);
+  });
+});
+
+describe('food places people add', () => {
+  const now = Date.parse('2026-12-28T12:00:00+10:00');
+  const at: Pin['at'] = [152.7812, -26.9255];
+  const pin = (o: Partial<Pin> = {}): Pin => ({ id: 'x', label: 'Falafel van', at, nodeId: 'gates', createdAt: now, food: 'Wraps $15 🧆', ...o });
+  const ana: CrewMember = { id: 'ana', name: 'Ana', colour: 1, picks: [], updatedAt: now };
+  const crew = { id: 'crew1', name: 'Hill Mob', members: [ana] };
+  const read = (pins: Pin[]) => {
+    const text = writeRecord(crew, ana, [], pins, now);
+    const got = readRecord(text, 'crew1', 'ana', now);
+    return { text, pins: 'pins' in got ? got.pins : [] };
+  };
+
+  it('keep what was said about them in a code, even when that is nothing', () => {
+    for (const food of ['Wraps $15 🧆', '']) {
+      const got = decodeShared(encodePin(pin({ food })), now);
+      expect(got.type === 'pin' && got.pin.food).toBe(food);
+    }
+    const plain = decodeShared(encodePin(pin({ food: undefined })), now);
+    expect(plain.type === 'pin' && 'food' in plain.pin).toBe(false);
+  });
+  it('reach the crew only when shown to them', () => {
+    expect(read([pin(), pin({ lobbyId: 'crew1', label: 'Shown' })]).pins).toMatchObject([{ label: 'Shown', food: 'Wraps $15 🧆', by: 'ana' }]);
+  });
+  it('never make a record too big for the server to take', () => {
+    const many = Array.from({ length: 20 }, (_, i) => pin({ id: `p${i}`, lobbyId: 'crew1', food: '🧆'.repeat(MAX_FOOD_NOTE / 2) }));
+    const { text, pins } = read(many);
+    expect((text.length + 16) * (4 / 3) + 40).toBeLessThan(30_000);
+    expect(pins.length).toBeGreaterThan(10);
+    expect(isFull(many, 'crew1')).toBe(true);
+    expect(isFull(many.slice(1), 'crew1')).toBe(false);
+  });
+  it('go on the food map with a star, and can be searched', () => {
+    const shops = [...addedShops([pin(), pin({ id: 'y', label: 'Taco cart' })]), ...data.shops];
+    expect(new Set(shops.map((s) => s.no)).size).toBe(shops.length);
+    expect(markOf(shops[0]!)).toBe('★');
+    expect(findFood({ shops, menus: [] }, 'taco').shops.map((s) => s.name)).toEqual(['Taco cart']);
+    expect(findFood({ shops, menus: [] }, 'wraps').shops).toHaveLength(2);
   });
 });

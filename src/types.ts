@@ -68,6 +68,8 @@ export interface Pin {
   at: LonLat;
   nodeId: string;
   createdAt: number;
+  /** Set on a food place someone added: what they said about it, which can be empty. It shows on the Food map. */
+  food?: string;
   /** The crew that sees this pin through live updates. Unset: it stays on this phone. */
   lobbyId?: string;
   /** The crew member it came from through live updates. Unset: it is yours. */
@@ -184,6 +186,8 @@ export interface Shop {
   name: string;
   /** Null when it is out in the camping areas, off the map, or nobody has said where it is. */
   at: LonLat | null;
+  /** Someone added it, rather than the festival. */
+  added?: Pin;
   /** You put its pin here, on this phone. */
   moved?: boolean;
   /** Where to look, when the map alone doesn't say. */

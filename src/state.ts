@@ -30,6 +30,8 @@ export interface AppState {
   plans: MemberPlan[];
   checkIns: CrewCheckIn[];
   pins: Pin[];
+  /** Food places that you or your crew added. They are pins too, but show on the Food map instead. */
+  foodPins: Pin[];
   bookings: Booking[];
   routeAt: RouteAt;
   now: number;
@@ -81,10 +83,13 @@ export function useAppData(data: FestivalData) {
       }),
     [stored?.lobby, events, venues, bufferMin, routeAt],
   );
+  const all = stored?.pins;
+  const pins = useMemo(() => all?.filter((p) => p.food === undefined) ?? [], [all]);
+  const foodPins = useMemo(() => all?.filter((p) => p.food !== undefined) ?? [], [all]);
   useEffect(() => void dropExpiredCheckIns(db, now), [now]);
   if (!stored) return null;
   const checkIns = stored.checkIns.filter((c) => isLive(c, now) && venues.has(c.venueId));
-  return { ...stored, checkIns, data, venues, events, plans, routeAt, now };
+  return { ...stored, pins, foodPins, checkIns, data, venues, events, plans, routeAt, now };
 }
 
 export const onDay = (plan: MemberPlan, day: string) => {
@@ -278,7 +283,7 @@ export const turnOnLive = async (s: Mine) => {
 };
 
 /** Keeps the crew in step while the app is on screen. Everything else works the same without it. */
-export function useLive(app: { settings: Settings; lobby: CrewLobby | null; checkIns: CrewCheckIn[]; pins: Pin[]; bookings: Booking[]; now: number } | null): LiveStatus | null {
+export function useLive(app: { settings: Settings; lobby: CrewLobby | null; checkIns: CrewCheckIn[]; pins: Pin[]; foodPins: Pin[]; bookings: Booking[]; now: number } | null): LiveStatus | null {
   const [status, setStatus] = useState<LiveStatus>('waiting');
   const [link, setLink] = useState<ReturnType<typeof goLive> | null>(null);
   const [visible, setVisible] = useState(() => document.visibilityState === 'visible');
@@ -298,7 +303,7 @@ export function useLive(app: { settings: Settings; lobby: CrewLobby | null; chec
     : null;
   const myName = me?.name;
   const [mail, setMail] = useState<{ outbox: string; mail: Mail } | null>(null);
-  const text = key && lobby && me && mail && mail.outbox === outbox ? writeRecord(lobby, me, app!.checkIns, app!.pins, app!.now, mail.mail) : null;
+  const text = key && lobby && me && mail && mail.outbox === outbox ? writeRecord(lobby, me, app!.checkIns, [...app!.pins, ...app!.foodPins], app!.now, mail.mail) : null;
 
   useEffect(() => {
     if (key && !seal) void newSeal().then((s) => db.settings.where('id').equals('me').modify((x) => void (x.seal ??= s)));

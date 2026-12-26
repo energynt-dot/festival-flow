@@ -22,6 +22,8 @@ Every push to `main` runs the tests and publishes to https://energynt-dot.github
 
 The same map file holds the 50 food stalls, from `scripts/food.mjs`. `src/data/menus.json` has the menus people have photographed. To put a menu on the map, set its `shop` to the stall's number.
 
+People can add food places too. Each one is a pin with a `food` note, so it travels to the crew like any other pin, and phones on an older version show it as a plain pin.
+
 Raise `version` in any of these files when you change it, so phones refresh their saved copy.
 
 ## Where things are

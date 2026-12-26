@@ -9,7 +9,9 @@ import { toBytes, toText, utf8 } from './text';
 // Speaks the Firebase Realtime Database REST and streaming protocol.
 
 const KEY = /^[A-Za-z0-9_-]{22}$/;
-const MAX_PINS = 20;
+export const MAX_PINS = 20;
+/** The server refuses records of 30,000 characters or more, and locking adds a third. */
+const MAX_RECORD = 22_000;
 const SILENCE_MS = 75_000; // the server says something at least every 30 seconds or so
 const RETRY_MS = [3_000, 10_000, 30_000, 60_000];
 
@@ -41,13 +43,23 @@ export async function openRoom(key: string): Promise<Room> {
   };
 }
 
+/** Whether you already show your crew as many pins as a record holds. */
+export const isFull = (pins: Pin[], lobbyId: string) => pins.filter((p) => !p.by && p.lobbyId === lobbyId).length >= MAX_PINS;
+
 /** What one phone tells its crew: its owner's picks and check-in, the pins they chose to share, and locked bookings. */
 export function writeRecord(lobby: CrewLobby, me: CrewMember, checkIns: CrewCheckIn[], pins: Pin[], now: number, mail?: Mail) {
   const mine = pins.filter((p) => !p.by && p.lobbyId === lobby.id).slice(0, MAX_PINS);
   const write = (m?: Mail) => encodeCrew({ id: lobby.id, name: lobby.name, members: [me], key: lobby.key }, checkIns, now, m);
   const full = write(mail);
   const crew = isReadable(full) ? full : write(mail && { ...mail, boxes: [] }); // picks matter most
-  return JSON.stringify([crew, ...mine.map(encodePin)]);
+  const codes: string[] = [];
+  let size = crew.length + 4;
+  for (const code of mine.map(encodePin)) {
+    size += code.length + 3;
+    if (size > MAX_RECORD) break; // better to leave out a pin than to have everything refused
+    codes.push(code);
+  }
+  return JSON.stringify([crew, ...codes]);
 }
 export const writeGoodbye = (now: number) => JSON.stringify({ left: now });
 

@@ -127,12 +127,13 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
         </Sheet>
       )}
       {offered && (
-        <Sheet title="Save this pin?" onClose={() => setOffered(null)}>
+        <Sheet title={offered.food === undefined ? 'Save this pin?' : 'Save this food place?'} onClose={() => setOffered(null)}>
           <p className="text-lg"><b>{offered.label}</b></p>
+          {offered.food && <p className="whitespace-pre-line">{offered.food}</p>}
           <button className="btn btn-main w-full" onClick={async () => {
             await db.pins.put(offered);
             setOffered(null);
-            setTab('pins');
+            setTab(offered.food === undefined ? 'pins' : 'food');
           }}>Save to my map</button>
         </Sheet>
       )}

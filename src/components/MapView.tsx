@@ -22,7 +22,7 @@ interface Props {
   onPin?: (pin: Pin) => void;
   /** Food stalls, drawn by number in place of the venues' own markers. */
   shops?: Shop[];
-  /** The numbers of the stalls that stand out because they have a menu. */
+  /** The numbers of the stalls that stand out, because they have a menu or someone added them. */
   withMenu?: Set<number>;
   onShop?: (shop: Shop) => void;
   /** Move close to this spot and ring it. A new object moves the map again. */

@@ -12,7 +12,8 @@ import { MIN } from './time';
 const EPOCH = Date.parse('2026-12-01T00:00:00+10:00');
 const VERSION = 2;
 export const MAX_MEMBERS = 20;
-const MAX = { members: MAX_MEMBERS, picks: 200, name: 24, title: 80, bookings: 20, code: 40_000 };
+export const MAX_FOOD_NOTE = 300;
+const MAX = { members: MAX_MEMBERS, picks: 200, name: 24, title: 80, food: MAX_FOOD_NOTE, bookings: 20, code: 40_000 };
 /** The most one person's own code can be, so it fits in their live record and phones on an older version can read it. */
 const MAX_OWN = 12_000;
 
@@ -48,7 +49,7 @@ export function encodeCrew(lobby: CrewLobby, checkIns: CrewCheckIn[], now: numbe
 }
 
 export const encodePin = (p: Pin) =>
-  `p.${pack([VERSION, p.label, Math.round(p.at[0] * 1e5), Math.round(p.at[1] * 1e5), p.nodeId])}`;
+  `p.${pack([VERSION, p.label, Math.round(p.at[0] * 1e5), Math.round(p.at[1] * 1e5), p.nodeId, ...(p.food === undefined ? [] : [p.food])])}`; // phones on an older version read past the food note
 
 /** Only for whoever you hand it to: bookings are never part of a crew code or live updates. Leave out `from` for your own phone. */
 export const encodeBookings = (bookings: Booking[], from?: string) =>
@@ -108,9 +109,10 @@ export function decodeShared(input: string, now: number): Shared {
   if (body[0] !== VERSION) throw new Error('That code came from a different version of the app. Update both phones when you have internet.');
 
   if (found[1] === 'p') {
-    const [, label, lon, lat, nodeId] = body;
+    const [, label, lon, lat, nodeId, about] = body;
+    const food = about === undefined ? {} : { food: typeof about === 'string' ? about.trim().slice(0, MAX.food) : fail() };
     const at: Pin['at'] = [int(lon, -180e5, 180e5) / 1e5, int(lat, -90e5, 90e5) / 1e5];
-    return { type: 'pin', pin: { id: newId(), label: text(label, MAX.name), at, nodeId: id(nodeId), createdAt: now } };
+    return { type: 'pin', pin: { id: newId(), label: text(label, MAX.name), at, nodeId: id(nodeId), createdAt: now, ...food } };
   }
 
   if (found[1] === 'b') {

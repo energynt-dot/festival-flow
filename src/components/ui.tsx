@@ -83,3 +83,11 @@ export const Dot = ({ colour, children }: { colour: number; children?: ReactNode
     {children}
   </span>
 );
+
+/** The choice to let your crew see a pin through live updates. */
+export const ShowCrew = ({ name, on, full, onChange }: { name: string; on: boolean; full: boolean; onChange: (on: boolean) => void }) => (
+  <label className="flex min-h-11 items-center gap-3 font-semibold">
+    <input type="checkbox" className="size-6 shrink-0 accent-brand" checked={on} disabled={full && !on} onChange={(e) => onChange(e.target.checked)} />
+    <span>Show to {name}{full && !on && <span className="block font-normal text-soft">You’re showing 20 already. Untick one first.</span>}</span>
+  </label>
+);

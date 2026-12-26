@@ -52,6 +52,7 @@ export function makeBack(history: Pick<History, 'state' | 'pushState' | 'go'>, l
 
 const back = typeof window === 'undefined' ? null : makeBack(window.history, (f) => setTimeout(f, 0));
 if (back) {
+  history.scrollRestoration = 'manual'; // closing a sheet goes back, which must not undo a scroll to the map
   addEventListener('popstate', back.moved);
   back.plan();
 }

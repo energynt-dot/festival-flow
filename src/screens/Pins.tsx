@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { MapView } from '../components/MapView';
 import { ShareCode } from '../components/ShareCode';
-import { Sheet, VenueSelect } from '../components/ui';
+import { Sheet, ShowCrew, VenueSelect } from '../components/ui';
 import { db } from '../db';
 import { campgrounds, myCamp } from '../lib/camps';
+import { isFull } from '../lib/live';
 import { splitName } from '../lib/profile';
 import { encodePin, campAt, nearestNode, newId } from '../lib/share';
 import { isDark } from '../lib/time';
@@ -11,15 +12,17 @@ import { removePin, saveSettings, useApp } from '../state';
 import type { LonLat, Pin } from '../types';
 
 export function Pins({ onScan }: { onScan: () => void }) {
-  const { data, pins, routeAt, now, venues, say, live, lobby, plans, settings } = useApp();
+  const { data, pins, foodPins, routeAt, now, venues, say, live, lobby, plans, settings } = useApp();
   const from = (p: Pin) => splitName(plans.find((x) => x.member.id === p.by)?.member.name ?? 'your crew').name;
   const [spot, setSpot] = useState<LonLat | null>(null);
   const [label, setLabel] = useState('Meet here');
+  const [showCrew, setShowCrew] = useState(false);
   const camps = useMemo(() => campgrounds(data), [data]);
   const camp = useMemo(() => myCamp(settings, pins, data), [settings, pins, data]);
   const [placing, setPlacing] = useState(false); // you chose a campground, and your tent comes next
   const place = (at: LonLat) => {
     setLabel(placing || campAt(at, data) ? 'Our camp' : 'Meet here');
+    setShowCrew(false);
     setSpot(at);
   };
   const where = (at: LonLat) => {
@@ -48,11 +51,13 @@ export function Pins({ onScan }: { onScan: () => void }) {
       <button className="btn grow" onClick={() => remove(p)}>{p.by ? 'Remove' : 'Delete'}</button>
     </div>
   );
+  const full = isFull([...pins, ...foodPins], lobby.id);
   const save = async () => {
-    const pin: Pin = { id: newId(), label: label.trim(), at: spot!, nodeId: nearestNode(spot!, data), createdAt: Date.now() };
+    const pin: Pin = { id: newId(), label: label.trim(), at: spot!, nodeId: nearestNode(spot!, data), createdAt: Date.now(), ...(live && showCrew && { lobbyId: lobby.id }) };
     await db.pins.put(pin);
     setSpot(null);
-    setSharing(pin);
+    if (pin.lobbyId) say(`${lobby.name} will see ${pin.label} when you have internet.`);
+    else setSharing(pin);
     if (placing || campAt(pin.at, data)) await showCamping(false); // camp is set, so back to the festival zone
   };
   return (
@@ -81,10 +86,7 @@ export function Pins({ onScan }: { onScan: () => void }) {
                     {about(p)}
                     {buttons(p)}
                     {live && !p.by && (
-                      <label className="flex min-h-11 items-center gap-3 font-semibold">
-                        <input type="checkbox" className="size-6 accent-brand" checked={p.lobbyId === lobby.id} onChange={(e) => db.pins.update(p.id, { lobbyId: e.target.checked ? lobby.id : undefined })} />
-                        Show to {lobby.name} live
-                      </label>
+                      <ShowCrew name={lobby.name} on={p.lobbyId === lobby.id} full={full} onChange={(on) => db.pins.update(p.id, { lobbyId: on ? lobby.id : undefined })} />
                     )}
                   </li>
               ))}
@@ -99,6 +101,7 @@ export function Pins({ onScan }: { onScan: () => void }) {
           <form className="space-y-4" onSubmit={(e) => (e.preventDefault(), save())}>
             {campAt(spot, data) && <p>This spot is in {campAt(spot, data)}.</p>}
             <input id="pin-label" aria-label="Pin name" className="field" maxLength={24} value={label} onChange={(e) => setLabel(e.target.value)} />
+            {live && <ShowCrew name={lobby.name} on={showCrew} onChange={setShowCrew} full={full} />}
             <button className="btn btn-main w-full" disabled={!label.trim()}>Save pin</button>
           </form>
         </Sheet>

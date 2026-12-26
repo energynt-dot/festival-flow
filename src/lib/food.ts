@@ -1,12 +1,15 @@
-import type { FestivalData, LonLat, Menu, Shop } from '../types';
+import type { FestivalData, LonLat, Menu, Pin, Shop } from '../types';
 import { plain } from './programme';
 
-/** What its marker says: the number on the festival's map, or a question mark. */
-export const markOf = (shop: Shop) => (shop.unlisted ? '?' : `${shop.no}`);
+/** What its marker says: the number on the festival's map, a star when someone added it, or a question mark. */
+export const markOf = (shop: Shop) => (shop.added ? '★' : shop.unlisted ? '?' : `${shop.no}`);
 
 /** The shops, with any pins you moved where you put them. */
 export const placeShops = (shops: Shop[], spots: Record<number, LonLat> = {}) =>
   shops.map((s) => (spots[s.no] ? { ...s, at: spots[s.no]!, moved: true } : s));
+
+/** Food places people added, ready to go on the map. Their numbers are below zero, only to tell them apart. */
+export const addedShops = (pins: Pin[]): Shop[] => pins.map((p, i) => ({ no: -1 - i, name: p.label, at: p.at, where: p.food, added: p }));
 
 export const menuOf = (shop: Shop, menus: Menu[]) => menus.find((m) => m.shop === shop.no);
 
