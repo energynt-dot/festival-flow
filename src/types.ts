@@ -224,6 +224,8 @@ export interface FestivalData {
   creeks: { id: string; name: string; line: LonLat[] }[];
   shops: Shop[];
   menus: Menu[];
+  /** What is officially open on a day the programme has no sessions for. */
+  dayNotes: Record<string, { text: string[]; source: string } | undefined>;
   /** Street acts with only a part of the day printed. */
   untimed: { day: string; where: string; period: string; acts: string[] }[];
   /** Things you can pay for that are not sessions, such as lake swims. */

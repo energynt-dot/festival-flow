@@ -100,6 +100,8 @@ export function PickVenues() {
   const list = shown.length || !past.length ? shown : all; // a day that is over still shows its sessions
   const hours = Map.groupBy(list, (x) => Math.floor(x.start / 36e5) * 36e5);
   const elsewhere = filtering ? data.days.filter((d) => d !== day && found.get(d)!.length) : [];
+  const noProgramme = !data.events.some((e) => festivalDay(Date.parse(e.start)) === day);
+  const note = data.dayNotes[day];
   const toggle = useMemo(() => (id: string) => void togglePick({ lobby, settings }, { eventId: id }), [lobby.id, settings.memberId]);
   const swims = kind === 'lake' || venueId === 'lake' ? data.extras : [];
   const street = !filtering || kind === 'arts' ? data.untimed.filter((u) => u.day === day) : [];
@@ -130,7 +132,20 @@ export function PickVenues() {
             {data.venues.filter((v) => data.events.some((e) => e.venueId === v.id)).sort((a, b) => a.name.localeCompare(b.name)).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
           </select>
         </div>
-        <p role="status" className="text-soft">{all.length} {all.length === 1 ? 'session' : 'sessions'} on {dayLabel(day).week} {dayLabel(day).date}. “Included” means no price is printed. Tap a title to read about it.</p>
+        {noProgramme ? (
+          <div className="space-y-3 rounded-lg bg-panel p-4">
+            <p role="status" className="text-lg font-bold">No sessions are published for {dayLabel(day).week} {dayLabel(day).date}.</p>
+            {note && (
+              <div>
+                <h3>Open that day</h3>
+                <ul className="list-disc pl-5">{note.text.map((t) => <li key={t}>{t}</li>)}</ul>
+                <p className="mt-1 text-[15px] text-soft">{note.source}</p>
+              </div>
+            )}
+            <p>You can still plan it: add a venue and a time, and your crew will see it.</p>
+            <button className="btn btn-main w-full" onClick={() => setAdding(true)}>Add your own venue and time</button>
+          </div>
+        ) : <p role="status" className="text-soft">{all.length} {all.length === 1 ? 'session' : 'sessions'} on {dayLabel(day).week} {dayLabel(day).date}. “Included” means no price is printed. Tap a title to read about it.</p>}
         {elsewhere.length > 0 && (
           <p className="flex flex-wrap items-center gap-1.5">Also on{elsewhere.map((d) => <button key={d} className="min-h-11 rounded-lg bg-panel px-3 font-semibold" onClick={() => setDay(d)}>{dayLabel(d).week} ({found.get(d)!.length})</button>)}</p>
         )}
@@ -168,7 +183,7 @@ export function PickVenues() {
             </ul>
           </div>
         ))}
-        {!list.length && <p className="py-6 text-center text-lg">Nothing matches on this day. Try another day, or clear a filter.</p>}
+        {!list.length && !noProgramme && <p className="py-6 text-center text-lg">Nothing matches on this day. Try another day, or clear a filter.</p>}
         {street.length > 0 && (
           <div className="space-y-2">
             <h2 className="border-b-2 border-ink pb-1 text-xl">On the streets, no set time</h2>

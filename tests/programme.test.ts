@@ -4,6 +4,7 @@ import { planLegs, resolvePicks } from '../src/lib/clash';
 import { demoCrew } from '../src/lib/demo';
 import { makeRouter } from '../src/lib/graph';
 import { type CostFilter, aboutAct, aboutEvent, costText, matches } from '../src/lib/programme';
+import { decodeShared, encodeCrew } from '../src/lib/share';
 import { festivalDay } from '../src/lib/time';
 import type { Event } from '../src/types';
 
@@ -44,7 +45,7 @@ it('builds a sample crew with a clash in your every day', () => {
   const { stops, unknown } = resolvePicks(me!.picks, events, venues);
   expect(unknown).toBe(0);
   const late = planLegs(stops, 5, routeAt).filter((l) => l.fit === 'late');
-  expect(new Set(late.map((l) => festivalDay(l.to.start)))).toEqual(new Set(data.days));
+  expect(new Set(late.map((l) => festivalDay(l.to.start)))).toEqual(new Set(data.events.map((e) => festivalDay(Date.parse(e.start)))));
 });
 
 describe('descriptions', () => {
@@ -71,5 +72,25 @@ describe('descriptions', () => {
   it('say nothing, without failing, when the programme does', () => {
     expect(aboutEvent(data, 'nope')).toEqual([]);
     expect(aboutAct(data, 'nope')).toEqual([]);
+  });
+});
+
+describe('Saturday 26 December, the day before the programme', () => {
+  const day = '2026-12-26';
+  it('is a day with no sessions, and says what is open', () => {
+    expect(data.days[0]).toBe(day);
+    expect(data.events.some((e) => festivalDay(Date.parse(e.start)) === day)).toBe(false);
+    expect(data.dayNotes[day]!.text.length).toBeGreaterThan(0);
+  });
+  it('takes a crew’s own plan, which survives a crew link beside picks made before the day was added', () => {
+    const start = Date.parse(`${day}T15:00:00+10:00`);
+    const picks = [{ eventId: data.events[0]!.id }, { venueId: 'lake', start, end: start + 36e5, title: 'Meet here' }];
+    const lobby = { id: 'crew1', name: 'Hill Mob', members: [{ id: 'ana', name: 'ana', colour: 1, picks, updatedAt: start }] };
+    const read = decodeShared(encodeCrew(lobby, [], start), start);
+    if (read.type !== 'crew') throw new Error('not a crew');
+    expect(read.lobby.members[0]!.picks).toEqual(picks);
+    const { stops, unknown } = resolvePicks(read.lobby.members[0]!.picks, new Map(data.events.map((e) => [e.id, e])), venues);
+    expect(unknown).toBe(0);
+    expect(stops.map((s) => festivalDay(s.start))).toEqual([day, '2026-12-27']);
   });
 });
