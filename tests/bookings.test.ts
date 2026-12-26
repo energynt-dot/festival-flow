@@ -1,6 +1,6 @@
 import QRCode from 'qrcode';
 import { expect, it } from 'vitest';
-import { asPick, bookingTime, calendarFile, dueSoon, forPerson, googleCalendarLink, placeFor, ticketLink, toShare, upcoming } from '../src/lib/bookings';
+import { asPick, bookingTime, calendarFile, dueSoon, forPerson, googleCalendarLink, past, placeFor, ticketLink, toShare, upcoming } from '../src/lib/bookings';
 import { decodeShared, encodeBookings, encodeCrew } from '../src/lib/share';
 import { readBundle } from '../src/lib/bundle';
 import { readCodes } from '../src/lib/tickets';
@@ -70,6 +70,12 @@ it('lists bookings that need a day first, then the soonest, and drops finished o
   const list = [{ ...swim, id: 'late', start: '15:00', end: '15:50' }, swim, { ...swim, id: 'none', day: null }];
   expect(upcoming(list, at('09:00')).map((b) => b.id)).toEqual(['none', 'aaa', 'late']);
   expect(upcoming(list, at('12:00')).map((b) => b.id)).toEqual(['none', 'late']);
+});
+it('moves a booking to the past the moment it ends, and not before', () => {
+  const where = (t: string) => [upcoming([swim], at(t)).length, past([swim], at(t)).length];
+  expect(where('10:49')).toEqual([1, 0]);
+  expect(where('10:50')).toEqual([0, 1]);
+  expect(past([{ ...swim, day: null }], at('10:50'))).toEqual([]);
 });
 it('uses Queensland time in the calendar, whatever the phone is set to', () => {
   expect(bookingTime(swim)!.start).toBe(at('10:00'));

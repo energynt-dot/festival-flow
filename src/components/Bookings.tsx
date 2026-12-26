@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { db } from '../db';
-import { BOOKING_DAYS, asPick, bookingTime, calendarFile, dueSoon, googleCalendarLink, hasTickets, isEmail, placeFor, sessionFor, ticketLink, toShare, upcoming } from '../lib/bookings';
+import { BOOKING_DAYS, asPick, bookingTime, calendarFile, dueSoon, googleCalendarLink, hasTickets, isEmail, past, placeFor, sessionFor, ticketLink, toShare, upcoming } from '../lib/bookings';
 import { pickKey } from '../lib/clash';
 import { face, splitName } from '../lib/profile';
 import { encodeBookings, fitsLive, newId } from '../lib/share';
@@ -295,6 +295,9 @@ export function NextBooking() {
   );
 }
 
+/** A swim is let in by its QR code. A workshop goes by the booking email. */
+const wantsCode = (b: Booking) => !b.by && !b.codes?.length && !b.picture && Boolean(b.link) && !isEmail(b);
+
 export function Bookings({ onPaste }: { onPaste: () => void }) {
   const { bookings, events, venues, now } = useApp();
   const [open, setOpen] = useState<Booking | null>(null);
@@ -302,6 +305,7 @@ export function Bookings({ onPaste }: { onPaste: () => void }) {
   const [sharing, setSharing] = useState(false);
   const list = upcoming(bookings, now);
   const mine = list.filter((b) => !b.by);
+  const over = past(bookings, now);
   return (
     <section id="bookings" className="scroll-mt-4 space-y-3">
       <h2 className="text-2xl">Your bookings</h2>
@@ -312,22 +316,43 @@ export function Bookings({ onPaste }: { onPaste: () => void }) {
               <li key={b.id} className="space-y-2 border-t border-line py-3">
                 <BookingLine b={b} place={placeFor(b, events, venues)} />
                 <OpenTickets b={b} />
-                {!b.by && <AddCodes b={b} />}
-                <div className="flex gap-2">
-                  {b.day && <button className="btn grow" onClick={() => addToCalendar(b, placeFor(b, events, venues))}>Remind me</button>}
-                  {!b.by && <button className={`btn grow ${b.day ? '' : 'btn-main'}`} onClick={() => setOpen(b)}>{b.day ? 'Change' : 'Choose the day'}</button>}
-                </div>
+                {wantsCode(b) && <AddCodes b={b} />}
+                {!b.day && !b.by && <button className="btn btn-main w-full" onClick={() => setOpen(b)}>Choose the day</button>}
                 <SharedWith b={b} />
-                <PickButton b={b} onAsk={() => setAsking(b)} />
+                {b.day && (
+                  <details>
+                    <summary className="min-h-11 cursor-pointer py-2 font-semibold">More</summary>
+                    <div className="space-y-2">
+                      <PickButton b={b} onAsk={() => setAsking(b)} />
+                      <button className="btn w-full" onClick={() => addToCalendar(b, placeFor(b, events, venues))}>Remind me in my calendar</button>
+                      {!b.by && !wantsCode(b) && <AddCodes b={b} />}
+                      {!b.by && <button className="btn w-full" onClick={() => setOpen(b)}>Change or delete</button>}
+                    </div>
+                  </details>
+                )}
               </li>
             ))}
           </ul>
           {mine.length > 0 && <button className="btn w-full" onClick={() => setSharing(true)}>Share with someone</button>}
-          <p className="text-[15px] text-soft">“Remind me” adds it to your phone’s calendar, which can alert you when this app is closed. Opening tickets online needs internet. A QR code you add from a screenshot doesn’t.</p>
         </>
       ) : <p className="text-soft">Swims and workshops you’ve booked. They stay on this phone, and nobody sees them unless you share them.</p>}
-      <button className="btn w-full" onClick={() => setOpen({ id: newId(), title: 'Swim at Lake Gkula', tickets: '', day: null, start: '', end: '' })}>Add a swim</button>
-      <button className="btn w-full" onClick={onPaste}>Paste bookings</button>
+      <div className="flex gap-2">
+        <button className="btn grow" onClick={() => setOpen({ id: newId(), title: 'Swim at Lake Gkula', tickets: '', day: null, start: '', end: '' })}>Add a swim</button>
+        <button className="btn grow" onClick={onPaste}>Paste bookings</button>
+      </div>
+      {over.length > 0 && (
+        <details>
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold text-soft">Past ({over.length})</summary>
+          <ul>
+            {over.map((b) => (
+              <li key={b.id} className="space-y-2 border-t border-line py-3">
+                <BookingLine b={b} place={placeFor(b, events, venues)} />
+                {!b.by && <button className="btn w-full" onClick={() => setOpen(b)}>Change or delete</button>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {asking && <AddToPicks b={asking} onClose={() => setAsking(null)} />}
       {sharing && <ShareBookings list={mine} onClose={() => setSharing(false)} />}
       {open && <EditBooking booking={open} onClose={() => setOpen(null)} />}

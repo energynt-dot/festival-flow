@@ -44,6 +44,10 @@ export function upcoming(bookings: Booking[], now: number) {
   return bookings.filter((b) => (bookingTime(b)?.end ?? Infinity) > now).sort((a, b) => start(a) - start(b) || a.start.localeCompare(b.start));
 }
 
+/** Finished ones, latest first. They are only put out of the way, in case the day or time was wrong. */
+export const past = (bookings: Booking[], now: number) =>
+  bookings.filter((b) => b.day && bookingTime(b)!.end <= now).sort((a, b) => bookingTime(b)!.start - bookingTime(a)!.start);
+
 export const dueSoon = (bookings: Booking[], now: number) =>
   upcoming(bookings, now).filter((b) => b.day && bookingTime(b)!.start - now <= REMIND_MIN * MIN);
 
