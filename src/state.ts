@@ -5,11 +5,12 @@ import { CHECK_INS_END, isLive, makeCheckIn } from './lib/checkins';
 import { type Leg, type Stop, pickKey, planLegs, resolvePicks } from './lib/clash';
 import { pinKey } from './lib/camps';
 import { type RouteAt, makeRouter, stepsAreMapped } from './lib/graph';
-import { MAX_MEMBERS, freeColour, mergeCrew } from './lib/share';
+import { decodeShared, encodeBookings, freeColour, MAX_MEMBERS, mergeCrew } from './lib/share';
 import type { Shared } from './lib/share';
+import { type Mail, newSeal, openMine, sealFor } from './lib/seal';
 import { type LiveStatus, goLive, newKey, openRoom, readRecord, send, writeGoodbye, writeRecord } from './lib/live';
 import { festivalDay } from './lib/time';
-import type { Booking, CrewCheckIn, CrewLobby, CrewMember, Event, FestivalData, Pick, Pin, Settings, Venue } from './types';
+import type { Booking, CrewCheckIn, CrewLobby, CrewMember, Event, FestivalData, Pick, Pin, Seal, Settings, Venue } from './types';
 
 export interface MemberPlan {
   member: CrewMember;
@@ -152,7 +153,7 @@ export async function enterLobby(settings: Settings, theirs: CrewLobby, myName: 
   const before = [previous, mine].flatMap((l) => l?.members ?? []).find((m) => m.id === settings.memberId);
   const me: CrewMember = { id: settings.memberId, name: myName, colour: freeColour(others), picks: before?.picks ?? [], updatedAt: Date.now() };
   const members = [me, ...lobby.members.filter((m) => m.id !== me.id)];
-  await db.transaction('rw', db.lobbies, db.settings, db.pins, async () => {
+  await db.transaction('rw', db.lobbies, db.settings, db.pins, db.bookings, async () => {
     if (previous && previous.id !== theirs.id) await sayGoodbye(previous);
     await db.lobbies.put({ ...lobby, members });
     const { goodbyes } = (await db.settings.get('me'))!;
@@ -175,11 +176,13 @@ export async function updateLobby(s: Mine, shared: Extract<Shared, { type: 'crew
   });
 }
 
-/** Notes that a crew should be told you left, and forgets the pins it shared with you. */
+/** Notes that a crew should be told you left, and forgets the pins and bookings shared either way. */
 async function sayGoodbye(lobby: CrewLobby) {
   const { goodbyes = [] } = (await db.settings.get('me'))!;
   if (LIVE_URL && lobby.key) await db.settings.update('me', { goodbyes: [...goodbyes, { key: lobby.key, at: Date.now() }] });
   await db.pins.filter((p) => Boolean(p.by) && p.lobbyId === lobby.id).delete();
+  await db.bookings.filter((b) => Boolean(b.by)).delete();
+  await db.bookings.toCollection().modify((b) => void delete b.to);
 }
 
 /** Tells crews you left. Any that can't be reached stay on the list for next time. */
@@ -191,12 +194,37 @@ export async function sendGoodbyes(url = LIVE_URL) {
   }
 }
 
+async function readBookings(mine: Seal, mail: Mail, from: CrewMember, myId: string, now: number): Promise<Booking[]> {
+  try {
+    const code = await openMine(mine, mail, from.id, myId);
+    const got = code === null ? null : decodeShared(code, now);
+    return got?.type === 'bookings' ? got.bookings.map((b) => ({ ...b, id: `${from.id}.${b.id}`, from: from.name, by: from.id })) : [];
+  } catch {
+    return []; // a bad box must not hide the rest of their record
+  }
+}
+
+/** Locks each booking for the people it goes to, and nobody else. */
+export async function sealBookings(seal: Seal, myId: string, people: { id: string; pub: string; bookings: Booking[] }[]): Promise<Mail> {
+  const boxes = await Promise.all(people.map((p) => sealFor(seal, p.pub, myId, p.id, encodeBookings(p.bookings))));
+  return { pub: seal.pub, boxes: boxes.sort() }; // sorted, so the order gives nothing away
+}
+
+/** Sets who gets a booking through live updates. */
+export const sendBookings = (ids: string[], people: string[]) =>
+  db.bookings.where('id').anyOf(ids).modify((b) => void (b.to = [...new Set([...(b.to ?? []), ...people])]));
+export const stopSending = (id: string) => db.bookings.where('id').equals(id).modify((b) => void delete b.to);
+
 /** Folds one person's live record into the crew you're in. Nobody can change your own. */
 export async function applyRecord(lobbyId: string, myId: string, memberId: string, text: string) {
   const now = Date.now();
   if (memberId === myId) return;
   const r = readRecord(text, lobbyId, memberId, now);
-  await db.transaction('rw', db.lobbies, db.checkIns, db.pins, async () => {
+  const mail = 'left' in r ? undefined : r.mail;
+  const settings = (await db.settings.get('me'))!;
+  const trusted = mail && (settings.seals?.[memberId] ?? mail.pub) === mail.pub;
+  const bookings = trusted && settings.seal && 'member' in r ? await readBookings(settings.seal, mail, r.member, myId, now) : [];
+  await db.transaction('rw', db.lobbies, db.checkIns, db.pins, db.bookings, db.settings, async () => {
     const lobby = await db.lobbies.get(lobbyId);
     if (!lobby) return;
     const known = lobby.members.find((m) => m.id === memberId);
@@ -204,6 +232,7 @@ export async function applyRecord(lobbyId: string, myId: string, memberId: strin
     const age = (ms: number) => Math.floor(ms / 1000);
     if (known && age('left' in r ? r.left : r.member.updatedAt) < age(known.updatedAt)) return;
     await db.pins.filter((p) => p.by === memberId && p.lobbyId === lobbyId).delete();
+    await db.bookings.filter((b) => b.by === memberId).delete();
     if ('left' in r) {
       await db.checkIns.delete(memberId);
       await db.lobbies.put({ ...lobby, members: lobby.members.filter((m) => m.id !== memberId) });
@@ -213,6 +242,8 @@ export async function applyRecord(lobbyId: string, myId: string, memberId: strin
     await db.lobbies.put({ ...lobby, members: known ? lobby.members.map((m) => (m.id === memberId ? r.member : m)) : [...lobby.members, r.member] });
     await (r.checkIn ? db.checkIns.put(r.checkIn) : db.checkIns.delete(memberId));
     await db.pins.bulkPut(r.pins);
+    await db.bookings.bulkPut(bookings);
+    if (trusted) await db.settings.where('id').equals('me').modify((s) => void (s.seals = { [memberId]: mail.pub, ...s.seals }));
   });
 }
 
@@ -222,7 +253,7 @@ export const turnOnLive = async (s: Mine) => {
 };
 
 /** Keeps the crew in step while the app is on screen. Everything else works the same without it. */
-export function useLive(app: { settings: Settings; lobby: CrewLobby | null; checkIns: CrewCheckIn[]; pins: Pin[]; now: number } | null): LiveStatus | null {
+export function useLive(app: { settings: Settings; lobby: CrewLobby | null; checkIns: CrewCheckIn[]; pins: Pin[]; bookings: Booking[]; now: number } | null): LiveStatus | null {
   const [status, setStatus] = useState<LiveStatus>('waiting');
   const [link, setLink] = useState<ReturnType<typeof goLive> | null>(null);
   const [visible, setVisible] = useState(() => document.visibilityState === 'visible');
@@ -231,7 +262,27 @@ export function useLive(app: { settings: Settings; lobby: CrewLobby | null; chec
   const memberId = app?.settings.memberId;
   const lobbyId = lobby?.id;
   const key = LIVE_URL && app && app.settings.live !== false && app.now < CHECK_INS_END ? lobby?.key : undefined;
-  const text = key && lobby && me ? writeRecord(lobby, me, app!.checkIns, app!.pins, app!.now) : null;
+  const seal = app?.settings.seal;
+  // What goes to whom, as text, so it is only locked again when something in it changes.
+  const outbox = key && lobby && seal
+    ? JSON.stringify(lobby.members.flatMap((m) => {
+        const pub = app!.settings.seals?.[m.id];
+        const bookings = app!.bookings.filter((b) => !b.by && b.to?.includes(m.id));
+        return pub && m.id !== memberId && bookings.length ? [{ id: m.id, pub, bookings }] : [];
+      }))
+    : null;
+  const [mail, setMail] = useState<{ outbox: string; mail: Mail } | null>(null);
+  const text = key && lobby && me && mail && mail.outbox === outbox ? writeRecord(lobby, me, app!.checkIns, app!.pins, app!.now, mail.mail) : null;
+
+  useEffect(() => {
+    if (key && !seal) void newSeal().then((s) => db.settings.where('id').equals('me').modify((x) => void (x.seal ??= s)));
+  }, [key, seal]);
+  useEffect(() => {
+    if (!outbox || !seal || !memberId) return;
+    let over = false;
+    void sealBookings(seal, memberId, JSON.parse(outbox)).then((m) => !over && setMail({ outbox, mail: m }));
+    return () => void (over = true);
+  }, [outbox, seal?.pub, memberId]);
 
   useEffect(() => {
     const seen = () => setVisible(document.visibilityState === 'visible');
@@ -277,7 +328,7 @@ export function useLive(app: { settings: Settings; lobby: CrewLobby | null; chec
 
 export async function leaveLobby(s: Mine) {
   // All at once, so live updates never sees a half-left crew and sends it after the goodbye.
-  await db.transaction('rw', db.settings, db.pins, db.checkIns, async () => {
+  await db.transaction('rw', db.settings, db.pins, db.checkIns, db.bookings, async () => {
     await sayGoodbye(s.lobby);
     await db.checkIns.where('lobbyId').equals(s.lobby.id).delete();
     await saveSettings({ lobbyId: null });

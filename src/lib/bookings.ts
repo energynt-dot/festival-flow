@@ -7,7 +7,7 @@ export const BOOKING_DAYS = ['2026-12-26', '2026-12-27', '2026-12-28', '2026-12-
 export const REMIND_MIN = 90;
 
 /** The programme session a booking is for. A lake swim has none. */
-export const sessionFor = (b: Booking, events: Map<string, Event>) => events.get(b.id);
+export const sessionFor = (b: Booking, events: Map<string, Event>) => events.get(b.id.split('.').at(-1)!);
 
 export const placeFor = (b: Booking, events: Map<string, Event>, venues: Map<string, Venue>) =>
   venues.get(sessionFor(b, events)?.venueId ?? 'lake')?.name ?? '';
@@ -25,7 +25,8 @@ export const dueSoon = (bookings: Booking[], now: number) =>
 
 /** The same session or time as one of your own picks. Tickets are left out, because crews see picks. */
 export function asPick(b: Booking, events: Map<string, Event>): Pick | null {
-  if (sessionFor(b, events)) return { eventId: b.id };
+  const session = sessionFor(b, events);
+  if (session) return { eventId: session.id };
   const t = bookingTime(b);
   return t && { venueId: 'lake', ...t, title: b.title };
 }

@@ -2,6 +2,7 @@ import type { Booking, CrewCheckIn, CrewLobby, CrewMember, FestivalData, Pick, P
 import { BOOKING_DAYS } from './bookings';
 import { isLive } from './checkins';
 import { isKey } from './live';
+import { MAX_BOXES, type Mail, isPub } from './seal';
 import { MIN } from './time';
 
 // A share code is a letter and base64url JSON: `c.…` for a crew, `p.…` for a pin, `b.…` for your own
@@ -24,7 +25,7 @@ const unpack = (s: string): unknown =>
 
 export const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => (b % 36).toString(36)).join('');
 
-export function encodeCrew(lobby: CrewLobby, checkIns: CrewCheckIn[], now: number) {
+export function encodeCrew(lobby: CrewLobby, checkIns: CrewCheckIn[], now: number, mail?: Mail) {
   const live = new Map(checkIns.filter((c) => c.lobbyId === lobby.id && isLive(c, now)).map((c) => [c.id, c]));
   return `c.${pack([
     VERSION,
@@ -38,6 +39,8 @@ export function encodeCrew(lobby: CrewLobby, checkIns: CrewCheckIn[], now: numbe
       return [m.id, m.name, m.colour, Math.floor(m.updatedAt / 1000), picks, c ? [c.venueId, mins(c.at), mins(c.expiresAt)] : 0];
     }),
     ...(lobby.key ? [lobby.key] : []),
+    // Phones on an older version read past this.
+    ...(lobby.key && mail ? [[mail.pub, ...mail.boxes]] : []),
   ])}`;
 }
 
@@ -48,7 +51,14 @@ export const encodePin = (p: Pin) =>
 export const encodeBookings = (bookings: Booking[], from?: string) =>
   `b.${pack([VERSION, bookings.map((b) => [b.id, b.title, b.tickets, b.start, b.end, b.day ?? 0]), ...(from ? [from] : [])])}`;
 
-export type Shared = { type: 'crew'; lobby: CrewLobby; checkIns: CrewCheckIn[] } | { type: 'pin'; pin: Pin } | { type: 'bookings'; bookings: Booking[] };
+/** Whether the bookings this phone sends still leave room in its live record for its picks. */
+export const fitsLive = (bookings: Booking[]) =>
+  bookings.reduce((size, b) => size + (b.to?.length ?? 0) * encodeBookings([b]).length * 1.8, 0) < 8_500; // locking and packing again add about 80%
+
+/** Longer codes are refused by whoever reads them. */
+export const isReadable = (code: string) => code.length <= MAX.code;
+
+export type Shared = { type: 'crew'; lobby: CrewLobby; checkIns: CrewCheckIn[]; mail?: Mail } | { type: 'pin'; pin: Pin } | { type: 'bookings'; bookings: Booking[] };
 
 // Codes come from other people's phones, so every field is checked before it is used.
 const fail = (): never => {
@@ -72,6 +82,11 @@ function readPicks(v: unknown): Pick[] {
   if (typeof sessions !== 'string') return fail();
   const ids = list(sessions ? sessions.split('.') : [], MAX.picks);
   return [...ids.map((s) => ({ eventId: id(s) })), ...own.map(readOwnPick)];
+}
+
+function readMail(v: unknown): Mail {
+  const [pub, ...boxes] = list(v, MAX_BOXES + 1);
+  return { pub: isPub(pub) ? pub : fail(), boxes: boxes.map((b) => text(b, MAX.code)) };
 }
 
 /** Reads a code, or any link or text that contains one. */
@@ -125,7 +140,8 @@ export function decodeShared(input: string, now: number): Shared {
     };
   });
   const key = body[4] === undefined ? {} : { key: isKey(body[4]) ? body[4] : fail() };
-  return { type: 'crew', lobby: { id: lobbyId, name: text(body[2], MAX.name), members, ...key }, checkIns };
+  const mail = body[5] === undefined ? {} : { mail: readMail(body[5]) };
+  return { type: 'crew', lobby: { id: lobbyId, name: text(body[2], MAX.name), members, ...key }, checkIns, ...mail };
 }
 
 /** Newest version of each person wins, except that nobody else's phone can change your own picks. */

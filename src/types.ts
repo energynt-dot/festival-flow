@@ -83,6 +83,10 @@ export interface Booking {
   tickets: string;
   /** The name of whoever shared it with you. Unset: it is yours. */
   from?: string;
+  /** The crew member it came from through live updates. Their phone keeps it up to date. */
+  by?: string;
+  /** Crew members it goes to through live updates. */
+  to?: string[];
   /** Null until you say, because the booking email doesn't. */
   day: string | null;
   /** "HH:MM", Queensland time. */
@@ -121,6 +125,13 @@ export interface CrewCheckIn {
 export type Ground = 'dry' | 'damp' | 'muddy';
 export type Pace = 'easy' | 'steady' | 'brisk';
 
+/** This phone's own pair of keys, for bookings sent to one person. */
+export interface Seal {
+  pub: string;
+  /** Never leaves the phone. */
+  secret: string;
+}
+
 export interface Settings {
   id: 'me';
   memberId: string;
@@ -140,6 +151,9 @@ export interface Settings {
   hiddenPins?: string[];
   /** False: this phone sends and receives nothing by itself. */
   live?: boolean;
+  seal?: Seal;
+  /** The first public key each crew member's phone sent. A later one is ignored, because it may not be theirs. */
+  seals?: Record<string, string>;
   /** Crews you left that haven't been told yet. */
   goodbyes?: { key: string; at: number }[];
 }

@@ -1,5 +1,7 @@
 import type { CrewCheckIn, CrewLobby, CrewMember, Pin } from '../types';
-import { decodeShared, encodeCrew, encodePin } from './share';
+import type { Mail } from './seal';
+import { decodeShared, encodeCrew, encodePin, isReadable } from './share';
+import { toBytes, toText, utf8 } from './text';
 
 // Live updates between phones that have signal. Each phone writes one record, its own, to
 // crews/<room>/<member>, and listens to the whole room. Records are locked with the crew's key,
@@ -10,14 +12,6 @@ const KEY = /^[A-Za-z0-9_-]{22}$/;
 const MAX_PINS = 20;
 const SILENCE_MS = 75_000; // the server says something at least every 30 seconds or so
 const RETRY_MS = [3_000, 10_000, 30_000, 60_000];
-
-const toText = (bytes: Uint8Array) => {
-  let s = '';
-  for (const b of bytes) s += String.fromCharCode(b);
-  return btoa(s).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
-};
-const toBytes = (s: string) => Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0));
-const utf8 = (s: string) => new TextEncoder().encode(s);
 
 export const newKey = () => toText(crypto.getRandomValues(new Uint8Array(16)));
 export const isKey = (v: unknown): v is string => typeof v === 'string' && KEY.test(v);
@@ -47,15 +41,17 @@ export async function openRoom(key: string): Promise<Room> {
   };
 }
 
-/** What one phone tells its crew: its owner's picks and check-in, and the pins they chose to share. */
-export function writeRecord(lobby: CrewLobby, me: CrewMember, checkIns: CrewCheckIn[], pins: Pin[], now: number) {
+/** What one phone tells its crew: its owner's picks and check-in, the pins they chose to share, and locked bookings. */
+export function writeRecord(lobby: CrewLobby, me: CrewMember, checkIns: CrewCheckIn[], pins: Pin[], now: number, mail?: Mail) {
   const mine = pins.filter((p) => !p.by && p.lobbyId === lobby.id).slice(0, MAX_PINS);
-  const crew = encodeCrew({ id: lobby.id, name: lobby.name, members: [me] }, checkIns, now);
+  const write = (m?: Mail) => encodeCrew({ id: lobby.id, name: lobby.name, members: [me], key: lobby.key }, checkIns, now, m);
+  const full = write(mail);
+  const crew = isReadable(full) ? full : write(mail && { ...mail, boxes: [] }); // picks matter most
   return JSON.stringify([crew, ...mine.map(encodePin)]);
 }
 export const writeGoodbye = (now: number) => JSON.stringify({ left: now });
 
-export type LiveRecord = { left: number } | { member: CrewMember; checkIn: CrewCheckIn | null; pins: Pin[] };
+export type LiveRecord = { left: number } | { member: CrewMember; checkIn: CrewCheckIn | null; pins: Pin[]; mail?: Mail };
 
 /** Records come from other phones, so they get the same checks as a scanned code. */
 export function readRecord(text: string, lobbyId: string, memberId: string, now: number): LiveRecord {
@@ -69,7 +65,7 @@ export function readRecord(text: string, lobbyId: string, memberId: string, now:
   const member = crew?.type === 'crew' && crew.lobby.id === lobbyId && crew.lobby.members.length === 1 ? crew.lobby.members[0]! : null;
   if (crew?.type !== 'crew' || member?.id !== memberId) throw new Error('Not this person’s record.');
   const pins = codes.flatMap((c, i) => (c.type === 'pin' ? [{ ...c.pin, id: `${memberId}.${i}`, lobbyId, by: memberId }] : []));
-  return { member, checkIn: crew.checkIns[0] ?? null, pins };
+  return { member, checkIn: crew.checkIns[0] ?? null, pins, ...(crew.mail && { mail: crew.mail }) };
 }
 
 export const send = async (url: string, room: Room, memberId: string, text: string, stopped?: AbortSignal) => {

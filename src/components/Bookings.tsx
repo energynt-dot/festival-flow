@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { db } from '../db';
 import { BOOKING_DAYS, asPick, bookingTime, calendarFile, dueSoon, googleCalendarLink, placeFor, sessionFor, upcoming } from '../lib/bookings';
 import { pickKey } from '../lib/clash';
-import { splitName } from '../lib/profile';
-import { encodeBookings, newId } from '../lib/share';
+import { face, splitName } from '../lib/profile';
+import { encodeBookings, fitsLive, newId } from '../lib/share';
 import { MIN, clock, dayLabel } from '../lib/time';
-import { togglePick, useApp } from '../state';
+import { sendBookings, stopSending, togglePick, useApp } from '../state';
 import type { Booking } from '../types';
 import { KindIcon } from './icons';
 import { ShareCode } from './ShareCode';
-import { Sheet } from './ui';
+import { Dot, Sheet } from './ui';
 
 const dayName = (day: string) => `${dayLabel(day).week} ${dayLabel(day).date}`;
 const hours = (b: Booking) => {
@@ -125,26 +125,70 @@ function AddToPicks({ b, onClose }: { b: Booking; onClose: () => void }) {
   );
 }
 
+const tick = 'flex min-h-11 items-center gap-3 border-t border-line pt-3';
+
+/** Sends chosen bookings to chosen crew members, or makes a link for someone else. */
 function ShareBookings({ list, onClose }: { list: Booking[]; onClose: () => void }) {
-  const { me, events, venues } = useApp();
+  const { me, lobby, live, bookings, events, venues, say } = useApp();
   const [chosen, setChosen] = useState<string[]>([]);
+  const [people, setPeople] = useState<string[]>([]);
+  const others = lobby.members.filter((m) => m.id !== me.id);
   const picked = list.filter((b) => chosen.includes(b.id));
+  const flip = (all: string[], id: string) => (all.includes(id) ? all.filter((x) => x !== id) : [...all, id]);
+  const tooMany = !fitsLive(bookings.map((b) => (chosen.includes(b.id) ? { ...b, to: [...new Set([...(b.to ?? []), ...people])] } : b)));
   return (
     <Sheet title="Share bookings" onClose={onClose}>
-      <p>Choose which ones, then send the link to one person or let them scan the code. The rest of your crew won’t see it.</p>
+      <h3 className="text-xl">Which ones?</h3>
       {list.map((b) => (
-        <label key={b.id} className="flex min-h-11 items-center gap-3 border-t border-line pt-3">
-          <input type="checkbox" className="size-6 shrink-0 accent-brand" checked={chosen.includes(b.id)} onChange={(e) => setChosen(e.target.checked ? [...chosen, b.id] : chosen.filter((id) => id !== b.id))} />
+        <label key={b.id} className={tick}>
+          <input type="checkbox" className="size-6 shrink-0 accent-brand" checked={chosen.includes(b.id)} onChange={() => setChosen(flip(chosen, b.id))} />
           <BookingLine b={b} place={placeFor(b, events, venues)} />
         </label>
       ))}
       {picked.length > 0 && (
         <>
-          <ShareCode code={encodeBookings(picked, me.name)} />
-          <p className="text-[15px] text-soft">Anyone with this link can see these bookings, so send it only to people you choose. You can’t take it back, and later changes don’t reach them.</p>
+          <h3 className="text-xl">Who to?</h3>
+          {live && others.length > 0 ? (
+            <>
+              {others.map((m) => (
+                <label key={m.id} className={tick}>
+                  <input type="checkbox" className="size-6 shrink-0 accent-brand" checked={people.includes(m.id)} onChange={() => setPeople(flip(people, m.id))} />
+                  <Dot colour={m.colour}>{face(m.name)}</Dot><b>{splitName(m.name).name}</b>
+                </label>
+              ))}
+              {tooMany && <p className="rounded-lg bg-warn p-3 text-on-warn">That’s more than the app can send. Choose fewer people or bookings.</p>}
+              <button className="btn btn-main w-full" disabled={!people.length || tooMany} onClick={async () => {
+                await sendBookings(chosen, people);
+                say('Shared. It arrives when you’ve both had the app open with internet.');
+                onClose();
+              }}>{people.length > 1 ? `Send to ${people.length} people` : 'Send'}</button>
+              <p className="text-[15px] text-soft">Only the people you tick can read it. They see your tickets, and any changes you make.</p>
+            </>
+          ) : <p>{others.length ? 'To send to crew members by name, turn on live updates in the Lobby.' : 'Nobody else is in your crew yet.'} You can still send a link.</p>}
+          <details open={!live || !others.length} className="border-t border-line pt-3">
+            <summary className="min-h-11 cursor-pointer font-semibold">Send a link instead</summary>
+            <div className="space-y-3">
+              <ShareCode code={encodeBookings(picked, me.name)} />
+              <p className="text-[15px] text-soft">Anyone with this link can see these bookings, so send it only to people you choose. You can’t take it back, and later changes don’t reach them.</p>
+            </div>
+          </details>
         </>
       )}
     </Sheet>
+  );
+}
+
+/** Who a booking goes to, and the way to stop. */
+function SharedWith({ b }: { b: Booking }) {
+  const { lobby, settings } = useApp();
+  const people = lobby.members.filter((m) => b.to?.includes(m.id));
+  if (!people.length) return null;
+  const names = people.map((m) => splitName(m.name).name + (settings.seals?.[m.id] ? '' : ' (waiting for them to open the app)')).join(', ');
+  return (
+    <p className="flex items-center gap-3">
+      <span className="min-w-0 grow">Shared with {names}.</span>
+      <button className="min-h-11 shrink-0 font-semibold text-brand underline underline-offset-4" onClick={() => stopSending(b.id)}>Stop</button>
+    </p>
   );
 }
 
@@ -167,6 +211,7 @@ export function Bookings() {
   const [asking, setAsking] = useState<Booking | null>(null);
   const [sharing, setSharing] = useState(false);
   const list = upcoming(bookings, now);
+  const mine = list.filter((b) => !b.by);
   return (
     <section id="bookings" className="scroll-mt-4 space-y-3">
       <h2 className="text-2xl">Your bookings</h2>
@@ -178,19 +223,20 @@ export function Bookings() {
                 <BookingLine b={b} place={placeFor(b, events, venues)} />
                 <div className="flex gap-2">
                   {b.day && <button className="btn grow" onClick={() => addToCalendar(b, placeFor(b, events, venues))}>Remind me</button>}
-                  <button className={`btn grow ${b.day ? '' : 'btn-main'}`} onClick={() => setOpen(b)}>{b.day ? 'Change' : 'Choose the day'}</button>
+                  {!b.by && <button className={`btn grow ${b.day ? '' : 'btn-main'}`} onClick={() => setOpen(b)}>{b.day ? 'Change' : 'Choose the day'}</button>}
                 </div>
+                <SharedWith b={b} />
                 <PickButton b={b} onAsk={() => setAsking(b)} />
               </li>
             ))}
           </ul>
-          <button className="btn w-full" onClick={() => setSharing(true)}>Share with someone</button>
+          {mine.length > 0 && <button className="btn w-full" onClick={() => setSharing(true)}>Share with someone</button>}
           <p className="text-[15px] text-soft">“Remind me” adds it to your phone’s calendar, which can alert you when this app is closed. This list isn’t your ticket, so download your tickets before you go.</p>
         </>
       ) : <p className="text-soft">Swims and workshops you’ve booked. They stay on this phone, and nobody sees them unless you share them.</p>}
       <button className="btn w-full" onClick={() => setOpen({ id: newId(), title: 'Swim at Lake Gkula', tickets: '', day: null, start: '', end: '' })}>Add a swim</button>
       {asking && <AddToPicks b={asking} onClose={() => setAsking(null)} />}
-      {sharing && <ShareBookings list={list} onClose={() => setSharing(false)} />}
+      {sharing && <ShareBookings list={mine} onClose={() => setSharing(false)} />}
       {open && <EditBooking booking={open} onClose={() => setOpen(null)} />}
     </section>
   );
