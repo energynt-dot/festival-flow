@@ -24,12 +24,13 @@ export function ShareCode({ code, level = 'L' }: { code: string; level?: 'L' | '
           <path fill="#000" d={qr.d} />
         </svg>
       ) : (
-        <p className="rounded-lg bg-warn p-3 text-on-warn">This crew has too many picks for one QR code. Copy the link instead.</p>
+        <p className="rounded-lg bg-warn p-3 text-on-warn">This is too much for one QR code. Use the link instead.</p>
       )}
       <label className="block">
         <span className="mb-1 block font-semibold">{__PREVIEW__ ? 'Code' : 'Link'}</span>
         <input id="share-link" className="field" readOnly value={link} onFocus={(e) => e.target.select()} />
       </label>
+      {!__PREVIEW__ && 'share' in navigator && <button className="btn btn-main w-full" onClick={() => navigator.share({ url: link }).catch(() => {})}>Send to someone</button>}
       <button className="btn w-full" onClick={() => navigator.clipboard.writeText(link).then(() => setCopied('yes'), () => setCopied('no'))}>
         {copied === 'yes' ? 'Copied' : __PREVIEW__ ? 'Copy code' : 'Copy link'}
       </button>

@@ -81,6 +81,8 @@ export interface Booking {
   title: string;
   /** Who it is for, such as "2 adults". */
   tickets: string;
+  /** The name of whoever shared it with you. Unset: it is yours. */
+  from?: string;
   /** Null until you say, because the booking email doesn't. */
   day: string | null;
   /** "HH:MM", Queensland time. */

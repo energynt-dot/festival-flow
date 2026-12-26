@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { asPick, bookingTime, calendarFile, dueSoon, googleCalendarLink, placeFor, upcoming } from '../src/lib/bookings';
-import { decodeShared, encodeBookings } from '../src/lib/share';
+import { decodeShared, encodeBookings, encodeCrew } from '../src/lib/share';
 import { readBundle } from '../src/lib/bundle';
 import type { Booking } from '../src/types';
 
@@ -13,6 +13,15 @@ const at = (t: string) => Date.parse(`2026-12-29T${t}:00+10:00`);
 it('comes through a link unchanged, with or without a day', () => {
   const list = [swim, { ...swim, id: 'bbb', day: null }];
   expect(decodeShared(`https://example.org/#${encodeBookings(list)}`, 0)).toEqual({ type: 'bookings', bookings: list });
+});
+it('says who shared a booking, and takes only the ones chosen', () => {
+  const shared = decodeShared(encodeBookings([swim], 'Muddy Croc 🐊'), 0);
+  expect(shared).toEqual({ type: 'bookings', bookings: [{ ...swim, from: 'Muddy Croc 🐊' }] });
+});
+it('keeps bookings and tickets out of the crew code, even once picked', () => {
+  const me = { id: 'me', name: 'Muddy Croc 🐊', colour: 0, updatedAt: 0, picks: [asPick(swim, events)!] };
+  const code = encodeCrew({ id: 'crew', name: 'Crew', members: [me] }, [], 0);
+  expect(Buffer.from(code.slice(2), 'base64url').toString()).not.toMatch(/adult|youth/);
 });
 it('refuses times and days that make no sense', () => {
   for (const bad of [{ start: '25:00' }, { end: 'noon' }, { day: '2027-06-01' }]) expect(() => decodeShared(encodeBookings([{ ...swim, ...bad }]), 0)).toThrow('not one from this app');

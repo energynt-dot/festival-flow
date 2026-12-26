@@ -44,9 +44,9 @@ export function encodeCrew(lobby: CrewLobby, checkIns: CrewCheckIn[], now: numbe
 export const encodePin = (p: Pin) =>
   `p.${pack([VERSION, p.label, Math.round(p.at[0] * 1e5), Math.round(p.at[1] * 1e5), p.nodeId])}`;
 
-/** For putting bookings on your own phone. Unlike a crew code, nothing in the app shares this. */
-export const encodeBookings = (bookings: Booking[]) =>
-  `b.${pack([VERSION, bookings.map((b) => [b.id, b.title, b.tickets, b.start, b.end, b.day ?? 0])])}`;
+/** Only for whoever you hand it to: bookings are never part of a crew code or live updates. Leave out `from` for your own phone. */
+export const encodeBookings = (bookings: Booking[], from?: string) =>
+  `b.${pack([VERSION, bookings.map((b) => [b.id, b.title, b.tickets, b.start, b.end, b.day ?? 0]), ...(from ? [from] : [])])}`;
 
 export type Shared = { type: 'crew'; lobby: CrewLobby; checkIns: CrewCheckIn[] } | { type: 'pin'; pin: Pin } | { type: 'bookings'; bookings: Booking[] };
 
@@ -93,11 +93,13 @@ export function decodeShared(input: string, now: number): Shared {
   }
 
   if (found[1] === 'b') {
+    const from = body[2] === undefined ? {} : { from: text(body[2], MAX.name) };
     const bookings = list(body[1], MAX.bookings).map((raw): Booking => {
       const [bid, title, tickets, start, end, day] = list(raw, 6);
       return {
         id: id(bid), title: text(title, MAX.title), tickets: text(tickets, MAX.title), start: time(start), end: time(end),
         day: day === 0 ? null : BOOKING_DAYS.includes(day as string) ? (day as string) : fail(),
+        ...from,
       };
     });
     return { type: 'bookings', bookings };

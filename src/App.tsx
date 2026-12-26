@@ -119,7 +119,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
         </Sheet>
       )}
       {booked && (
-        <Sheet title="Save these bookings?" onClose={() => setBooked(null)}>
+        <Sheet title={booked[0]?.from ? `Save bookings from ${splitName(booked[0].from).name}?` : 'Save these bookings?'} onClose={() => setBooked(null)}>
           <form className="space-y-4" onSubmit={async (e) => {
             e.preventDefault();
             await saveBookings(booked);
@@ -134,7 +134,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
                   <DaySelect id={`day-${i}`} value={b.day} onChange={(day) => setBooked(booked.map((x) => (x === b || !x.day ? { ...x, day } : x)))} /></label>}
               </div>
             ))}
-            <p className="text-soft">They stay on this phone. Your crew can’t see them.</p>
+            <p className="text-soft">They stay on this phone. Nobody sees them unless you share them.</p>
             <button className="btn btn-main w-full">Save to this phone</button>
           </form>
         </Sheet>

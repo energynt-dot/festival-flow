@@ -108,10 +108,14 @@ export const togglePick = (s: Mine, pick: Pick) =>
     me.picks = without.length < me.picks.length ? without : [...me.picks, pick];
   });
 
-/** Saves bookings from a link. Opening the same link again keeps the day you chose. */
+/** Saves bookings from a link. Opening the same link again keeps the day you chose, and someone else's never replaces your own. */
 export const saveBookings = (bookings: Booking[]) =>
   db.transaction('rw', db.bookings, async () => {
-    for (const b of bookings) await db.bookings.put({ ...b, day: b.day ?? (await db.bookings.get(b.id))?.day ?? null });
+    for (const b of bookings) {
+      const known = await db.bookings.get(b.id);
+      if (known && !known.from && b.from) continue;
+      await db.bookings.put({ ...b, day: b.day ?? known?.day ?? null });
+    }
   });
 
 export const rename = (s: Mine, name: string) => changeMe(s, (me) => void (me.name = name));

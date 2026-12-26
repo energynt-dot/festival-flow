@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { db } from '../db';
 import { BOOKING_DAYS, asPick, bookingTime, calendarFile, dueSoon, googleCalendarLink, placeFor, sessionFor, upcoming } from '../lib/bookings';
 import { pickKey } from '../lib/clash';
-import { newId } from '../lib/share';
+import { splitName } from '../lib/profile';
+import { encodeBookings, newId } from '../lib/share';
 import { MIN, clock, dayLabel } from '../lib/time';
 import { togglePick, useApp } from '../state';
 import type { Booking } from '../types';
 import { KindIcon } from './icons';
+import { ShareCode } from './ShareCode';
 import { Sheet } from './ui';
 
 const dayName = (day: string) => `${dayLabel(day).week} ${dayLabel(day).date}`;
@@ -30,7 +32,7 @@ const where = (b: Booking, place: string) => (b.title.includes(place) ? b.title 
 export const BookingLine = ({ b, place }: { b: Booking; place: string }) => (
   <span className="block min-w-0">
     <b className="block text-lg">{b.day ? `${dayName(b.day)}, ` : ''}{hours(b)}</b>
-    <span className="block">{where(b, place)}. {b.tickets}.</span>
+    <span className="block">{where(b, place)}. {b.tickets}.{b.from && ` From ${splitName(b.from).name}.`}</span>
   </span>
 );
 
@@ -87,14 +89,60 @@ function EditBooking({ booking, onClose }: { booking: Booking; onClose: () => vo
       </form>
       {saved && (
         <div className="space-y-2 border-t border-line pt-4">
-          {pick && <button className="btn w-full" onClick={() => togglePick(app, pick)}>{inMyDay ? 'Take out of my day' : 'Add to my day'}</button>}
-          {pick && <p className="text-[15px] text-soft">In your day, it shows on the map and warns you if a walk won’t fit. Your crew sees the time, but not the tickets.</p>}
           <button className="btn w-full" onClick={async () => {
             if (inMyDay) await togglePick(app, pick!);
             await db.bookings.delete(saved.id);
             onClose();
           }}>Delete {session ? 'booking' : 'swim'}</button>
         </div>
+      )}
+    </Sheet>
+  );
+}
+
+/** Picks are what crews share, so it asks before a private booking becomes one. */
+function PickButton({ b, onAsk }: { b: Booking; onAsk: () => void }) {
+  const app = useApp();
+  const pick = asPick(b, app.events);
+  if (!pick) return null;
+  const picked = app.me.picks.some((p) => pickKey(p) === pickKey(pick));
+  return <button className={`btn w-full ${picked ? 'btn-main' : ''}`} aria-pressed={picked} onClick={() => (picked ? togglePick(app, pick) : onAsk())}>{picked ? 'In my picks. Tap to take out' : 'Add to my picks'}</button>;
+}
+
+function AddToPicks({ b, onClose }: { b: Booking; onClose: () => void }) {
+  const app = useApp();
+  return (
+    <Sheet title="Add to my picks?" onClose={onClose}>
+      <p><b>{b.title}</b></p>
+      <p>Everyone in {app.lobby.name} will be able to see that you’re going, where and when. They won’t see your tickets.</p>
+      <p className="text-soft">It goes on your map, and the app warns you if a walk won’t fit.</p>
+      <button className="btn btn-main w-full" onClick={async () => {
+        await togglePick(app, asPick(b, app.events)!);
+        onClose();
+      }}>Add to my picks</button>
+      <button className="btn w-full" onClick={onClose}>Keep it private</button>
+    </Sheet>
+  );
+}
+
+function ShareBookings({ list, onClose }: { list: Booking[]; onClose: () => void }) {
+  const { me, events, venues } = useApp();
+  const [chosen, setChosen] = useState<string[]>([]);
+  const picked = list.filter((b) => chosen.includes(b.id));
+  return (
+    <Sheet title="Share bookings" onClose={onClose}>
+      <p>Choose which ones, then send the link to one person or let them scan the code. The rest of your crew won’t see it.</p>
+      {list.map((b) => (
+        <label key={b.id} className="flex min-h-11 items-center gap-3 border-t border-line pt-3">
+          <input type="checkbox" className="size-6 shrink-0 accent-brand" checked={chosen.includes(b.id)} onChange={(e) => setChosen(e.target.checked ? [...chosen, b.id] : chosen.filter((id) => id !== b.id))} />
+          <BookingLine b={b} place={placeFor(b, events, venues)} />
+        </label>
+      ))}
+      {picked.length > 0 && (
+        <>
+          <ShareCode code={encodeBookings(picked, me.name)} />
+          <p className="text-[15px] text-soft">Anyone with this link can see these bookings, so send it only to people you choose. You can’t take it back, and later changes don’t reach them.</p>
+        </>
       )}
     </Sheet>
   );
@@ -116,6 +164,8 @@ export function NextBooking() {
 export function Bookings() {
   const { bookings, events, venues, now } = useApp();
   const [open, setOpen] = useState<Booking | null>(null);
+  const [asking, setAsking] = useState<Booking | null>(null);
+  const [sharing, setSharing] = useState(false);
   const list = upcoming(bookings, now);
   return (
     <section id="bookings" className="scroll-mt-4 space-y-3">
@@ -130,13 +180,17 @@ export function Bookings() {
                   {b.day && <button className="btn grow" onClick={() => addToCalendar(b, placeFor(b, events, venues))}>Remind me</button>}
                   <button className={`btn grow ${b.day ? '' : 'btn-main'}`} onClick={() => setOpen(b)}>{b.day ? 'Change' : 'Choose the day'}</button>
                 </div>
+                <PickButton b={b} onAsk={() => setAsking(b)} />
               </li>
             ))}
           </ul>
+          <button className="btn w-full" onClick={() => setSharing(true)}>Share with someone</button>
           <p className="text-[15px] text-soft">“Remind me” adds it to your phone’s calendar, which can alert you when this app is closed. This list isn’t your ticket, so download your tickets before you go.</p>
         </>
-      ) : <p className="text-soft">Swims and workshops you’ve booked. They stay on this phone, and your crew can’t see them.</p>}
+      ) : <p className="text-soft">Swims and workshops you’ve booked. They stay on this phone, and nobody sees them unless you share them.</p>}
       <button className="btn w-full" onClick={() => setOpen({ id: newId(), title: 'Swim at Lake Gkula', tickets: '', day: null, start: '', end: '' })}>Add a swim</button>
+      {asking && <AddToPicks b={asking} onClose={() => setAsking(null)} />}
+      {sharing && <ShareBookings list={list} onClose={() => setSharing(false)} />}
       {open && <EditBooking booking={open} onClose={() => setOpen(null)} />}
     </section>
   );
