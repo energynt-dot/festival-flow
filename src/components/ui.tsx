@@ -34,12 +34,12 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
 export function DayTabs() {
   const { data, day, setDay } = useApp();
   return (
-    <div role="group" aria-label="Day" className="grid grid-cols-6 gap-1">
+    <div role="group" aria-label="Day" className="grid grid-cols-7 gap-1">
       {data.days.map((d) => {
         const { week, date } = dayLabel(d);
         const on = d === day;
         return (
-          <button key={d} aria-pressed={on} onClick={() => setDay(d)} className={`min-h-12 rounded-lg px-1 leading-tight ${on ? 'bg-ink text-bg' : 'bg-panel'}`}>
+          <button key={d} aria-pressed={on} onClick={() => setDay(d)} className={`min-h-12 whitespace-nowrap rounded-lg leading-tight ${on ? 'bg-ink text-bg' : 'bg-panel'}`}>
             <span className="block font-bold">{week}</span>
             <span className="block text-[13px]">{date}</span>
           </button>
