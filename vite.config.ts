@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => ({
       : VitePWA({
           registerType: 'autoUpdate',
           includeAssets: ['icon.svg', 'apple-touch-icon.png'],
-          workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,webmanifest}'], globIgnores: ['version.json'] },
+          workbox: { globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,json,webmanifest}'], globIgnores: ['version.json'] },
           manifest: {
             name: 'Feeling I Might…',
             short_name: 'I Might…',

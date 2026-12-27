@@ -15,13 +15,14 @@ import { Food } from './screens/Food';
 import { Lobby } from './screens/Lobby';
 import { PickVenues } from './screens/PickVenues';
 import { Pins } from './screens/Pins';
+import { Quest } from './screens/Quest';
 import { SettingsSheet } from './screens/SettingsSheet';
 import { Welcome } from './screens/Welcome';
 import { AppContext, LIVE_URL, SAMPLE, enterLobby, saveBookings, updateLobby, useAppData, useLive } from './state';
 import { placeFor, sessionFor } from './lib/bookings';
 import type { Booking, FestivalData, Pin } from './types';
 
-const TABS = [['lobby', 'Lobby'], ['pick', 'Pick'], ['map', 'Map'], ['food', 'Food'], ['pins', 'Pins']] as const;
+const TABS = [['lobby', 'Lobby'], ['pick', 'Pick'], ['map', 'Map'], ['food', 'Food'], ['pins', 'Pins'], ['quest', 'Quest']] as const;
 type Tab = (typeof TABS)[number][0];
 
 export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
@@ -193,9 +194,10 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
         {tab === 'map' && <Flow />}
         {tab === 'food' && <Food />}
         {tab === 'pins' && <Pins onScan={() => setOpen('scan')} />}
+        {tab === 'quest' && <Quest />}
       </main>
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-bg pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto grid max-w-lg grid-cols-5">
+        <div className="mx-auto grid max-w-lg grid-cols-6">
           {TABS.map(([id, label]) => (
             <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => (setTab(id), scrollTo(0, 0))} className={`grid min-h-16 place-items-center content-center gap-0.5 font-semibold ${tab === id ? 'text-brand' : 'text-soft'}`}>
               <Icon name={id} size={24} />{label}

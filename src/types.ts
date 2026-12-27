@@ -163,6 +163,8 @@ export interface Settings {
   hiddenPins?: string[];
   /** False: this phone sends and receives nothing by itself. */
   live?: boolean;
+  /** The quest guild you chose, or `wait` for "not yet". Unset: you haven't been asked. Only on this phone. */
+  guild?: string;
   seal?: Seal;
   /** The first public key each crew member's phone sent. A later one is ignored, because it may not be theirs. */
   seals?: Record<string, string>;
