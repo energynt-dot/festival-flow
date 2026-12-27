@@ -11,7 +11,7 @@ import { face, splitName } from '../lib/profile';
 import { MIN, clock, dayStart, festivalDay, isDark } from '../lib/time';
 import { onDay, saveSettings, useApp } from '../state';
 
-export function Flow() {
+export function Flow({ onWalk }: { onWalk: () => void }) {
   const { data, plans, me, day, venues, pins, now, say, settings } = useApp();
   const camp = useMemo(() => myCamp(settings, pins, data), [settings, pins, data]);
   const [who, setWho] = useState<string>(me.id);
@@ -95,6 +95,7 @@ export function Flow() {
           ))}
         </ul>
         <p className="text-soft">These are plans, not live locations. {data.edges.some((e) => e.stepFree === false) && 'Dotted paths have steps. '}A broken trace is a walk that won’t fit.</p>
+        <button className="btn w-full" onClick={onWalk}>Butterfly Walk spotter’s guide</button>
         <button className="btn w-full" aria-pressed={gps} onClick={() => setGps(!gps)}><Icon name="me" />{gps ? 'Stop using my location' : 'Show me on the map'}</button>
         {gps && <p role="status">{!fix ? 'Getting a location…' : data.surveyed ? `Accurate to about ${Math.round(fix.accuracyM)} m, updated ${clock(fix.time)}. Checks once a minute.`
           : `Your phone has a location, accurate to about ${Math.round(fix.accuracyM)} m. This map is drawn from the printed one and isn’t matched to GPS yet, so your dot is hidden rather than shown in the wrong place.`}</p>}

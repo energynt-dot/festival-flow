@@ -17,13 +17,15 @@ import { PickVenues } from './screens/PickVenues';
 import { Pins } from './screens/Pins';
 import { Quest } from './screens/Quest';
 import { SettingsSheet } from './screens/SettingsSheet';
+import { Walk } from './screens/Walk';
 import { Welcome } from './screens/Welcome';
-import { AppContext, LIVE_URL, SAMPLE, enterLobby, saveBookings, updateLobby, useAppData, useLive } from './state';
+import { AppContext, LIVE_URL, SAMPLE, enterLobby, saveBookings, saveSettings, updateLobby, useAppData, useLive } from './state';
 import { placeFor, sessionFor } from './lib/bookings';
 import type { Booking, FestivalData, Pin } from './types';
 
 const TABS = [['lobby', 'Lobby'], ['pick', 'Pick'], ['map', 'Map'], ['food', 'Food'], ['pins', 'Pins'], ['quest', 'Quest']] as const;
-type Tab = (typeof TABS)[number][0];
+/** The Butterfly Walk guide opens from the Map, so it has no tab of its own. */
+type Tab = (typeof TABS)[number][0] | 'walk';
 
 export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
   const app = useAppData(data);
@@ -191,7 +193,8 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
       <main className="mx-auto max-w-6xl px-4 pb-32 pt-4">
         {tab === 'lobby' && <Lobby onScan={() => setOpen('scan')} onPaste={paste} onPick={() => setTab('pick')} />}
         {tab === 'pick' && <PickVenues />}
-        {tab === 'map' && <Flow />}
+        {tab === 'map' && <Flow onWalk={() => (setTab('walk'), scrollTo(0, 0))} />}
+        {tab === 'walk' && <><button className="btn mb-4" onClick={() => (setTab('map'), scrollTo(0, 0))}>Back to the map</button><Walk spotted={app.settings.spotted ?? []} onChange={(spotted) => saveSettings({ spotted })} /></>}
         {tab === 'food' && <Food />}
         {tab === 'pins' && <Pins onScan={() => setOpen('scan')} />}
         {tab === 'quest' && <Quest />}

@@ -165,6 +165,8 @@ export interface Settings {
   live?: boolean;
   /** The quest guild you chose, or `wait` for "not yet". Unset: you haven't been asked. Only on this phone. */
   guild?: string;
+  /** Creatures you ticked off in the Butterfly Walk guide. Only on this phone. */
+  spotted?: string[];
   seal?: Seal;
   /** The first public key each crew member's phone sent. A later one is ignored, because it may not be theirs. */
   seals?: Record<string, string>;
