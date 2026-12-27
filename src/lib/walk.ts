@@ -106,7 +106,7 @@ export const rarity = ({ records }: Creature) =>
   records >= 300 ? { label: 'Often seen near here', points: 10 } : records >= 100 ? { label: 'Sometimes seen near here', points: 20 } : { label: 'Rarely seen near here', points: 50 };
 
 const found = (spotted: string[]) => CREATURES.filter((c) => spotted.includes(c.id));
-export const pointsOf = (spotted: string[]) => found(spotted).reduce((sum, c) => sum + rarity(c).points, 0);
+export const pointsOf = (spotted: string[], dragonflies = 0) => found(spotted).reduce((sum, c) => sum + rarity(c).points, dragonflies);
 
 export const BADGES: { id: string; icon: string; name: string; how: string; won: (found: Creature[]) => boolean }[] = [
   { id: 'first', icon: '👀', name: 'Sharp Eyes', how: 'Spot your first creature', won: (f) => f.length > 0 },
@@ -118,9 +118,24 @@ export const BADGES: { id: string; icon: string; name: string; how: string; won:
 ];
 export const badgesOf = (spotted: string[]) => BADGES.filter((b) => b.won(found(spotted)));
 
-export interface Player { id: string; name: string; colour: number; finds: string[] }
+export interface Player { id: string; name: string; colour: number; finds: string[]; dragonflies?: number }
 /** The crew's scores, best first. Leaves out anyone who hasn't found the walk, so it stays a surprise. */
 export function tally(players: Player[]) {
-  const scores = players.filter((p) => found(p.finds).length).map((p) => ({ ...p, points: pointsOf(p.finds), count: found(p.finds).length })).sort((a, b) => b.points - a.points);
+  const scores = players.map((p) => ({ ...p, points: pointsOf(p.finds, p.dragonflies), count: found(p.finds).length })).filter((p) => p.points).sort((a, b) => b.points - a.points);
   return { scores, points: scores.reduce((n, p) => n + p.points, 0), count: found(scores.flatMap((p) => p.finds)).length };
 }
+
+/** Common dragonflies near the festival that are easy to tell apart. Every one seen is a point, whatever its kind. */
+export const DRAGONFLIES: { id: string; name: string; latin?: string; look: string; photo?: Photo }[] = [
+  { id: 'blue', name: 'Blue Skimmer', latin: 'Orthetrum caledonicum', look: 'Powder blue. Females can be yellow.', photo: { file: 'dragon-blue', by: 'Martin Rady', id: 605266670, licence: 'CC BY' } },
+  { id: 'fiery', name: 'Fiery Skimmer', latin: 'Orthetrum villosovittatum', look: 'Red tail, dark body. Females are yellow.', photo: { file: 'dragon-fiery', by: 'Mark Clarke', id: 611769946, licence: 'CC BY' } },
+  { id: 'scarlet', name: 'Scarlet Percher', latin: 'Diplacodes haematodes', look: 'Small and red all over. Females are pale yellow.', photo: { file: 'dragon-scarlet', by: 'Rolf Lawrenz', id: 610634557, licence: 'CC BY' } },
+  { id: 'slender', name: 'Slender Skimmer', latin: 'Orthetrum sabina', look: 'Thin, with green and black stripes.', photo: { file: 'dragon-slender', by: 'Kai Squires', id: 605247856, licence: 'CC BY' } },
+  { id: 'graphic', name: 'Graphic Flutterer', latin: 'Rhyothemis graphiptera', look: 'Golden wings with dark bands.', photo: { file: 'dragon-graphic', by: 'Martin Rady', id: 605263134, licence: 'CC BY' } },
+  { id: 'other', name: 'Another kind', look: 'Not sure? Count it here.' },
+];
+export const MAX_DRAGONFLIES = 9999;
+export type Counts = Record<string, number>;
+export const dragonfliesIn = (counts: Counts = {}) => Math.min(MAX_DRAGONFLIES, Object.values(counts).reduce((a, b) => a + b, 0));
+export const countDragonfly = (counts: Counts, id: string, by: 1 | -1): Counts =>
+  by > 0 && dragonfliesIn(counts) >= MAX_DRAGONFLIES ? counts : { ...counts, [id]: Math.max(0, (counts[id] ?? 0) + by) };

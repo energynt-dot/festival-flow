@@ -117,6 +117,8 @@ export interface CrewMember {
   updatedAt: number;
   /** What they spotted on the Butterfly Walk, from live updates. Unset: their phone hasn't said. Your own are in Settings. */
   finds?: string[];
+  /** How many dragonflies they counted, sent along with `finds`. */
+  dragonflies?: number;
 }
 
 export interface CrewLobby {
@@ -169,6 +171,8 @@ export interface Settings {
   guild?: string;
   /** Creatures you ticked off on the Butterfly Walk. Goes to your crew through live updates. */
   spotted?: string[];
+  /** Dragonflies you counted, by kind. Your crew gets the total. */
+  dragonflies?: Record<string, number>;
   seal?: Seal;
   /** The first public key each crew member's phone sent. A later one is ignored, because it may not be theirs. */
   seals?: Record<string, string>;

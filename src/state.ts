@@ -6,7 +6,8 @@ import { type Leg, type Stop, pickKey, planLegs, resolvePicks } from './lib/clas
 import { pinKey } from './lib/camps';
 import { type RouteAt, makeRouter, stepsAreMapped } from './lib/graph';
 import { keepFinds, tellApart, canShare, decodeShared, encodeBookings, freeColour, MAX_MEMBERS, mergeCrew } from './lib/share';
-import type { Shared } from './lib/share';
+import type { Finds, Shared } from './lib/share';
+import { dragonfliesIn } from './lib/walk';
 import { type Mail, newSeal, openMine, sealFor } from './lib/seal';
 import { type LiveStatus, goLive, newKey, openRoom, readRecord, send, writeGoodbye, writeRecord } from './lib/live';
 import { forPerson } from './lib/bookings';
@@ -282,6 +283,10 @@ export const turnOnLive = async (s: Mine) => {
   await saveSettings({ live: true });
 };
 
+/** Undefined until you find the butterfly game, so nothing is sent before then. */
+export const findsOf = ({ spotted, dragonflies }: { spotted?: string[]; dragonflies?: Record<string, number> }): Finds | undefined =>
+  spotted || dragonflies ? { finds: spotted ?? [], dragonflies: dragonfliesIn(dragonflies) } : undefined;
+
 /** Keeps the crew in step while the app is on screen. Everything else works the same without it. */
 export function useLive(app: { settings: Settings; lobby: CrewLobby | null; checkIns: CrewCheckIn[]; pins: Pin[]; foodPins: Pin[]; bookings: Booking[]; now: number } | null): LiveStatus | null {
   const [status, setStatus] = useState<LiveStatus>('waiting');
@@ -303,7 +308,7 @@ export function useLive(app: { settings: Settings; lobby: CrewLobby | null; chec
     : null;
   const myName = me?.name;
   const [mail, setMail] = useState<{ outbox: string; mail: Mail } | null>(null);
-  const text = key && lobby && me && mail && mail.outbox === outbox ? writeRecord(lobby, me, app!.checkIns, [...app!.pins, ...app!.foodPins], app!.now, mail.mail, app!.settings.spotted) : null;
+  const text = key && lobby && me && mail && mail.outbox === outbox ? writeRecord(lobby, me, app!.checkIns, [...app!.pins, ...app!.foodPins], app!.now, mail.mail, findsOf(app!.settings)) : null;
 
   useEffect(() => {
     if (key && !seal) void newSeal().then((s) => db.settings.where('id').equals('me').modify((x) => void (x.seal ??= s)));

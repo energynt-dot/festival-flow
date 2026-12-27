@@ -27,9 +27,12 @@ const pack = (value: unknown) => {
 const unpack = (s: string): unknown =>
   JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0))));
 
+/** What someone spotted in the butterfly game. */
+export type Finds = { finds?: string[]; dragonflies?: number };
+
 export const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => (b % 36).toString(36)).join('');
 
-export function encodeCrew(lobby: CrewLobby, checkIns: CrewCheckIn[], now: number, mail?: Mail, finds?: string[]) {
+export function encodeCrew(lobby: CrewLobby, checkIns: CrewCheckIn[], now: number, mail?: Mail, finds?: Finds) {
   const live = new Map(checkIns.filter((c) => c.lobbyId === lobby.id && isLive(c, now)).map((c) => [c.id, c]));
   return `c.${pack([
     VERSION,
@@ -44,7 +47,7 @@ export function encodeCrew(lobby: CrewLobby, checkIns: CrewCheckIn[], now: numbe
     }),
     ...(lobby.key ? [lobby.key] : []),
     // Phones on an older version read past this.
-    ...(lobby.key && mail ? [[mail.pub, ...mail.boxes], ...(finds ? [finds.join('.')] : [])] : []),
+    ...(lobby.key && mail ? [[mail.pub, ...mail.boxes], ...(finds ? [[...(finds.finds ?? []), ...(finds.dragonflies ? [`d${finds.dragonflies}`] : [])].join('.')] : [])] : []),
   ])}`;
 }
 
@@ -96,7 +99,12 @@ function readMail(v: unknown): Mail {
   return { pub: isPub(pub) ? pub : fail(), boxes: boxes.map((b) => text(b, MAX.code)) };
 }
 
-const readFinds = (v: unknown) => (typeof v === 'string' ? v.split('.').filter((f) => /^[a-z]{1,12}$/.test(f)).slice(0, 40) : fail());
+// `crow.slug.d12` is two creatures and twelve dragonflies. The first version of the game reads past the count.
+function readFinds(v: unknown): Finds {
+  const parts = typeof v === 'string' ? v.split('.') : fail();
+  const count = parts.find((f) => /^d\d{1,4}$/.test(f));
+  return { finds: parts.filter((f) => /^[a-z]{1,12}$/.test(f)).slice(0, 40), ...(count && { dragonflies: +count.slice(1) }) };
+}
 
 /** Reads a code, or any link or text that contains one. */
 export function decodeShared(input: string, now: number): Shared {
@@ -157,12 +165,12 @@ export function decodeShared(input: string, now: number): Shared {
   const key = body[4] === undefined ? {} : { key: isKey(body[4]) ? body[4] : fail() };
   const mail = body[5] === undefined ? {} : { mail: readMail(body[5]) };
   // Only a live record has this, and it is about the one person in it.
-  if (body[6] !== undefined && members.length === 1) members[0]!.finds = readFinds(body[6]);
+  if (body[6] !== undefined && members.length === 1) Object.assign(members[0]!, readFinds(body[6]));
   return { type: 'crew', lobby: { id: lobbyId, name: text(body[2], MAX.name), members, ...key }, checkIns, ...mail };
 }
 
 /** Scanned codes and older phones don't say what someone spotted, which is no reason to forget it. */
-export const keepFinds = (m: CrewMember, known?: CrewMember): CrewMember => (!m.finds && known?.finds ? { ...m, finds: known.finds } : m);
+export const keepFinds = (m: CrewMember, known?: CrewMember): CrewMember => (!m.finds && known?.finds ? { ...m, finds: known.finds, ...(known.dragonflies && { dragonflies: known.dragonflies }) } : m);
 
 /** Newest version of each person wins, except that nobody else's phone can change your own picks. */
 export function mergeCrew(mine: CrewLobby, theirs: CrewLobby, myId: string): CrewLobby {

@@ -3,7 +3,7 @@ import { BUTTERFLY, Icon } from '../components/icons';
 import { Dot } from '../components/ui';
 import { useBack } from '../lib/back';
 import { face, splitName } from '../lib/profile';
-import { BADGES, COLOURS, CREATURES, type Colour, type Creature, type Photo, badgesOf, pointsOf, rarity, sizeOf, tally, toggleSpotted, withColour } from '../lib/walk';
+import { BADGES, COLOURS, CREATURES, type Colour, type Counts, type Creature, DRAGONFLIES, type Photo, badgesOf, countDragonfly, dragonfliesIn, pointsOf, rarity, sizeOf, tally, toggleSpotted, withColour } from '../lib/walk';
 import type { CrewMember } from '../types';
 
 const files = import.meta.glob<string>('../data/walk/*.webp', { eager: true, query: '?url', import: 'default' });
@@ -126,8 +126,38 @@ function Cards({ list, first, spotted, onSpot, onClose }: { list: Creature[]; fi
 
 export interface Crew { name: string; live: boolean; me: CrewMember; others: CrewMember[] }
 
-function CrewScores({ crew, spotted }: { crew: Crew; spotted: string[] }) {
-  const { scores, points, count } = tally([{ ...crew.me, finds: spotted }, ...crew.others.map((m) => ({ ...m, finds: m.finds ?? [] }))]);
+const DRAGONFLY = 'M50 14a6 6 0 1 1 .1 0zM45 16h10l2 14-4 6-1 52h-4l-1-52-4-6zM43 20C28 8 6 8 2 14c-2 6 20 14 41 11zM57 20c15-12 37-12 41-6 2 6-20 14-41 11zM43 28C28 28 8 36 7 42c2 6 24 2 37-9zM57 28c15 0 35 8 36 14-2 6-24 2-37-9z';
+
+/** One tap per dragonfly, with a way back for a slip. */
+function Dragonflies({ counts, onCount }: { counts: Counts; onCount: (counts: Counts) => void }) {
+  return (
+    <section id="dragonflies" className="scroll-mt-4 space-y-3">
+      <h2 className="text-2xl">Dragonflies</h2>
+      <p>1 point for every one you see. Count each dragonfly once.</p>
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {DRAGONFLIES.map((d) => {
+          const n = counts[d.id] ?? 0;
+          return (
+            <li key={d.id} className="flex flex-col overflow-hidden rounded-2xl bg-panel">
+              {d.photo ? <img src={src(d.photo)} alt="" className="aspect-[5/4] w-full object-cover" />
+                : <svg viewBox="-15 -4 130 104" className="aspect-[5/4] w-full bg-line" aria-hidden><path d={DRAGONFLY} fill="var(--soft)" /></svg>}
+              <div className="grow px-3 pt-2 leading-tight"><b className="block">{d.name}</b><span className="text-[15px]">{d.look}</span></div>
+              <div className="flex items-center gap-2 p-2">
+                <button className="grid size-11 shrink-0 place-items-center rounded-lg text-2xl font-bold disabled:opacity-30" disabled={!n} aria-label={`Take one ${d.name} back`} onClick={() => onCount(countDragonfly(counts, d.id, -1))}>−</button>
+                <b role="status" key={n} className={`grow text-center font-sign text-2xl tabular-nums ${n ? 'pop' : ''}`}>{n}</b>
+                <button className="btn btn-main shrink-0 px-3" aria-label={`Count one ${d.name}`} onClick={() => onCount(countDragonfly(counts, d.id, 1))}>+1</button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="text-[14px] text-soft">Photos: {DRAGONFLIES.flatMap((d, i) => (d.photo ? [<span key={d.id}>{i > 0 && '; '}{d.name}, <Credit p={d.photo} /></span>] : []))}. Cropped.</p>
+    </section>
+  );
+}
+
+function CrewScores({ crew, spotted, dragonflies }: { crew: Crew; spotted: string[]; dragonflies: number }) {
+  const { scores, points, count } = tally([{ ...crew.me, finds: spotted, dragonflies }, ...crew.others.map((m) => ({ ...m, finds: m.finds ?? [] }))]);
   return (
     <section className="space-y-3">
       <h2 className="text-2xl">{crew.name}</h2>
@@ -138,8 +168,11 @@ function CrewScores({ crew, spotted }: { crew: Crew; spotted: string[] }) {
             {scores.map((p) => (
               <li key={p.id} className="flex items-center gap-3 rounded-lg bg-panel px-3 py-2">
                 <Dot colour={p.colour}>{face(p.name)}</Dot>
-                <span className="min-w-0 grow truncate font-semibold">{splitName(p.name).name}{p.id === crew.me.id && ' (you)'}</span>
-                <span className="shrink-0">{p.count} found</span><b className="w-12 shrink-0 text-right tabular-nums">{p.points}</b>
+                <div className="min-w-0 grow leading-tight">
+                  <b className="block truncate">{splitName(p.name).name}{p.id === crew.me.id && ' (you)'}</b>
+                  <span>{[p.count && `${p.count} found`, p.dragonflies && `${p.dragonflies} ${p.dragonflies === 1 ? 'dragonfly' : 'dragonflies'}`].filter(Boolean).join(', ')}</span>
+                </div>
+                <b className="w-12 shrink-0 text-right tabular-nums">{p.points}</b>
               </li>
             ))}
           </ol>
@@ -150,7 +183,8 @@ function CrewScores({ crew, spotted }: { crew: Crew; spotted: string[] }) {
 }
 
 /** The Butterfly Walk game: match what you saw to a photo, and tick it off for points. */
-export function Walk({ spotted, onChange, crew }: { spotted: string[]; onChange: (spotted: string[]) => void; crew?: Crew }) {
+export function Walk({ spotted, onChange, dragonflies, onCount, crew }: { spotted: string[]; onChange: (spotted: string[]) => void; dragonflies: Counts; onCount: (counts: Counts) => void; crew?: Crew }) {
+  const flown = dragonfliesIn(dragonflies);
   const badges = badgesOf(spotted);
   const [colour, setColour] = useState<Colour | null>(null);
   const [open, setOpen] = useState<number | null>(null);
@@ -163,9 +197,10 @@ export function Walk({ spotted, onChange, crew }: { spotted: string[]; onChange:
         <p className="mt-1">You found the secret trail! Seen something? Tap the colour you noticed, then the photo that matches.</p>
       </div>
       <div>
-        <p role="status" className="flex items-baseline justify-between gap-3 font-sign text-xl font-bold"><span className="text-3xl">{pointsOf(spotted)} points</span><span>{seen === CREATURES.length ? `All ${seen} spotted!` : `${seen} of ${CREATURES.length} spotted`}</span></p>
+        <p role="status" className="flex items-baseline justify-between gap-3 font-sign text-xl font-bold"><span className="text-3xl">{pointsOf(spotted, flown)} {pointsOf(spotted, flown) === 1 ? 'point' : 'points'}</span><span>{seen === CREATURES.length ? `All ${seen} spotted!` : `${seen} of ${CREATURES.length} spotted`}</span></p>
         <div className="mt-1.5 flex gap-1" aria-hidden>{CREATURES.map((c, i) => <span key={c.id} className={`h-2.5 grow rounded-full ${i < seen ? 'bg-[#1f9d57]' : 'bg-line'}`} />)}</div>
       </div>
+      <button className="btn w-full" onClick={() => document.getElementById('dragonflies')!.scrollIntoView()}>{flown ? `Count dragonflies (${flown} so far)` : 'Seen a dragonfly? Count it'}</button>
       <div role="group" aria-label="What colour was it?" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
         {COLOURS.map(([id, label, paint]) => (
           <button key={id} aria-pressed={colour === id} onClick={() => setColour(colour === id ? null : id)} className={`flex min-h-12 items-center gap-2.5 rounded-lg px-3 text-left font-semibold leading-tight ${colour === id ? 'bg-ink text-bg' : 'bg-panel'}`}>
@@ -187,6 +222,7 @@ export function Walk({ spotted, onChange, crew }: { spotted: string[]; onChange:
           </li>
         ))}
       </ul>
+      <Dragonflies counts={dragonflies} onCount={onCount} />
       <section className="space-y-3">
         <h2 className="text-2xl">Badges</h2>
         <ul className="grid gap-2 sm:grid-cols-2">
@@ -202,9 +238,9 @@ export function Walk({ spotted, onChange, crew }: { spotted: string[]; onChange:
           })}
         </ul>
       </section>
-      {crew && <CrewScores crew={crew} spotted={spotted} />}
+      {crew && <CrewScores crew={crew} spotted={spotted} dragonflies={flown} />}
       <p className="font-semibold">Points are for looking. Don’t touch or catch anything, and leave the plants as you found them.</p>
-      <p className="text-[15px] text-soft">Points depend on how often people have reported each creature within 50 km of here, from the public records at <a className="underline" href="https://www.gbif.org" target="_blank" rel="noreferrer">GBIF</a>. Based on the signs along the walk by <a className="underline" href="https://www.earthling.com.au" target="_blank" rel="noreferrer">Earthling Enterprises</a>. The photos are by other people, credited on each card. Sizes are from museum and butterfly guides.</p>
+      <p className="text-[15px] text-soft">Creature points depend on how often people have reported each one within 50 km of here, from the public records at <a className="underline" href="https://www.gbif.org" target="_blank" rel="noreferrer">GBIF</a>. Based on the signs along the walk by <a className="underline" href="https://www.earthling.com.au" target="_blank" rel="noreferrer">Earthling Enterprises</a>. The photos are by other people, credited on each card. Sizes are from museum and butterfly guides.</p>
       {open !== null && <Cards list={list} first={open} spotted={spotted} onSpot={(id) => onChange(toggleSpotted(spotted, id))} onClose={() => setOpen(null)} />}
     </div>
   );

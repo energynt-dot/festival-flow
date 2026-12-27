@@ -195,7 +195,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
         {tab === 'lobby' && <Lobby onScan={() => setOpen('scan')} onPaste={paste} onPick={() => setTab('pick')} />}
         {tab === 'pick' && <PickVenues />}
         {tab === 'map' && <Flow onWalk={() => (setTab('walk'), scrollTo(0, 0))} />}
-        {tab === 'walk' && <><button className="btn mb-4" onClick={() => (setTab('map'), scrollTo(0, 0))}>Back to the map</button><Walk spotted={app.settings.spotted ?? []} onChange={(spotted) => saveSettings({ spotted })} crew={lobby.id === SAMPLE ? undefined : { name: lobby.name, live: Boolean(live), me, others: lobby.members.filter((m) => m.id !== me.id) }} /></>}
+        {tab === 'walk' && <><button className="btn mb-4" onClick={() => (setTab('map'), scrollTo(0, 0))}>Back to the map</button><Walk spotted={app.settings.spotted ?? []} onChange={(spotted) => saveSettings({ spotted })} dragonflies={app.settings.dragonflies ?? {}} onCount={(dragonflies) => saveSettings({ dragonflies })} crew={lobby.id === SAMPLE ? undefined : { name: lobby.name, live: Boolean(live), me, others: lobby.members.filter((m) => m.id !== me.id) }} /></>}
         {tab === 'food' && <Food />}
         {tab === 'pins' && <Pins onScan={() => setOpen('scan')} />}
         {tab === 'quest' && <Quest />}

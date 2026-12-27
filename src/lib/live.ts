@@ -1,6 +1,6 @@
 import type { CrewCheckIn, CrewLobby, CrewMember, Pin } from '../types';
 import type { Mail } from './seal';
-import { decodeShared, encodeCrew, encodePin, isReadable } from './share';
+import { type Finds, decodeShared, encodeCrew, encodePin, isReadable } from './share';
 import { toBytes, toText, utf8 } from './text';
 
 // Live updates between phones that have signal. Each phone writes one record, its own, to
@@ -47,7 +47,7 @@ export async function openRoom(key: string): Promise<Room> {
 export const isFull = (pins: Pin[], lobbyId: string) => pins.filter((p) => !p.by && p.lobbyId === lobbyId).length >= MAX_PINS;
 
 /** What one phone tells its crew: its owner's picks and check-in, the pins they chose to share, and locked bookings. */
-export function writeRecord(lobby: CrewLobby, me: CrewMember, checkIns: CrewCheckIn[], pins: Pin[], now: number, mail?: Mail, finds?: string[]) {
+export function writeRecord(lobby: CrewLobby, me: CrewMember, checkIns: CrewCheckIn[], pins: Pin[], now: number, mail?: Mail, finds?: Finds) {
   const mine = pins.filter((p) => !p.by && p.lobbyId === lobby.id).slice(0, MAX_PINS);
   const write = (m?: Mail) => encodeCrew({ id: lobby.id, name: lobby.name, members: [me], key: lobby.key }, checkIns, now, m, finds);
   const full = write(mail);
