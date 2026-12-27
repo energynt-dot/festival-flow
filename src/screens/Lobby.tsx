@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { DayPlan, LegNote, isClash } from '../components/DayPlan';
 import { Version } from '../components/Version';
 import { Bookings, NextBooking } from '../components/Bookings';
+import { Invites } from '../components/Invites';
 import { ProfileFields } from '../components/ProfileFields';
 import { ShareCode } from '../components/ShareCode';
 import { Choice, DayTabs, Dot, Sheet, VenueSelect } from '../components/ui';
@@ -169,6 +170,7 @@ export function Lobby({ onScan, onPaste, onPick }: { onScan: () => void; onPaste
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <section className="space-y-4">
         <Me />
+        <Invites />
         <NextBooking />
         <DayTabs />
         {clashes.length > 0 && (

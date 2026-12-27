@@ -120,10 +120,25 @@ export async function togglePick(s: Mine & { say?: (message: string) => void }, 
     const without = me.picks.filter((p) => pickKey(p) !== key);
     const picks = without.length < me.picks.length ? without : [...me.picks, pick];
     full = picks.length > me.picks.length && !canShare(s.lobby, { ...me, picks });
-    if (!full) me.picks = picks;
+    if (full) return;
+    me.picks = picks;
+    if (me.invites) me.invites = me.invites.filter((k) => picks.some((p) => pickKey(p) === k));
   });
   if (full) s.say?.('You have as many picks as the app can share. Take one out first.');
+  return !full;
 }
+
+/** Asks the crew along to one of your picks, adding it first if need be. False when there is no room for it. */
+export async function invite(s: Mine & { say?: (message: string) => void }, pick: Pick) {
+  const key = pickKey(pick);
+  const picks = (await db.lobbies.get(s.lobby.id))?.members.find((m) => m.id === s.settings.memberId)?.picks ?? [];
+  if (!picks.some((p) => pickKey(p) === key) && !(await togglePick(s, pick))) return false;
+  await changeMe(s, (me) => void (me.invites = [...(me.invites ?? []).filter((k) => k !== key), key]));
+  return true;
+}
+export const uninvite = (s: Mine, key: string) => changeMe(s, (me) => void (me.invites = me.invites?.filter((k) => k !== key)));
+/** Yes or no, it isn't asked again: not even when you say yes and later take the pick out. */
+export const answerInvite = (key: string) => db.settings.where('id').equals('me').modify((s) => void (s.answered = [...(s.answered ?? []), key]));
 
 /** Saves bookings from a link. Opening the same link again keeps the day you chose and who you share with, and someone else's never replaces your own. */
 export const saveBookings = (bookings: Booking[]) =>

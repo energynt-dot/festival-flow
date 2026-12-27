@@ -6,9 +6,10 @@ import { face, splitName } from '../lib/profile';
 import { encodeBookings, fitsLive, newId } from '../lib/share';
 import { MAX_CODES, readScreenshot } from '../lib/tickets';
 import { MIN, clock, dayLabel } from '../lib/time';
-import { confirmDay, sendBookings, sendTo, stopSending, togglePick, useApp } from '../state';
+import { confirmDay, invite, sendBookings, sendTo, stopSending, togglePick, useApp } from '../state';
 import type { Booking } from '../types';
 import { KindIcon } from './icons';
+import { InviteButton } from './Invites';
 import { Qr, ShareCode, useQr } from './ShareCode';
 import { Dot, Sheet } from './ui';
 
@@ -150,6 +151,7 @@ function EditBooking({ booking, onClose }: { booking: Booking; onClose: () => vo
   const session = sessionFor(b, app.events); // its day and time come from the programme
   const pick = saved && asPick(saved, app.events);
   const inMyDay = Boolean(pick && app.me.picks.some((p) => pickKey(p) === pickKey(pick)));
+  const invited = Boolean(pick && app.me.invites?.includes(pickKey(pick)));
   const badLink = Boolean(b.link?.trim()) && !ticketLink(b.link!);
   const ready = !badLink && b.tickets.trim() && b.day && b.start && b.end && b.end > b.start;
   const save = async () => {
@@ -158,7 +160,11 @@ function EditBooking({ booking, onClose }: { booking: Booking; onClose: () => vo
     const opens = ticketLink(link ?? '');
     const next: Booking = { ...rest, tickets: b.tickets.trim(), ...((b.sure || !saved || b.day !== booking.day) && { sure: true }), ...(opens && { link: opens }) };
     await db.bookings.put(next);
-    if (inMyDay && !session) await togglePick(app, asPick(next, app.events)!);
+    if (inMyDay && !session) {
+      const moved = asPick(next, app.events)!;
+      await togglePick(app, moved);
+      if (invited) await invite(app, moved);
+    }
     onClose();
   };
   return (
@@ -189,6 +195,14 @@ function EditBooking({ booking, onClose }: { booking: Booking; onClose: () => vo
       )}
     </Sheet>
   );
+}
+
+/** Right on your own booking. It sends the place and time, never the tickets. */
+function InviteTo({ b, onChange }: { b: Booking; onChange: () => void }) {
+  const { events } = useApp();
+  const pick = b.by ? null : asPick(b, events);
+  if (!pick) return null;
+  return <InviteButton pick={pick} {...(dayUnchecked(b, events) && { check: { day: dayName(b.day!), confirm: () => confirmDay(b.id), change: onChange } })} />;
 }
 
 /** Picks are what crews share, so it asks before a private booking becomes one. */
@@ -309,6 +323,7 @@ export function NextBooking() {
     </button>
     <CheckDay b={next} onChange={() => setChanging(next)} />
     <OpenTickets b={next} />
+    <InviteTo b={next} onChange={() => setChanging(next)} />
     {changing && <EditBooking booking={changing} onClose={() => setChanging(null)} />}
     </div>
   );
@@ -337,6 +352,7 @@ export function Bookings({ onPaste }: { onPaste: () => void }) {
                 <CheckDay b={b} onChange={() => setOpen(b)} />
                 <OpenTickets b={b} />
                 {wantsCode(b) && <AddCodes b={b} />}
+                <InviteTo b={b} onChange={() => setOpen(b)} />
                 {!b.day && !b.by && <button className="btn btn-main w-full" onClick={() => setOpen(b)}>Choose the day</button>}
                 <SharedWith b={b} />
                 {b.day && (
@@ -353,7 +369,7 @@ export function Bookings({ onPaste }: { onPaste: () => void }) {
               </li>
             ))}
           </ul>
-          {mine.length > 0 && <button className="btn w-full" onClick={() => setSharing(true)}>Share with someone</button>}
+          {mine.length > 0 && <button className="btn w-full" onClick={() => setSharing(true)}>Share tickets with someone</button>}
         </>
       ) : <p className="text-soft">Swims and workshops you’ve booked. They stay on this phone, and nobody sees them unless you share them.</p>}
       <div className="flex gap-2">

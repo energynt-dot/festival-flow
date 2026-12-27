@@ -7,6 +7,7 @@ import { Icon } from './components/icons';
 import { Sheet } from './components/ui';
 import { db } from './db';
 import { useBack } from './lib/back';
+import { waitingInvites } from './lib/invites';
 import { type Profile, freshProfile, joinName, randomAvatar, splitName } from './lib/profile';
 import { type Shared, decodeShared, encodeBookings } from './lib/share';
 import { festivalDay, isDark } from './lib/time';
@@ -174,6 +175,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
 
   if (!lobby || !me) return <><UpdateBar /><Welcome data={data} settings={app.settings} bookings={app.bookings} events={app.events} venues={app.venues} now={app.now} onScan={() => setOpen('scan')} />{sheets}</>;
 
+  const invites = waitingInvites(app.plans, me.id, app.settings.answered ?? [], app.now).length;
   return (
     <AppContext value={{ ...app, live, lobby, me, day, setDay, say }}>
       <UpdateBar />
@@ -204,7 +206,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
         <div className="mx-auto grid max-w-lg grid-cols-6">
           {TABS.map(([id, label]) => (
             <button key={id} aria-current={(tab === 'walk' ? 'map' : tab) === id ? 'page' : undefined} onClick={() => (setTab(id), scrollTo(0, 0))} className={`grid min-h-16 place-items-center content-center gap-0.5 font-semibold ${(tab === 'walk' ? 'map' : tab) === id ? 'text-brand' : 'text-soft'}`}>
-              <Icon name={id} size={24} />{label}
+              <span className="relative"><Icon name={id} size={24} />{id === 'lobby' && invites > 0 && <span className="absolute -right-4 -top-1 grid size-5 place-items-center rounded-full bg-brand text-[13px] font-bold text-bg" aria-label={`${invites} ${invites === 1 ? 'invite' : 'invites'}`}>{invites}</span>}</span>{label}
             </button>
           ))}
         </div>

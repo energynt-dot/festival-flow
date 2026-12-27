@@ -114,6 +114,8 @@ export interface CrewMember {
   name: string;
   colour: number;
   picks: Pick[];
+  /** Which of their picks they invite the crew to, by `pickKey`. Only live updates carry it. */
+  invites?: string[];
   updatedAt: number;
   /** What they spotted on the Butterfly Walk, from live updates. Unset: their phone hasn't said. Your own are in Settings. */
   finds?: string[];
@@ -173,6 +175,8 @@ export interface Settings {
   spotted?: string[];
   /** Dragonflies you counted, by kind. Your crew gets the total. */
   dragonflies?: Record<string, number>;
+  /** Invites you answered, by `pickKey`. Only on this phone. */
+  answered?: string[];
   seal?: Seal;
   /** The first public key each crew member's phone sent. A later one is ignored, because it may not be theirs. */
   seals?: Record<string, string>;

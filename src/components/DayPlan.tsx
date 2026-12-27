@@ -2,7 +2,9 @@ import { useState } from 'react';
 import type { Leg, Stop } from '../lib/clash';
 import { MIN, clock } from '../lib/time';
 import { useApp } from '../state';
+import { stopPick } from '../lib/invites';
 import { Icon } from './icons';
+import { InviteButton } from './Invites';
 import { SessionSheet } from './SessionSheet';
 
 const mins = (n: number) => (n < 90 ? `${Math.round(n)} min` : `${Math.floor(n / 60)} h${n % 60 ? ` ${Math.round(n % 60)} min` : ''}`);
@@ -49,6 +51,7 @@ export function DayPlan({ stops, legs, colour, onRemove }: { stops: Stop[]; legs
                   <p className="font-semibold">{venues.get(s.venueId)!.name}</p>
                   <p className="text-[15px] text-soft">{s.dropIn && 'Drop in, '}{clock(s.start)} to {clock(s.end)}{!s.eventId && `, ${s.title}`}</p>
                   {s.eventId && <button className="min-h-11 text-left text-[15px] underline decoration-soft decoration-1 underline-offset-4" aria-haspopup="dialog" onClick={() => setOpenId(s.eventId!)}>{s.title}</button>}
+                  {onRemove && <InviteButton small pick={stopPick(s)} />}
                 </div>
                 {onRemove && (
                   <button className="grid size-11 shrink-0 place-items-center" aria-label={`Remove ${s.title}`} onClick={() => onRemove(s)}><Icon name="close" size={18} /></button>

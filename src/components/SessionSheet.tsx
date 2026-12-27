@@ -2,6 +2,7 @@ import { BOOKING, aboutAct, aboutEvent, costText, eventTags, programmePage } fro
 import { clock, dayLabel, festivalDay } from '../lib/time';
 import { togglePick, useApp } from '../state';
 import type { About } from '../types';
+import { InviteButton } from './Invites';
 import { Sheet } from './ui';
 
 export const BookLink = ({ to, children }: { to: string; children: string }) => (
@@ -48,6 +49,7 @@ export function SessionSheet({ id, onClose }: { id: string; onClose: () => void 
       {e.note && <p className="text-soft">{e.note}</p>}
       {e.bookOnline && <BookLink to={BOOKING.workshops}>Check places and book</BookLink>}
       <button aria-pressed={picked} className={`btn w-full ${picked ? '' : 'btn-main'}`} onClick={() => togglePick(app, { eventId: id })}>{picked ? 'Remove from my day' : 'Add to my day'}</button>
+      <InviteButton pick={{ eventId: id }} />
     </Sheet>
   );
 }

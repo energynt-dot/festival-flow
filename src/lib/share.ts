@@ -1,6 +1,7 @@
 import type { Booking, CrewCheckIn, CrewLobby, CrewMember, FestivalData, Pick, Pin } from '../types';
 import { BOOKING_DAYS, forPerson, ticketLink } from './bookings';
 import { isLive } from './checkins';
+import { pickKey } from './clash';
 import { isKey } from './live';
 import { MAX_BOXES, type Mail, isPub } from './seal';
 import { MAX_CODES, isCode } from './tickets';
@@ -13,7 +14,7 @@ const EPOCH = Date.parse('2026-12-01T00:00:00+10:00');
 const VERSION = 2;
 export const MAX_MEMBERS = 20;
 export const MAX_FOOD_NOTE = 300;
-const MAX = { members: MAX_MEMBERS, picks: 200, name: 24, title: 80, food: MAX_FOOD_NOTE, bookings: 20, code: 40_000 };
+const MAX = { members: MAX_MEMBERS, picks: 200, name: 24, title: 80, food: MAX_FOOD_NOTE, bookings: 20, invites: 20, code: 40_000 };
 /** The most one person's own code can be, so it fits in their live record and phones on an older version can read it. */
 const MAX_OWN = 12_000;
 
@@ -32,7 +33,18 @@ export type Finds = { finds?: string[]; dragonflies?: number };
 
 export const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => (b % 36).toString(36)).join('');
 
+/** Picks in the order a code lists them: sessions, then your own. */
+const inCodeOrder = (picks: Pick[]) => [...picks.filter((p) => 'eventId' in p), ...picks.filter((p) => !('eventId' in p))];
+/** Where someone's invites sit in that list. Finished ones that no longer fit are the first to go. */
+const inviteSpots = (m: CrewMember) => {
+  const keys = inCodeOrder(m.picks).map(pickKey);
+  return (m.invites ?? []).map((k) => keys.indexOf(k)).filter((i) => i >= 0).slice(-MAX.invites);
+};
+/** Stands in for a butterfly game nobody has found, so what comes after it keeps its place. */
+const NO_FINDS = '-';
+
 export function encodeCrew(lobby: CrewLobby, checkIns: CrewCheckIn[], now: number, mail?: Mail, finds?: Finds) {
+  const invites = lobby.members.length === 1 ? inviteSpots(lobby.members[0]!) : [];
   const live = new Map(checkIns.filter((c) => c.lobbyId === lobby.id && isLive(c, now)).map((c) => [c.id, c]));
   return `c.${pack([
     VERSION,
@@ -47,7 +59,7 @@ export function encodeCrew(lobby: CrewLobby, checkIns: CrewCheckIn[], now: numbe
     }),
     ...(lobby.key ? [lobby.key] : []),
     // Phones on an older version read past this.
-    ...(lobby.key && mail ? [[mail.pub, ...mail.boxes], ...(finds ? [[...(finds.finds ?? []), ...(finds.dragonflies ? [`d${finds.dragonflies}`] : [])].join('.')] : [])] : []),
+    ...(lobby.key && mail ? [[mail.pub, ...mail.boxes], ...(finds ? [[...(finds.finds ?? []), ...(finds.dragonflies ? [`d${finds.dragonflies}`] : [])].join('.')] : invites.length ? [NO_FINDS] : []), ...(invites.length ? [invites] : [])] : []),
   ])}`;
 }
 
@@ -165,7 +177,11 @@ export function decodeShared(input: string, now: number): Shared {
   const key = body[4] === undefined ? {} : { key: isKey(body[4]) ? body[4] : fail() };
   const mail = body[5] === undefined ? {} : { mail: readMail(body[5]) };
   // Only a live record has this, and it is about the one person in it.
-  if (body[6] !== undefined && members.length === 1) Object.assign(members[0]!, readFinds(body[6]));
+  if (body[6] !== undefined && body[6] !== NO_FINDS && members.length === 1) Object.assign(members[0]!, readFinds(body[6]));
+  if (body[7] !== undefined && members.length === 1) {
+    const { picks } = members[0]!;
+    members[0]!.invites = list(body[7], MAX.invites).map((i) => pickKey(picks[int(i, 0, picks.length - 1)]!));
+  }
   return { type: 'crew', lobby: { id: lobbyId, name: text(body[2], MAX.name), members, ...key }, checkIns, ...mail };
 }
 
@@ -177,7 +193,7 @@ export function mergeCrew(mine: CrewLobby, theirs: CrewLobby, myId: string): Cre
   const members = new Map(mine.members.map((m) => [m.id, m]));
   for (const m of theirs.members) {
     const known = members.get(m.id);
-    if (m.id !== myId && (!known || m.updatedAt > known.updatedAt)) members.set(m.id, keepFinds(m, known));
+    if (m.id !== myId && (!known || m.updatedAt > known.updatedAt)) members.set(m.id, { ...keepFinds(m, known), ...(known?.invites && !m.invites && { invites: known.invites }) }); // scanned codes don't say who invited you to what
   }
   // Two phones may each have turned live updates on. Every phone settles on the same key.
   const key = [mine.key, theirs.key].filter((k) => k !== undefined).sort()[0];
