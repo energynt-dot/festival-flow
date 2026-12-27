@@ -3,7 +3,7 @@ import type { Area, FestivalData, LonLat, Pin, Shop, Venue } from '../types';
 import { type Point, type View, fit, frame } from '../lib/viewport';
 import { campPaths } from '../lib/camps';
 import { markOf } from '../lib/food';
-import { Icon, kindPath } from './icons';
+import { BUTTERFLY, Icon, kindPath } from './icons';
 
 export interface Trace { key: string; colour: number; line: LonLat[]; broken: boolean; shift: number }
 export interface Marker { key: string; at: LonLat; colour: number; label: string; warn?: boolean }
@@ -20,6 +20,8 @@ interface Props {
   me?: LonLat | null;
   onTap?: (at: LonLat) => void;
   onPin?: (pin: Pin) => void;
+  /** Puts a butterfly pin where the Butterfly Walk starts, which this opens. The gate is on every map, with camping on or off. */
+  onWalk?: () => void;
   /** Food stalls, drawn by number in place of the venues' own markers. */
   shops?: Shop[];
   /** The numbers of the stalls that stand out, because they have a menu or someone added them. */
@@ -61,7 +63,7 @@ const sides = (x: number, y: number, r: number, w: number, k: number): Label[] =
   ];
 };
 
-export function MapView({ data, dark, camping, camp, onCamping, traces = NONE, stops = NONE, people = NONE, pins = NONE, me, onTap, onPin, shops, withMenu, onShop, target, focus, className = '' }: Props) {
+export function MapView({ data, dark, camping, camp, onCamping, traces = NONE, stops = NONE, people = NONE, pins = NONE, me, onTap, onPin, onWalk, shops, withMenu, onShop, target, focus, className = '' }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 360, h: 420 });
   const live = useRef<View | null>(null); // where the fingers have moved it to
@@ -193,6 +195,7 @@ export function MapView({ data, dark, camping, camp, onCamping, traces = NONE, s
       return { p, px: Math.hypot((x - left) / k - at.x, (y - top) / k - 12 - at.y) };
     }).sort((a, b) => a.px - b.px)[0];
     if (pin && pin.px <= 22) return onPin(pin.p);
+    if (walk && Math.hypot((walk[0] - left) / k - at.x, (walk[1] - top) / k - 15 - at.y) <= 24) return onWalk!();
     if (onTap) return onTap(back(left + at.x * k, top + at.y * k));
     const near = (shops ?? []).flatMap((s) => {
       if (!s.at) return [];
@@ -224,13 +227,14 @@ export function MapView({ data, dark, camping, camp, onCamping, traces = NONE, s
     return () => el.removeEventListener('wheel', listen);
   }, []);
 
+  const gate = onWalk && data.venues.find((v) => v.id === 'gateb')?.at;
   /** Creeks and named walks, each with the first spot along it that is on screen and clear. */
   const lines = useMemo(() => {
     if (!camping) return [];
     const walks = new Map<string, LonLat[]>();
-    for (const e of edges) if (e.name) walks.set(e.name, [...(walks.get(e.name) ?? []), ...e.line]);
+    for (const e of edges) if (e.name && !(gate && e.name === 'Butterfly Walk')) walks.set(e.name, [...(walks.get(e.name) ?? []), ...e.line]);
     return [...data.creeks.map((c) => ({ name: c.name, points: c.line })), ...[...walks].map(([name, points]) => ({ name, points }))];
-  }, [data, edges, camping]);
+  }, [data, edges, camping, gate]);
 
   const path = (line: LonLat[]) => line.map((p, i) => `${i ? 'L' : 'M'}${xy(p).map((n) => n.toFixed(1)).join(' ')}`).join('');
   const px = (n: number) => n * k;
@@ -239,11 +243,15 @@ export function MapView({ data, dark, camping, camp, onCamping, traces = NONE, s
   const text = { fontSize: px(13), fontWeight: 650, fill: 'var(--ink)', stroke: 'var(--halo)', strokeWidth: px(3.5), paintOrder: 'stroke', strokeLinejoin: 'round' as const };
 
   /** With camping off, a pin outside the festival zone waits at the edge, on the side it is on. */
-  const pinXY = (p: Pin) => {
+  const pinXY = (p: Pick<Pin, 'at' | 'label'>) => {
     const [x, y] = xy(p.at);
     const side = Math.min(W / 2, wordy(p.label) / 2 + 4 * k);
     return [Math.max(side, Math.min(W - side, x)), Math.max(26 * k, Math.min(H - 20 * k, y))] as const;
   };
+
+  const walk = gate && pinXY({ at: gate, label: 'Butterfly Walk' });
+  /** Its name would cover the venues packed around the gate until there is room. */
+  const named = camping || closeness >= 2;
 
   // One marker per spot. Names are placed one by one, most useful first, and left out where they
   // would cover something. Zooming in makes room for the rest.
@@ -253,6 +261,7 @@ export function MapView({ data, dark, camping, camp, onCamping, traces = NONE, s
       if (!v.at || seen.has(v.at.join())) continue;
       const [x, y] = xy(v.at);
       const mine = stops.filter((s) => s.at.join() === v.at!.join());
+      if (v.at === gate && !mine.length) continue; // the butterfly pin stands there
       seen.set(v.at.join(), { v, name: v.mapLabel ?? v.name.replace(' (Tinlids)', ''), x, y, r: mine.length || (!wide && v.big) || closeness >= 2 ? 11 : wide ? 3 : 5, mine });
     }
     const list = [...seen.values()].sort((a, b) => +!!b.mine.length - +!!a.mine.length || +b.v.big - +a.v.big);
@@ -268,7 +277,7 @@ export function MapView({ data, dark, camping, camp, onCamping, traces = NONE, s
       [x - r * k, y - r * k, x + r * k, y + r * k],
       ...(mine.length ? [[x - mine.length * 10.5 * k, y + r * k, x + mine.length * 10.5 * k, y + (r + 20) * k] as Box] : []),
     ]);
-    for (const p of pins) {
+    for (const p of [...pins, ...(gate ? [{ at: gate, label: named ? 'Butterfly Walk' : '' }] : [])]) {
       const [x, y] = pinXY(p);
       taken.push([x - wordy(p.label) / 2, y - 24 * k, x + wordy(p.label) / 2, y + 17 * k]);
     }
@@ -300,7 +309,7 @@ export function MapView({ data, dark, camping, camp, onCamping, traces = NONE, s
       return best ? [best] : [];
     });
     return { spots, campNames, lineNames };
-  }, [data, areas, stops, pins, xy, k, W, H, wide, closeness, lines, left, top, vw, vh]);
+  }, [data, areas, stops, pins, xy, k, W, H, wide, closeness, lines, left, top, vw, vh, gate, named]);
 
   // Stalls sit in tight rows. Every one gets a dot, then a number and a name wherever there is room.
   const stalls = useMemo(() => {
@@ -382,6 +391,13 @@ export function MapView({ data, dark, camping, camp, onCamping, traces = NONE, s
             </g>
           );
         })}
+        {walk && (
+          <g>
+            <path d="M0 0C-4-6-13-11-13-20a13 13 0 1 1 26 0c0 9-9 14-13 20z" transform={`translate(${walk[0]} ${walk[1]}) scale(${k})`} fill="#7a3db8" stroke="#fff" strokeWidth={1.8} />
+            <path d={BUTTERFLY} transform={`translate(${walk[0] - px(9)} ${walk[1] - px(26)}) scale(${px(18) / 100})`} fill="#fff" />
+            {named && <text x={walk[0]} y={walk[1] + px(14)} textAnchor="middle" {...text}>Butterfly Walk</text>}
+          </g>
+        )}
         {me && <circle cx={xy(me)[0]} cy={xy(me)[1]} r={px(8)} fill="#1a8cff" stroke="#fff" strokeWidth={px(3)} />}
         {people.map((p) => {
           const [x, y] = xy(p.at);
@@ -395,6 +411,7 @@ export function MapView({ data, dark, camping, camp, onCamping, traces = NONE, s
           );
         })}
       </svg>
+      {onWalk && <button className="btn absolute left-2 top-2 not-focus:sr-only" onClick={onWalk}>Butterfly Walk</button>}
       <div className="absolute bottom-3 left-2 grid gap-1.5">
         <button className="btn size-11 p-0 text-xl" aria-label="Zoom in" disabled={zoom >= furthestIn * 0.999} onClick={() => step(1.6)}>+</button>
         <button className="btn size-11 p-0 text-xl" aria-label="Zoom out" disabled={zoom <= 1.001} onClick={() => step(1 / 1.6)}>−</button>

@@ -24,7 +24,7 @@ import { placeFor, sessionFor } from './lib/bookings';
 import type { Booking, FestivalData, Pin } from './types';
 
 const TABS = [['lobby', 'Lobby'], ['pick', 'Pick'], ['map', 'Map'], ['food', 'Food'], ['pins', 'Pins'], ['quest', 'Quest']] as const;
-/** The Butterfly Walk guide opens from the Map, so it has no tab of its own. */
+/** The butterfly game is a surprise. Its pin on the Map is the only way in, so nothing else may mention it. */
 type Tab = (typeof TABS)[number][0] | 'walk';
 
 export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
@@ -59,6 +59,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
   const settings = app?.settings;
   const lobby = app?.lobby ?? null;
   useBack(tab !== 'lobby' && Boolean(lobby), () => (setTab('lobby'), scrollTo(0, 0)));
+  useBack(tab === 'walk', () => (setTab('map'), scrollTo(0, 0)));
   // Asks the phone not to clear what is saved here when it runs low on space. It may say no.
   const keep = Boolean(lobby && lobby.id !== SAMPLE);
   useEffect(() => {
@@ -194,7 +195,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
         {tab === 'lobby' && <Lobby onScan={() => setOpen('scan')} onPaste={paste} onPick={() => setTab('pick')} />}
         {tab === 'pick' && <PickVenues />}
         {tab === 'map' && <Flow onWalk={() => (setTab('walk'), scrollTo(0, 0))} />}
-        {tab === 'walk' && <><button className="btn mb-4" onClick={() => (setTab('map'), scrollTo(0, 0))}>Back to the map</button><Walk spotted={app.settings.spotted ?? []} onChange={(spotted) => saveSettings({ spotted })} /></>}
+        {tab === 'walk' && <><button className="btn mb-4" onClick={() => (setTab('map'), scrollTo(0, 0))}>Back to the map</button><Walk spotted={app.settings.spotted ?? []} onChange={(spotted) => saveSettings({ spotted })} crew={lobby.id === SAMPLE ? undefined : { name: lobby.name, live: Boolean(live), me, others: lobby.members.filter((m) => m.id !== me.id) }} /></>}
         {tab === 'food' && <Food />}
         {tab === 'pins' && <Pins onScan={() => setOpen('scan')} />}
         {tab === 'quest' && <Quest />}
@@ -202,7 +203,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-bg pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto grid max-w-lg grid-cols-6">
           {TABS.map(([id, label]) => (
-            <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => (setTab(id), scrollTo(0, 0))} className={`grid min-h-16 place-items-center content-center gap-0.5 font-semibold ${tab === id ? 'text-brand' : 'text-soft'}`}>
+            <button key={id} aria-current={(tab === 'walk' ? 'map' : tab) === id ? 'page' : undefined} onClick={() => (setTab(id), scrollTo(0, 0))} className={`grid min-h-16 place-items-center content-center gap-0.5 font-semibold ${(tab === 'walk' ? 'map' : tab) === id ? 'text-brand' : 'text-soft'}`}>
               <Icon name={id} size={24} />{label}
             </button>
           ))}

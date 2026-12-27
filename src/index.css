@@ -60,3 +60,7 @@
 @utility scroller {
   overflow-x: auto; scrollbar-width: none;
 }
+
+.pop { animation: pop 0.35s ease-out; }
+@keyframes pop { from { transform: scale(0.6); } 70% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .pop { animation: none; } }

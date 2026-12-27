@@ -29,7 +29,7 @@ const unpack = (s: string): unknown =>
 
 export const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => (b % 36).toString(36)).join('');
 
-export function encodeCrew(lobby: CrewLobby, checkIns: CrewCheckIn[], now: number, mail?: Mail) {
+export function encodeCrew(lobby: CrewLobby, checkIns: CrewCheckIn[], now: number, mail?: Mail, finds?: string[]) {
   const live = new Map(checkIns.filter((c) => c.lobbyId === lobby.id && isLive(c, now)).map((c) => [c.id, c]));
   return `c.${pack([
     VERSION,
@@ -44,7 +44,7 @@ export function encodeCrew(lobby: CrewLobby, checkIns: CrewCheckIn[], now: numbe
     }),
     ...(lobby.key ? [lobby.key] : []),
     // Phones on an older version read past this.
-    ...(lobby.key && mail ? [[mail.pub, ...mail.boxes]] : []),
+    ...(lobby.key && mail ? [[mail.pub, ...mail.boxes], ...(finds ? [finds.join('.')] : [])] : []),
   ])}`;
 }
 
@@ -95,6 +95,8 @@ function readMail(v: unknown): Mail {
   const [pub, ...boxes] = list(v, MAX_BOXES + 1);
   return { pub: isPub(pub) ? pub : fail(), boxes: boxes.map((b) => text(b, MAX.code)) };
 }
+
+const readFinds = (v: unknown) => (typeof v === 'string' ? v.split('.').filter((f) => /^[a-z]{1,12}$/.test(f)).slice(0, 40) : fail());
 
 /** Reads a code, or any link or text that contains one. */
 export function decodeShared(input: string, now: number): Shared {
@@ -154,15 +156,20 @@ export function decodeShared(input: string, now: number): Shared {
   });
   const key = body[4] === undefined ? {} : { key: isKey(body[4]) ? body[4] : fail() };
   const mail = body[5] === undefined ? {} : { mail: readMail(body[5]) };
+  // Only a live record has this, and it is about the one person in it.
+  if (body[6] !== undefined && members.length === 1) members[0]!.finds = readFinds(body[6]);
   return { type: 'crew', lobby: { id: lobbyId, name: text(body[2], MAX.name), members, ...key }, checkIns, ...mail };
 }
+
+/** Scanned codes and older phones don't say what someone spotted, which is no reason to forget it. */
+export const keepFinds = (m: CrewMember, known?: CrewMember): CrewMember => (!m.finds && known?.finds ? { ...m, finds: known.finds } : m);
 
 /** Newest version of each person wins, except that nobody else's phone can change your own picks. */
 export function mergeCrew(mine: CrewLobby, theirs: CrewLobby, myId: string): CrewLobby {
   const members = new Map(mine.members.map((m) => [m.id, m]));
   for (const m of theirs.members) {
     const known = members.get(m.id);
-    if (m.id !== myId && (!known || m.updatedAt > known.updatedAt)) members.set(m.id, m);
+    if (m.id !== myId && (!known || m.updatedAt > known.updatedAt)) members.set(m.id, keepFinds(m, known));
   }
   // Two phones may each have turned live updates on. Every phone settles on the same key.
   const key = [mine.key, theirs.key].filter((k) => k !== undefined).sort()[0];

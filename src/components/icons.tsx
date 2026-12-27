@@ -14,6 +14,9 @@ export const KIND_NAME: Record<Kind, string> = {
   music: 'Music', talks: 'Talks', yoga: 'Yoga', circus: 'Circus', kids: 'Kids', lake: 'Lake Gkula', arts: 'Arts', service: 'Around the site',
 };
 
+/** Filled, in a box 100 wide and 62 high. */
+export const BUTTERFLY = 'M50 22C40 2 12-4 1 4c0 20 14 30 30 30-12 4-16 14-10 24 12 4 25-6 29-20 4 14 17 24 29 20 6-10 2-20-10-24 16 0 30-10 30-30C88-4 60 2 50 22z';
+
 const Svg = ({ d, size = 20 }: { d: string; size?: number }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0">
     <path d={d} />

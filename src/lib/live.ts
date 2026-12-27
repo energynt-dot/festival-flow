@@ -47,9 +47,9 @@ export async function openRoom(key: string): Promise<Room> {
 export const isFull = (pins: Pin[], lobbyId: string) => pins.filter((p) => !p.by && p.lobbyId === lobbyId).length >= MAX_PINS;
 
 /** What one phone tells its crew: its owner's picks and check-in, the pins they chose to share, and locked bookings. */
-export function writeRecord(lobby: CrewLobby, me: CrewMember, checkIns: CrewCheckIn[], pins: Pin[], now: number, mail?: Mail) {
+export function writeRecord(lobby: CrewLobby, me: CrewMember, checkIns: CrewCheckIn[], pins: Pin[], now: number, mail?: Mail, finds?: string[]) {
   const mine = pins.filter((p) => !p.by && p.lobbyId === lobby.id).slice(0, MAX_PINS);
-  const write = (m?: Mail) => encodeCrew({ id: lobby.id, name: lobby.name, members: [me], key: lobby.key }, checkIns, now, m);
+  const write = (m?: Mail) => encodeCrew({ id: lobby.id, name: lobby.name, members: [me], key: lobby.key }, checkIns, now, m, finds);
   const full = write(mail);
   const crew = isReadable(full) ? full : write(mail && { ...mail, boxes: [] }); // picks matter most
   const codes: string[] = [];

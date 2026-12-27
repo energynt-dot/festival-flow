@@ -5,7 +5,7 @@ import { CHECK_INS_END, isLive, makeCheckIn } from './lib/checkins';
 import { type Leg, type Stop, pickKey, planLegs, resolvePicks } from './lib/clash';
 import { pinKey } from './lib/camps';
 import { type RouteAt, makeRouter, stepsAreMapped } from './lib/graph';
-import { tellApart, canShare, decodeShared, encodeBookings, freeColour, MAX_MEMBERS, mergeCrew } from './lib/share';
+import { keepFinds, tellApart, canShare, decodeShared, encodeBookings, freeColour, MAX_MEMBERS, mergeCrew } from './lib/share';
 import type { Shared } from './lib/share';
 import { type Mail, newSeal, openMine, sealFor } from './lib/seal';
 import { type LiveStatus, goLive, newKey, openRoom, readRecord, send, writeGoodbye, writeRecord } from './lib/live';
@@ -269,7 +269,7 @@ export async function applyRecord(lobbyId: string, myId: string, memberId: strin
       return;
     }
     if (!known && lobby.members.length >= MAX_MEMBERS) return;
-    await db.lobbies.put({ ...lobby, members: known ? lobby.members.map((m) => (m.id === memberId ? r.member : m)) : [...lobby.members, r.member] });
+    await db.lobbies.put({ ...lobby, members: known ? lobby.members.map((m) => (m.id === memberId ? keepFinds(r.member, known) : m)) : [...lobby.members, r.member] });
     await (r.checkIn ? db.checkIns.put(r.checkIn) : db.checkIns.delete(memberId));
     await db.pins.bulkPut(r.pins);
     await db.bookings.bulkPut(bookings);
@@ -303,7 +303,7 @@ export function useLive(app: { settings: Settings; lobby: CrewLobby | null; chec
     : null;
   const myName = me?.name;
   const [mail, setMail] = useState<{ outbox: string; mail: Mail } | null>(null);
-  const text = key && lobby && me && mail && mail.outbox === outbox ? writeRecord(lobby, me, app!.checkIns, [...app!.pins, ...app!.foodPins], app!.now, mail.mail) : null;
+  const text = key && lobby && me && mail && mail.outbox === outbox ? writeRecord(lobby, me, app!.checkIns, [...app!.pins, ...app!.foodPins], app!.now, mail.mail, app!.settings.spotted) : null;
 
   useEffect(() => {
     if (key && !seal) void newSeal().then((s) => db.settings.where('id').equals('me').modify((x) => void (x.seal ??= s)));

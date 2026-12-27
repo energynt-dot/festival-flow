@@ -79,7 +79,7 @@ export function Flow({ onWalk }: { onWalk: () => void }) {
           {plans.length > 1 && <button aria-pressed={who === 'all'} onClick={() => setWho('all')} className={`min-h-11 shrink-0 rounded-lg px-4 font-semibold ${who === 'all' ? 'bg-ink text-bg' : 'bg-panel'}`}>Everyone</button>}
         </div>
         <MapView
-          data={data} dark={isDark(t)} camping={settings.camping ?? false} camp={camp} onCamping={(camping) => saveSettings({ camping })} traces={traces} stops={stops} pins={pins} me={data.surveyed ? fix?.at : null}
+          data={data} dark={isDark(t)} camping={settings.camping ?? false} camp={camp} onCamping={(camping) => saveSettings({ camping })} traces={traces} stops={stops} pins={pins} onWalk={onWalk} me={data.surveyed ? fix?.at : null}
           people={places.flatMap(({ r, w }) => (w.at ? [{ key: r.member.id, at: w.at, colour: r.member.colour, label: face(r.member.name) }] : []))}
           className="-mx-4 h-[clamp(20rem,calc(100dvh-24.5rem),34rem)] lg:mx-0 lg:h-[calc(100dvh-20rem)] lg:min-h-96 lg:rounded-2xl"
         />
@@ -95,7 +95,6 @@ export function Flow({ onWalk }: { onWalk: () => void }) {
           ))}
         </ul>
         <p className="text-soft">These are plans, not live locations. {data.edges.some((e) => e.stepFree === false) && 'Dotted paths have steps. '}A broken trace is a walk that won’t fit.</p>
-        <button className="btn w-full" onClick={onWalk}>Butterfly Walk spotter’s guide</button>
         <button className="btn w-full" aria-pressed={gps} onClick={() => setGps(!gps)}><Icon name="me" />{gps ? 'Stop using my location' : 'Show me on the map'}</button>
         {gps && <p role="status">{!fix ? 'Getting a location…' : data.surveyed ? `Accurate to about ${Math.round(fix.accuracyM)} m, updated ${clock(fix.time)}. Checks once a minute.`
           : `Your phone has a location, accurate to about ${Math.round(fix.accuracyM)} m. This map is drawn from the printed one and isn’t matched to GPS yet, so your dot is hidden rather than shown in the wrong place.`}</p>}

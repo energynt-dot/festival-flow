@@ -115,6 +115,8 @@ export interface CrewMember {
   colour: number;
   picks: Pick[];
   updatedAt: number;
+  /** What they spotted on the Butterfly Walk, from live updates. Unset: their phone hasn't said. Your own are in Settings. */
+  finds?: string[];
 }
 
 export interface CrewLobby {
@@ -165,7 +167,7 @@ export interface Settings {
   live?: boolean;
   /** The quest guild you chose, or `wait` for "not yet". Unset: you haven't been asked. Only on this phone. */
   guild?: string;
-  /** Creatures you ticked off in the Butterfly Walk guide. Only on this phone. */
+  /** Creatures you ticked off on the Butterfly Walk. Goes to your crew through live updates. */
   spotted?: string[];
   seal?: Seal;
   /** The first public key each crew member's phone sent. A later one is ignored, because it may not be theirs. */
