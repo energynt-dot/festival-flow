@@ -100,7 +100,7 @@ const outline = (pts) => smooth([...pts, pts[0]].map(toPrecinct)).map(ll);
 const slug = (name) => name.toLowerCase().replaceAll(' ', '-');
 const map = {
   type: 'FeatureCollection',
-  version: 8,
+  version: 9,
   surveyed: false,
   note: 'Traced by eye from the printed 2026/27 precinct and camping maps. Coordinates sit near Woodford but are not matched to the real site. null means the printed map does not say.',
   features: [

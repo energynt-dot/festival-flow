@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "note": "Typed from photos of menu boards. `shop` is the stall's number on the festival map, or null until someone says which stall it is. `title` names the menu until then.",
   "menus": [
     {
@@ -125,6 +125,54 @@
             {"name": "Vegan loaded fries", "price": "$23", "detail": "Fresh cut fries with house plant patty, herbed aioli and bbq sauce. Smashed avo costs extra.", "tags": ["Gluten free", "Vegan"]},
             {"name": "Salad wrap", "price": "$17", "detail": "Lettuce, beetroot, tomato, pickles, onions, avocado and herbed aioli on a toasted wrap. Pulled beef or a plant patty costs extra.", "tags": ["Vegan"]},
             {"name": "Fries", "price": "$12", "detail": "Fresh cut fries cooked in extra virgin olive oil, in their own fryer.", "tags": ["Gluten free", "Vegan"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tucker-box", "shop": 3, "title": "Tucker Box", "seen": "2026-12-27",
+      "sections": [
+        {
+          "name": "Sandwiches",
+          "items": [
+            {"name": "Honey, Vegemite or cheese", "price": "$5", "detail": "Gluten free and dairy free options available."},
+            {"name": "Vegemite and cheese", "price": "$6", "detail": "Gluten free and dairy free options available."}
+          ]
+        },
+        {
+          "name": "Toasties",
+          "items": [
+            {"name": "Ham and cheese, or cheese and tomato", "price": "$7", "detail": "Gluten free and dairy free options available."},
+            {"name": "Ham, cheese and tomato", "price": "$8", "detail": "Gluten free and dairy free options available."}
+          ]
+        },
+        {
+          "name": "Salad rolls",
+          "items": [
+            {"name": "Salad roll", "price": "$8", "detail": "Lettuce, tomato, cucumber, grated carrot, beetroot, aioli, hummus and cheese. Gluten free and dairy free options available."},
+            {"name": "Salad roll with shaved leg ham", "price": "$9", "detail": "Gluten free and dairy free options available."}
+          ]
+        },
+        {
+          "name": "Pizzas",
+          "items": [
+            {"name": "Cheese", "price": "$7", "detail": "Gluten free and dairy free options available."},
+            {"name": "Cheese and ham, or cheese, ham and pineapple", "price": "$8", "detail": "Gluten free and dairy free options available."}
+          ]
+        },
+        {
+          "name": "Nachos and sausages",
+          "items": [
+            {"name": "Nachos", "price": "$8", "detail": "Dairy free option available."},
+            {"name": "Sausage sizzle", "price": "$5", "detail": "Gluten free option available. The vegan sausage looks partly covered on the board, so ask if they have it."}
+          ]
+        },
+        {
+          "name": "Fruit and sweet things",
+          "items": [
+            {"name": "Fruit, pieces and cups", "detail": "No price on the board."},
+            {"name": "Yoghurt cup, berry compote and gluten free muesli", "price": "$6", "detail": "Dairy free option available."},
+            {"name": "Frozen Sunshine", "price": "$4.50"}
           ]
         }
       ]

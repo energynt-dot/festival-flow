@@ -6,7 +6,7 @@
 export const shops = [
   // Printed as 1 and 2, on either side of the one domed building.
   [2, 'Lake Gkula Cafe and General Store', [1072, 1850], 'General Store Espresso, number 1, is here too.'],
-  [3, 'Tucker Box', [1148, 1681]],
+  [3, 'Tucker Box', [1148, 1681], 'In Tinlids, the kids’ area.'],
   [4, 'Acai Avenue', [1065, 1745]], [5, 'Fresh Juice Slushies', [1067, 1728]], [6, 'Hakoora Foods', [1066, 1710]],
   [7, 'Thai Marquee', [1064, 1692]], [8, 'Loose Leaf Teahouse', [973, 1639]], [9, 'Pipi Cucu', [967, 1338]],
   [10, 'Ibu Bali Vegan', [955, 1316]], [11, 'Moon Dreams', [955, 1290]], [12, 'The Chippery Poutine & Burger Bar', [975, 1279]],
