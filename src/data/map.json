@@ -1,6 +1,6 @@
 {
   "type": "FeatureCollection",
-  "version": 9,
+  "version": 10,
   "surveyed": false,
   "note": "Traced by eye from the printed 2026/27 precinct and camping maps. Coordinates sit near Woodford but are not matched to the real site. null means the printed map does not say.",
   "features": [
@@ -459,7 +459,7 @@
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.784164,-26.925754]},"properties":{"layer":"venue","id":"gateb","name":"Butterfly Walk Gate","kind":"service","node":"gateb","big":false}},
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783523,-26.926037]},"properties":{"layer":"venue","id":"gatef","name":"Fun Run Gate","kind":"service","node":"gatef","big":false}},
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783776,-26.925811]},"properties":{"layer":"shop","id":"shop-2","no":2,"name":"Lake Gkula Cafe and General Store","where":"General Store Espresso, number 1, is here too."}},
-    {"type":"Feature","geometry":{"type":"Point","coordinates":[152.784044,-26.92528]},"properties":{"layer":"shop","id":"shop-3","no":3,"name":"Tucker Box","where":"In Tinlids, the kids’ area."}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[152.78391,-26.925566]},"properties":{"layer":"shop","id":"shop-3","no":3,"name":"Tucker Box","where":"At the entrance to Tinlids, the kids’ area, opposite the General Store."}},
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783752,-26.925481]},"properties":{"layer":"shop","id":"shop-4","no":4,"name":"Acai Avenue"}},
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783759,-26.925428]},"properties":{"layer":"shop","id":"shop-5","no":5,"name":"Fresh Juice Slushies"}},
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783755,-26.925371]},"properties":{"layer":"shop","id":"shop-6","no":6,"name":"Hakoora Foods"}},
