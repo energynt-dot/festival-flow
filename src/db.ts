@@ -37,6 +37,35 @@ export async function loadFestival(store: FestivalDb): Promise<FestivalData> {
 
 export const dropExpiredCheckIns = (store: FestivalDb, now: number) => store.checkIns.filter((c) => !isLive(c, now)).delete();
 
+const SLOW_MS = 4_000;
+const inTime = <T>(work: PromiseLike<T>) =>
+  new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new DOMException('Storage did not answer.', 'TimeoutError')), SLOW_MS);
+    work.then(resolve, reject).then(() => clearTimeout(timer));
+  });
+
+/**
+ * Saves something that matters, trying twice. Phones can cut an app off from its storage after hours in
+ * the background, or run out of room. In between it opens storage again, and gives up the saved copy of
+ * the programme, which is also in the app itself. `write` may run twice, so it must set a result, not flip one.
+ */
+export async function keepTrying<T>(write: () => PromiseLike<T>): Promise<T> {
+  try {
+    return await inTime(write());
+  } catch {
+    db.close({ disableAutoOpen: false });
+    await inTime(db.open());
+    await inTime(db.festival.clear()).catch(() => undefined);
+    return inTime(write());
+  }
+}
+
+/** What to tell someone whose phone would not save. The name at the end says why, for whoever they ask. */
+export function notSaved(e: unknown) {
+  const { name, inner } = (e ?? {}) as { name?: string; inner?: { name?: string } };
+  return `Your phone didn’t save that. Close the app fully and open it again. If it keeps happening, free up some space on the phone. (${inner?.name ?? name ?? 'Unknown'})`;
+}
+
 /**
  * Opens storage. Where the browser refuses IndexedDB (some private windows), it runs the same
  * database in memory, so the app still works but forgets on close: `saved` is false.

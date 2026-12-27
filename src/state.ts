@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { db, dropExpiredCheckIns } from './db';
+import { db, dropExpiredCheckIns, keepTrying, notSaved } from './db';
 import { CHECK_INS_END, isLive, makeCheckIn } from './lib/checkins';
 import { type Leg, type Stop, pickKey, planLegs, resolvePicks } from './lib/clash';
 import { pinKey } from './lib/camps';
@@ -115,15 +115,24 @@ type Mine = { lobby: CrewLobby; settings: Settings };
 /** Adds a pick, or takes it out. Says so if there are more than a crew's phones can be sent. */
 export async function togglePick(s: Mine & { say?: (message: string) => void }, pick: Pick) {
   let full = false;
-  await changeMe(s, (me) => {
+  let adding: boolean | undefined; // decided once, so trying again can't undo it
+  const change = () => changeMe(s, (me) => {
     const key = pickKey(pick);
     const without = me.picks.filter((p) => pickKey(p) !== key);
-    const picks = without.length < me.picks.length ? without : [...me.picks, pick];
+    adding ??= without.length === me.picks.length;
+    const picks = adding ? [...without, pick] : without;
     full = picks.length > me.picks.length && !canShare(s.lobby, { ...me, picks });
     if (full) return;
     me.picks = picks;
     if (me.invites) me.invites = me.invites.filter((k) => picks.some((p) => pickKey(p) === k));
   });
+  try {
+    await keepTrying(change);
+    if (adding === undefined) throw new DOMException('This phone has lost the crew.', 'NotFoundError');
+  } catch (e) {
+    s.say?.(notSaved(e));
+    return false;
+  }
   if (full) s.say?.('You have as many picks as the app can share. Take one out first.');
   return !full;
 }

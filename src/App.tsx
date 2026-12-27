@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import Dexie from 'dexie';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { UpdateBar } from './components/Version';
 import { BookingLine, BookingReminder, DaySelect } from './components/Bookings';
 import { ReadCode } from './components/ReadCode';
 import { ProfileFields } from './components/ProfileFields';
 import { Icon } from './components/icons';
 import { Sheet } from './components/ui';
-import { db } from './db';
+import { db, notSaved } from './db';
 import { useBack } from './lib/back';
 import { waitingInvites } from './lib/invites';
 import { type Profile, freshProfile, joinName, randomAvatar, splitName } from './lib/profile';
@@ -36,6 +37,14 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
     const today = festivalDay(Date.now());
     return data.days.includes(today) ? today : data.days[0]!;
   });
+  // Phones keep the app open overnight, so a new day must not leave it on yesterday's list.
+  const today = festivalDay(app?.now ?? Date.now());
+  const shownOn = useRef(today);
+  useEffect(() => {
+    if (shownOn.current === today) return;
+    shownOn.current = today;
+    if (data.days.includes(today)) setDay(today);
+  }, [today, data]);
   const [open, setOpen] = useState<'scan' | 'settings' | null>(null);
   const [joining, setJoining] = useState<Extract<Shared, { type: 'crew' }> | null>(null);
   const [offered, setOffered] = useState<Pin | null>(null);
@@ -46,9 +55,18 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
 
   useEffect(() => {
     if (!message) return;
-    const timer = setTimeout(() => setMessage(''), 5000);
+    const timer = setTimeout(() => setMessage(''), Math.max(5000, message.length * 70));
     return () => clearTimeout(timer);
   }, [message]);
+
+  // Anything that failed to save where nobody was watching. Without this a tap would seem to do nothing.
+  useEffect(() => {
+    const failed = (e: PromiseRejectionEvent) => {
+      if (e.reason instanceof Dexie.DexieError) say(notSaved(e.reason));
+    };
+    addEventListener('unhandledrejection', failed);
+    return () => removeEventListener('unhandledrejection', failed);
+  }, [say]);
 
   const theme = app?.settings.theme;
   const night = theme === 'night' || (theme !== 'day' && isDark(app?.now ?? Date.now()));
