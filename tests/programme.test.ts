@@ -3,7 +3,7 @@ import { readBundle } from '../src/lib/bundle';
 import { planLegs, resolvePicks } from '../src/lib/clash';
 import { demoCrew } from '../src/lib/demo';
 import { makeRouter } from '../src/lib/graph';
-import { type CostFilter, aboutAct, aboutEvent, costText, matches } from '../src/lib/programme';
+import { type CostFilter, aboutAct, aboutEvent, costText, matches, respell } from '../src/lib/programme';
 import { decodeShared, encodeCrew } from '../src/lib/share';
 import { festivalDay } from '../src/lib/time';
 import type { Event } from '../src/types';
@@ -36,6 +36,32 @@ it('searches titles, people and venues, whatever the punctuation', () => {
   expect(find({ search: 'hoarders' }).length).toBeGreaterThanOrEqual(find({ venueId: 'hoard' }).length);
   expect(find({ search: '  LUNA ' }).length).toBeGreaterThanOrEqual(find({ venueId: 'luna' }).length);
   expect(find({ search: 'zzzz' })).toEqual([]);
+});
+
+describe('misspelt searches', () => {
+  const fix = (search: string) => respell(search, data.events, (id) => venues.get(id)!.name);
+  const used = data.venues.filter((v) => data.events.some((e) => e.venueId === v.id));
+
+  it('finds every venue by its own name, without guessing', () => {
+    for (const v of used) {
+      expect(find({ search: v.name }).filter((e) => e.venueId === v.id).length, v.name).toBe(find({ venueId: v.id }).length);
+      expect(fix(v.name), v.name).toBeNull();
+    }
+  });
+  it('finds Arbour from near misses', () => {
+    for (const typed of ['arbor', 'Arber', 'harbour', 'arbuor', 'Arbour.', 'abour', 'arbar'])
+      expect(find({ search: fix(typed) ?? typed }).filter((e) => e.venueId === 'arbour').length, typed).toBe(find({ venueId: 'arbour' }).length);
+  });
+  it('finds other venues with a letter missing', () => {
+    for (const [typed, id] of [['parlor', 'parlour'], ['chelsee', 'chelsea'], ['amphigrand', 'amphi'], ['blustown', 'blue'], ['pinapple', 'pine'], ['coopers bar flok', 'coopers']] as const)
+      expect(find({ search: fix(typed) ?? typed }).some((e) => e.venueId === id), typed).toBe(true);
+  });
+  it('does not guess from short or unlike words', () => {
+    expect(fix('zzzz')).toBeNull();
+    expect(fix('qqq')).toBeNull();
+    expect(fix('xylophonist')).toBeNull();
+    expect(fix('')).toBeNull();
+  });
 });
 
 it('builds a sample crew with a clash in your every day', () => {

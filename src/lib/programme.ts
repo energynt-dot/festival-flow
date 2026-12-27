@@ -28,6 +28,62 @@ export function matches(e: Event, venueName: string, f: { search: string; kind: 
   return plain(f.search).split(/\s+/).every((word) => text.includes(word));
 }
 
+/** How many letters must be added, dropped, swapped or changed to turn one word into the other. */
+function lettersOff(a: string, b: string) {
+  let before: number[] = [];
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) {
+      next[j] = Math.min(row[j]! + 1, next[j - 1]! + 1, row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) next[j] = Math.min(next[j]!, before[j - 2]! + 1);
+    }
+    [before, row] = [row, next];
+  }
+  return row[b.length]!;
+}
+
+/**
+ * The search with its misspelt words put right, so "arbor" finds Arbour. Null when every word is in the
+ * programme already or nothing is close. A venue wins over a slightly closer word from a title.
+ */
+export function respell(search: string, events: Event[], venueName: (id: string) => string): string | null {
+  const texts = new Set<string>();
+  const words = new Map<string, { word: string; venue: boolean }>();
+  const add = (text: string, venue: boolean) => {
+    if (texts.has(text)) return;
+    texts.add(text);
+    for (const word of text.match(/[\p{L}\p{M}\p{N}'’]+/gu) ?? []) if (!words.has(plain(word))) words.set(plain(word), { word, venue });
+  };
+  for (const e of events) add(venueName(e.venueId), true);
+  for (const e of events) add(`${e.title} ${e.with ?? ''}`, false);
+  const known = [...texts].map(plain);
+
+  let changed = false;
+  const fixed = search.trim().split(/\s+/).map((typed) => {
+    const w = plain(typed).replace(/[^\p{L}\p{N}]/gu, '');
+    if (w && known.some((t) => t.includes(w))) {
+      if (known.some((t) => t.includes(plain(typed)))) return typed;
+      changed = true; // only stray punctuation was in the way, such as the full stop some keyboards add
+      return w;
+    }
+    if (w.length < 4) return typed;
+    const limit = w.length < 5 ? 1 : 2;
+    let best: string | undefined;
+    let bestScore = Infinity;
+    for (const [key, { word, venue }] of words) {
+      if (Math.abs(key.length - w.length) > limit) continue;
+      const off = lettersOff(w, key);
+      const score = off - (venue ? 1.5 : 0);
+      if (off <= limit && score < bestScore) [best, bestScore] = [word, score];
+    }
+    if (!best) return typed;
+    changed = true;
+    return best;
+  });
+  return changed ? fixed.join(' ') : null;
+}
+
 export const eventTags = (e: Event) =>
   [e.workshop && 'Workshop', e.ages, e.bookOnline && 'Book online', e.seasonCampersOnly && 'Season campers only', e.dropIn && 'Drop in any time'].filter((t): t is string => Boolean(t));
 

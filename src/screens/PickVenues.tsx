@@ -4,7 +4,7 @@ import { KIND_NAME, KindIcon } from '../components/icons';
 import { ActSheet, BookLink, SessionSheet } from '../components/SessionSheet';
 import { DayTabs, Dot, Sheet, VenueSelect } from '../components/ui';
 import { type Stop, fitCandidate } from '../lib/clash';
-import { BOOKING, costText, eventTags, matches } from '../lib/programme';
+import { BOOKING, costText, eventTags, matches, respell } from '../lib/programme';
 import { face, splitName } from '../lib/profile';
 import type { CostFilter } from '../lib/programme';
 import { MIN, atTime, clock, dayLabel, festivalDay } from '../lib/time';
@@ -78,7 +78,14 @@ export function PickVenues() {
   const [adding, setAdding] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [act, setAct] = useState<string | null>(null);
-  const search = useDeferredValue(typed);
+  const asked = useDeferredValue(typed);
+  const guess = useMemo(() => {
+    const any = { search: asked, kind: 'all', cost: 'any', venueId: '' } as const;
+    if (!asked.trim() || data.events.some((e) => matches(e, venues.get(e.venueId)!.name, any))) return null;
+    const search = respell(asked, data.events, (id) => venues.get(id)!.name);
+    return search && data.events.some((e) => matches(e, venues.get(e.venueId)!.name, { ...any, search })) ? search : null;
+  }, [data, venues, asked]);
+  const search = guess ?? asked;
   const mine = plans.find((p) => p.member.id === me.id)!;
   const today = useMemo(() => onDay(mine, day), [mine, day]);
   const filtering = Boolean(search.trim() || venueId || kind !== 'all' || cost !== 'any');
@@ -150,6 +157,7 @@ export function PickVenues() {
             <button className="btn btn-main w-full" onClick={() => setAdding(true)}>Add your own venue and time</button>
           </div>
         ) : <p role="status" className="text-soft">{all.length} {all.length === 1 ? 'session' : 'sessions'} on {dayLabel(day).week} {dayLabel(day).date}. “Included” means no price is printed. Tap a title to read about it.</p>}
+        {guess && <p role="status" className="font-semibold">Nothing is spelt “{asked.trim()}”. Showing “{guess}”.</p>}
         {elsewhere.length > 0 && (
           <p className="flex flex-wrap items-center gap-1.5">Also on{elsewhere.map((d) => <button key={d} className="min-h-11 rounded-lg bg-panel px-3 font-semibold" onClick={() => setDay(d)}>{dayLabel(d).week} ({found.get(d)!.length})</button>)}</p>
         )}
@@ -187,7 +195,7 @@ export function PickVenues() {
             </ul>
           </div>
         ))}
-        {!list.length && !noProgramme && <p className="py-6 text-center text-lg">Nothing matches on this day. Try another day, or clear a filter.</p>}
+        {!list.length && !noProgramme && <p className="py-6 text-center text-lg">{elsewhere.length || !asked.trim() ? 'Nothing matches on this day. Try another day, or clear a filter.' : `Nothing found for “${asked.trim()}”. Check the spelling, or clear a filter.`}</p>}
         {street.length > 0 && (
           <div className="space-y-2">
             <h2 className="border-b-2 border-ink pb-1 text-xl">On the streets, no set time</h2>
