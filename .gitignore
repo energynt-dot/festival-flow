@@ -4,6 +4,3 @@ dist-preview
 dev-dist
 *.log
 *.tsbuildinfo
-
-# The quest makers' artwork. It stays out of this public repository.
-src/data/quest-map.webp

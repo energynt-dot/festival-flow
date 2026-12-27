@@ -26,7 +26,7 @@ People can add food places too. Each one is a pin with a `food` note, so it trav
 
 Raise `version` in any of these files when you change it, so phones refresh their saved copy.
 
-The Quest tab is about the festival's live game, Champions of the Arena. Its times come from the programme, and its rules from https://woodfordfolkfestival.com/champions/. The guild someone picks stays on their phone.
+The Quest tab is about the festival's live game, Champions of the Arena. Its times come from the programme, and its rules from https://woodfordfolkfestival.com/champions/. The guild someone picks stays on their phone. The quest map, `src/data/quest-map.webp`, is the artwork of the game's makers. Delete that file to take the map out of the app.
 
 ## Where things are
 

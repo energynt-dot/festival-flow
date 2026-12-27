@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { QuestPlace } from '../lib/quest';
 
-// The map is the quest makers' artwork, so the file is not in the repository. Without it, the app leaves the map out.
+// The map is the quest makers' artwork. If they ask for it to go, delete the file: the app then leaves the map out.
 const files = import.meta.glob<string>('../data/quest-map.webp', { eager: true, query: '?url', import: 'default' });
 export const QUEST_MAP = Object.values(files)[0];
 

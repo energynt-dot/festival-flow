@@ -112,6 +112,7 @@ export function Quest() {
             </div>
             <p role="status" className="min-h-6">{target ? <><b>{target.place.name}</b> is {target.place.near}.</> : 'Tap a name to find it, or pinch to zoom.'}</p>
             <QuestMap target={target} />
+            <p className="text-[15px] text-soft">Map artwork by the makers of Champions of the Arena. Straightened from a photo of the one at the festival.</p>
           </section>
         )}
         <section>
