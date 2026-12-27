@@ -29,6 +29,9 @@ const landmarks = [
   ['info', 'INFOlogy', [1160, 860]], ['aid', 'First Aid, near Arbour', [1115, 762]], ['aid2', 'First Aid, near General Store', [945, 1828]],
   ['gates', 'Shuttle Stop Gate', [1250, 1182]], ['gateb', 'Butterfly Walk Gate', [1182, 1832]], ['gatef', 'Fun Run Gate', [1000, 1922]],
 ];
+// The kids' area as a whole, for people who want to say they are there but not at which tent. The spot is the middle of its lanes.
+// It joins the paths at a point older versions of the app know, because pins dropped near it carry that point to other phones.
+const tinlids = [1130, 1690];
 const BIG = new Set(['amphi', 'parlour', 'bobs', 'luna', 'arbour', 'chai', 'bazaar', 'coopers', 'green', 'pine', 'blue', 'cirq', 'chelsea', 'craic', 'star', 'store', 'lake']);
 
 const junctions = {
@@ -68,12 +71,13 @@ const doors = {
 const { venues: listed } = JSON.parse(readFileSync(new URL('./venues.json', import.meta.url), 'utf8'));
 const camp = Object.fromEntries(Object.entries(campNodes).map(([id, p]) => [id, toPrecinct(p)]));
 const allLanes = [...lanes, ...campLanes.map(([from, to, ...bends]) => [from, to, ...bends.map(toPrecinct)])];
-const at = { ...junctions, ...camp, ...spots, ...Object.fromEntries(landmarks.map(([id, , p]) => [id, p])) };
+const at = { ...junctions, ...camp, ...spots, tinlids, ...Object.fromEntries(landmarks.map(([id, , p]) => [id, p])) };
 const node = (id) => (spots[id] === ALLEY ? 'alley' : doors[id] ? id : null);
 const venues = [
   ...listed.map((v) => ({
     id: v.id, name: v.name, kind: v.kind, node: node(v.id), big: BIG.has(v.id), ...(spots[v.id] === ALLEY && { mapLabel: 'Artisan Alley' }),
   })),
+  { id: 'tinlids', name: 'Tinlids (kids area)', kind: 'kids', node: 'tin4', big: true, mapLabel: 'Tinlids' },
   ...landmarks.map(([id, name]) => ({ id, name, kind: 'service', node: id, big: false })),
 ];
 
@@ -100,7 +104,7 @@ const outline = (pts) => smooth([...pts, pts[0]].map(toPrecinct)).map(ll);
 const slug = (name) => name.toLowerCase().replaceAll(' ', '-');
 const map = {
   type: 'FeatureCollection',
-  version: 10,
+  version: 11,
   surveyed: false,
   note: 'Traced by eye from the printed 2026/27 precinct and camping maps. Coordinates sit near Woodford but are not matched to the real site. null means the printed map does not say.',
   features: [

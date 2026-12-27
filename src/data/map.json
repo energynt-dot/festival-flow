@@ -1,6 +1,6 @@
 {
   "type": "FeatureCollection",
-  "version": 10,
+  "version": 11,
   "surveyed": false,
   "note": "Traced by eye from the printed 2026/27 precinct and camping maps. Coordinates sit near Woodford but are not matched to the real site. null means the printed map does not say.",
   "features": [
@@ -452,6 +452,7 @@
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.782114,-26.922984]},"properties":{"layer":"venue","id":"earth","name":"Earth and Stone","kind":"arts","node":"alley","big":false,"mapLabel":"Artisan Alley"}},
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.782114,-26.922984]},"properties":{"layer":"venue","id":"recep","name":"Artisan Alley Reception","kind":"arts","node":"alley","big":false,"mapLabel":"Artisan Alley"}},
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783058,-26.921797]},"properties":{"layer":"venue","id":"nest","name":"The Nest","kind":"arts","node":"nest","big":false}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783981,-26.925308]},"properties":{"layer":"venue","id":"tinlids","name":"Tinlids (kids area)","kind":"kids","node":"tin4","big":true,"mapLabel":"Tinlids"}},
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.784086,-26.922701]},"properties":{"layer":"venue","id":"info","name":"INFOlogy","kind":"service","node":"info","big":false}},
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783928,-26.922393]},"properties":{"layer":"venue","id":"aid","name":"First Aid, near Arbour","kind":"service","node":"aid","big":false}},
     {"type":"Feature","geometry":{"type":"Point","coordinates":[152.783329,-26.925742]},"properties":{"layer":"venue","id":"aid2","name":"First Aid, near General Store","kind":"service","node":"aid2","big":false}},
