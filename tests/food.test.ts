@@ -33,6 +33,10 @@ describe('menus', () => {
     expect(new Set(owners).size).toBe(owners.length);
     for (const no of owners) expect(data.shops.some((s) => s.no === no)).toBe(true);
   });
+  it('put Goodies at the stall the festival lists under that name', () => {
+    const menu = data.menus.find((m) => m.id === 'goodies')!;
+    expect(data.shops.find((s) => s.no === menu.shop)!.name).toBe('Goodies');
+  });
   it('open from their shop', () => {
     expect(menuOf(matched.shops.find((s) => s.no === 6)!, matched.menus)!.id).toBe('falafel');
     expect(menuOf(matched.shops.find((s) => s.no === 7)!, matched.menus)).toBeUndefined();

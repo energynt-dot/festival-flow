@@ -213,6 +213,8 @@ export interface Menu {
   title: string;
   /** The day of the photo, such as "2026-12-25". */
   seen: string;
+  /** What the board says about all of it, such as an allergy warning. Shown above the dishes. */
+  note?: string;
   sections: { name: string; hours?: string; items: MenuItem[] }[];
 }
 

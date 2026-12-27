@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "note": "Typed from photos of menu boards. `shop` is the stall's number on the festival map, or null until someone says which stall it is. `title` names the menu until then.",
   "menus": [
     {
@@ -97,6 +97,34 @@
             { "name": "Helbe", "price": "$4", "detail": "Semolina slice, with fenugreek, cinnamon and nutmeg, and rose water syrup.", "tags": ["Vegan"] },
             { "name": "Baklawa", "price": "$4", "detail": "Crushed almonds and pistachio, layered in flaky pastry, drizzled with rose water syrup.", "tags": ["Vegan"] },
             { "name": "Kerakesh", "price": "$2", "detail": "Sesame seed biscuits, spiced with fennel, cinnamon and nutmeg.", "tags": ["Vegan"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goodies", "shop": 37, "title": "Goodies", "seen": "2026-12-27",
+      "note": "The board says everything can be made gluten free, but is cooked on the same surface as gluten. A gluten free bun costs extra.",
+      "sections": [
+        {
+          "name": "Beef menu",
+          "items": [
+            {"name": "Pulled beef burger", "price": "$26", "detail": "Organic grass-fed pulled beef, lettuce, tomato, pickles and herbed aioli on a toasted bun. Includes a side of fresh cut fries."},
+            {"name": "Original beef gyros", "price": "$26", "detail": "Organic grass-fed pulled beef, lettuce, tomato, onions, fresh cut fries and herbed aioli in a warm souvlaki bread."},
+            {"name": "Pulled beef bowl", "price": "$26", "detail": "Organic grass-fed pulled beef, lettuce, tomato, onions, pickles, fresh cut fries, herbed aioli and seeds. Smashed avocado costs extra.", "tags": ["Gluten free"]},
+            {"name": "Junior beef burger", "price": "$22", "detail": "Organic grass-fed pulled beef and herbed aioli on a toasted bun with a side of fresh cut fries. Pickles, onion and mustard cost extra."},
+            {"name": "Beef loaded fries", "price": "$24", "detail": "Fresh cut fries with organic grass-fed pulled beef, herbed aioli and bbq sauce. Smashed avo costs extra.", "tags": ["Gluten free"]}
+          ]
+        },
+        {
+          "name": "Vegan menu",
+          "items": [
+            {"name": "Garden veggie burger", "price": "$25", "detail": "House plant patty, beetroot, avocado, lettuce, tomato, onions, pickles and herbed aioli on a toasted bun. Includes a side of fresh cut fries.", "tags": ["Vegan"]},
+            {"name": "Vegan gyros", "price": "$25", "detail": "House plant patty, lettuce, tomato, onions, fresh cut fries and herbed aioli in a warm souvlaki bread.", "tags": ["Vegan"]},
+            {"name": "Vegan bowl", "price": "$26", "detail": "House plant patty, lettuce, tomato, onions, pickles, smashed avocado, fresh cut fries, herbed aioli and seeds.", "tags": ["Gluten free", "Vegan"]},
+            {"name": "Junior vegan burger", "price": "$18", "detail": "House plant patty, mayo and tomato sauce on a toasted bun with a side of fresh cut fries. Pickles, onion and mustard cost extra.", "tags": ["Vegan"]},
+            {"name": "Vegan loaded fries", "price": "$23", "detail": "Fresh cut fries with house plant patty, herbed aioli and bbq sauce. Smashed avo costs extra.", "tags": ["Gluten free", "Vegan"]},
+            {"name": "Salad wrap", "price": "$17", "detail": "Lettuce, beetroot, tomato, pickles, onions, avocado and herbed aioli on a toasted wrap. Pulled beef or a plant patty costs extra.", "tags": ["Vegan"]},
+            {"name": "Fries", "price": "$12", "detail": "Fresh cut fries cooked in extra virgin olive oil, in their own fryer.", "tags": ["Gluten free", "Vegan"]}
           ]
         }
       ]

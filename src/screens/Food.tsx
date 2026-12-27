@@ -28,6 +28,7 @@ function MenuBoard({ menu }: { menu: Menu }) {
   const { week, date } = dayLabel(menu.seen);
   return (
     <>
+      {menu.note && <p className="rounded-lg bg-panel p-3">{menu.note}</p>}
       {menu.sections.map((s) => (
         <section key={s.name}>
           <h3 className="text-xl">{s.name}</h3>
