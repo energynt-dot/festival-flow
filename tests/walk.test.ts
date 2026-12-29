@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { readBundle } from '../src/lib/bundle';
 import { newKey, readRecord, writeRecord } from '../src/lib/live';
 import { decodeShared, encodeCrew, mergeCrew } from '../src/lib/share';
-import { BADGES, COLOURS, CREATURES, DRAGONFLIES, MAX_DRAGONFLIES, badgesOf, countDragonfly, dragonfliesIn, pointsOf, rarity, tally, toggleSpotted, withColour } from '../src/lib/walk';
+import { BADGES, COLOURS, CREATURES, DRAGONFLIES, FIREFLY, MAX_DRAGONFLIES, badgesOf, countDragonfly, dragonfliesIn, pointsOf, rarity, tally, toggleSpotted, withColour } from '../src/lib/walk';
 import type { CrewLobby, CrewMember } from '../src/types';
 
 describe('the Butterfly Walk guide', () => {
@@ -53,6 +53,13 @@ describe('the game', () => {
     expect(tally([{ ...player('ana', []), dragonflies: 3 }]).points).toBe(3);
     for (const d of DRAGONFLIES) if (d.photo) expect(existsSync(`src/data/walk/${d.photo.file}.webp`)).toBe(true);
   });
+  it('doubles the whole score for a firefly, once, without counting it as a creature', () => {
+    expect(pointsOf(['crow', FIREFLY, FIREFLY], 3)).toBe(26);
+    expect(pointsOf(toggleSpotted(['crow', FIREFLY], FIREFLY), 3)).toBe(13);
+    expect(tally([player('ana', ['crow', FIREFLY]), player('bo', ['slug'])])).toMatchObject({ points: 30, count: 2 });
+    expect(badgesOf([FIREFLY])).toEqual([]);
+    expect(CREATURES.some((c) => c.id === FIREFLY)).toBe(false);
+  });
   it('starts at a gate that every map shows', () => {
     expect(readBundle().venues.find((v) => v.id === 'gateb')?.at).toBeTruthy();
   });
@@ -71,7 +78,7 @@ describe('finds in live updates', () => {
   it('arrive, including when the last one is taken back', () => {
     expect(read(['crow', 'slug'])).toEqual(['crow', 'slug']);
     expect(read([])).toEqual([]);
-    const all = CREATURES.map((c) => c.id);
+    const all = [...CREATURES.map((c) => c.id), FIREFLY];
     expect(read(all)).toEqual(all);
     expect(read()).toBeUndefined();
     expect(read(['crow'], 12)).toEqual([['crow'], 12]);

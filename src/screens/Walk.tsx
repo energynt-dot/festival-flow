@@ -3,7 +3,7 @@ import { BUTTERFLY, Icon } from '../components/icons';
 import { Dot } from '../components/ui';
 import { useBack } from '../lib/back';
 import { face, splitName } from '../lib/profile';
-import { BADGES, COLOURS, CREATURES, type Colour, type Counts, type Creature, DRAGONFLIES, type Photo, badgesOf, countDragonfly, dragonfliesIn, pointsOf, rarity, sizeOf, tally, toggleSpotted, withColour } from '../lib/walk';
+import { BADGES, COLOURS, CREATURES, type Colour, type Counts, type Creature, DRAGONFLIES, FIREFLY, type Photo, badgesOf, countDragonfly, dragonfliesIn, pointsOf, rarity, sizeOf, tally, timesOf, toggleSpotted, withColour } from '../lib/walk';
 import type { CrewMember } from '../types';
 
 const files = import.meta.glob<string>('../data/walk/*.webp', { eager: true, query: '?url', import: 'default' });
@@ -44,7 +44,7 @@ function Card({ c, spotted, onSpot }: { c: Creature; spotted: string[]; onSpot: 
   const tap = () => {
     const had = badgesOf(spotted);
     const badges = badgesOf(toggleSpotted(spotted, c.id)).filter((b) => !had.includes(b));
-    setWon(seen ? null : [`+${points} points!`, ...badges.map((b) => `${b.icon} ${b.name} badge!`)].join(' '));
+    setWon(seen ? null : [`+${points * timesOf(spotted)} points!`, ...badges.map((b) => `${b.icon} ${b.name} badge!`)].join(' '));
     onSpot(c.id);
   };
   return (
@@ -128,6 +128,33 @@ export interface Crew { name: string; live: boolean; me: CrewMember; others: Cre
 
 const DRAGONFLY = 'M50 14a6 6 0 1 1 .1 0zM45 16h10l2 14-4 6-1 52h-4l-1-52-4-6zM43 20C28 8 6 8 2 14c-2 6 20 14 41 11zM57 20c15-12 37-12 41-6 2 6-20 14-41 11zM43 28C28 28 8 36 7 42c2 6 24 2 37-9zM57 28c15 0 35 8 36 14-2 6-24 2-37-9z';
 
+const LIGHTS = [[14, 44, 1.6], [27, 24, 1.1], [38, 58, 1.9], [52, 34, 1.4], [63, 62, 1.2], [74, 27, 1.8], [87, 49, 1.3]] as const;
+
+/** Drawn, not a photo: at night all you see is the lights. */
+function Firefly({ seen, onSpot }: { seen: boolean; onSpot: () => void }) {
+  return (
+    <section id="firefly" className="scroll-mt-4 overflow-hidden rounded-2xl bg-[#0d1524] text-white">
+      <svg viewBox="0 0 100 46" className="block w-full" aria-hidden>
+        <path d="M0 46V20l5-9 4 10 5-16 6 18 5-9 5 13 7-21 6 20 5-8 6 11 6-19 6 17 6-11 5 13 6-20 6 18 5-8 6 10V46z" fill="#16263a" />
+        {LIGHTS.map(([x, y, r], i) => (
+          <g key={x} className="blink" style={{ animationDelay: `${-i * 0.7}s` }}>
+            <circle cx={x} cy={y * 0.62} r={r * 2.6} fill="#d8ff5a" opacity=".22" /><circle cx={x} cy={y * 0.62} r={r * 0.8} fill="#eaff8f" />
+          </g>
+        ))}
+      </svg>
+      <div className="space-y-3 p-4">
+        <h2 className="text-2xl">See a firefly, double your score</h2>
+        <p>Look for tiny lights blinking and drifting along dark forest edges, in the 45 minutes after sunset. Turn your torch off, because bright light puts them off. Kids, take a grown-up.</p>
+        <p>Fireflies are really beetles, and they flash to find a mate.</p>
+        <button aria-pressed={seen} onClick={onSpot} className={`btn w-full text-lg ${seen ? 'border-[#1f7a45] bg-[#1f7a45] text-white' : 'border-[#d8ff5a] bg-[#d8ff5a] text-[#161214]'}`}>
+          {seen ? <><Tick className="size-6" />Score doubled!</> : 'I saw a firefly (×2)'}
+        </button>
+        <p className="text-[15px]">It works once, so one firefly is all you need. Everything you find later is doubled too.</p>
+      </div>
+    </section>
+  );
+}
+
 /** One tap per dragonfly, with a way back for a slip. */
 function Dragonflies({ counts, onCount }: { counts: Counts; onCount: (counts: Counts) => void }) {
   return (
@@ -170,7 +197,7 @@ function CrewScores({ crew, spotted, dragonflies }: { crew: Crew; spotted: strin
                 <Dot colour={p.colour}>{face(p.name)}</Dot>
                 <div className="min-w-0 grow leading-tight">
                   <b className="block truncate">{splitName(p.name).name}{p.id === crew.me.id && ' (you)'}</b>
-                  <span>{[p.count && `${p.count} found`, p.dragonflies && `${p.dragonflies} ${p.dragonflies === 1 ? 'dragonfly' : 'dragonflies'}`].filter(Boolean).join(', ')}</span>
+                  <span>{[p.count && `${p.count} found`, p.dragonflies && `${p.dragonflies} ${p.dragonflies === 1 ? 'dragonfly' : 'dragonflies'}`, timesOf(p.finds) > 1 && 'firefly ×2'].filter(Boolean).join(', ')}</span>
                 </div>
                 <b className="w-12 shrink-0 text-right tabular-nums">{p.points}</b>
               </li>
@@ -197,10 +224,13 @@ export function Walk({ spotted, onChange, dragonflies, onCount, crew }: { spotte
         <p className="mt-1">You found the secret trail! Seen something? Tap the colour you noticed, then the photo that matches.</p>
       </div>
       <div>
-        <p role="status" className="flex items-baseline justify-between gap-3 font-sign text-xl font-bold"><span className="text-3xl">{pointsOf(spotted, flown)} {pointsOf(spotted, flown) === 1 ? 'point' : 'points'}</span><span>{seen === CREATURES.length ? `All ${seen} spotted!` : `${seen} of ${CREATURES.length} spotted`}</span></p>
+        <p role="status" className="flex items-baseline justify-between gap-3 font-sign text-xl font-bold"><span className="text-3xl">{pointsOf(spotted, flown)} {pointsOf(spotted, flown) === 1 ? 'point' : 'points'}{timesOf(spotted) > 1 && <span className="ml-2 rounded-lg bg-warn px-2 text-xl text-on-warn">×2</span>}</span><span>{seen === CREATURES.length ? `All ${seen} spotted!` : `${seen} of ${CREATURES.length} spotted`}</span></p>
         <div className="mt-1.5 flex gap-0.5" aria-hidden>{CREATURES.map((c, i) => <span key={c.id} className={`h-2.5 grow rounded-full ${i < seen ? 'bg-[#1f9d57]' : 'bg-line'}`} />)}</div>
       </div>
-      <button className="btn w-full" onClick={() => document.getElementById('dragonflies')!.scrollIntoView()}>{flown ? `Count dragonflies (${flown} so far)` : 'Seen a dragonfly? Count it'}</button>
+      <div className="grid grid-cols-2 gap-2">
+        <button className="btn px-2" onClick={() => document.getElementById('dragonflies')!.scrollIntoView()}>Dragonflies{flown > 0 && ` (${flown})`}</button>
+        <button className="btn px-2" onClick={() => document.getElementById('firefly')!.scrollIntoView()}>{timesOf(spotted) > 1 ? 'Firefly found' : 'Firefly bonus'}</button>
+      </div>
       <div role="group" aria-label="What colour was it?" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
         {COLOURS.map(([id, label, paint]) => (
           <button key={id} aria-pressed={colour === id} onClick={() => setColour(colour === id ? null : id)} className={`flex min-h-12 items-center gap-2.5 rounded-lg px-3 text-left font-semibold leading-tight ${colour === id ? 'bg-ink text-bg' : 'bg-panel'}`}>
@@ -222,6 +252,7 @@ export function Walk({ spotted, onChange, dragonflies, onCount, crew }: { spotte
           </li>
         ))}
       </ul>
+      <Firefly seen={spotted.includes(FIREFLY)} onSpot={() => onChange(toggleSpotted(spotted, FIREFLY))} />
       <Dragonflies counts={dragonflies} onCount={onCount} />
       <section className="space-y-3">
         <h2 className="text-2xl">Badges</h2>

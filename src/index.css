@@ -64,3 +64,6 @@
 .pop { animation: pop 0.35s ease-out; }
 @keyframes pop { from { transform: scale(0.6); } 70% { transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
+.blink { animation: blink 3.5s ease-in-out infinite; }
+@keyframes blink { 0%, 60%, 100% { opacity: .12; } 25%, 35% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .blink { animation: none; } }

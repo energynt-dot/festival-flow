@@ -182,7 +182,10 @@ export const rarity = ({ records }: Creature) =>
   records >= 300 ? { label: 'Often seen near here', points: 10 } : records >= 100 ? { label: 'Sometimes seen near here', points: 20 } : { label: 'Rarely seen near here', points: 50 };
 
 const found = (spotted: string[]) => CREATURES.filter((c) => spotted.includes(c.id));
-export const pointsOf = (spotted: string[], dragonflies = 0) => found(spotted).reduce((sum, c) => sum + rarity(c).points, dragonflies);
+/** Ticked off with the creatures but not one of them: seeing a firefly doubles the whole score, once. */
+export const FIREFLY = 'firefly';
+export const timesOf = (spotted: string[]) => (spotted.includes(FIREFLY) ? 2 : 1);
+export const pointsOf = (spotted: string[], dragonflies = 0) => found(spotted).reduce((sum, c) => sum + rarity(c).points, dragonflies) * timesOf(spotted);
 
 export const BADGES: { id: string; icon: string; name: string; how: string; won: (found: Creature[]) => boolean }[] = [
   { id: 'first', icon: '👀', name: 'Sharp Eyes', how: 'Spot your first creature', won: (f) => f.length > 0 },
