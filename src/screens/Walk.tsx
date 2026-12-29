@@ -75,7 +75,7 @@ function Card({ c, spotted, onSpot }: { c: Creature; spotted: string[]; onSpot: 
               <figcaption className="mt-1 font-semibold">{c.second.shows}</figcaption>
             </figure>
           )}
-          <p className="text-[14px] text-soft">Photo: <Credit p={c.photo} />{c.second && <>. Second photo: <Credit p={c.second} /></>}. Cropped.</p>
+          <p className="text-[14px] text-soft">Photo: <Credit p={c.photo} />{c.second && <>. Second photo: <Credit p={c.second} /></>}. Cropped to fit{c.id === 'eggfly' && ', and the male’s turned'}.</p>
         </div>
       </div>
       <div className="border-t border-line p-3">
@@ -198,7 +198,7 @@ export function Walk({ spotted, onChange, dragonflies, onCount, crew }: { spotte
       </div>
       <div>
         <p role="status" className="flex items-baseline justify-between gap-3 font-sign text-xl font-bold"><span className="text-3xl">{pointsOf(spotted, flown)} {pointsOf(spotted, flown) === 1 ? 'point' : 'points'}</span><span>{seen === CREATURES.length ? `All ${seen} spotted!` : `${seen} of ${CREATURES.length} spotted`}</span></p>
-        <div className="mt-1.5 flex gap-1" aria-hidden>{CREATURES.map((c, i) => <span key={c.id} className={`h-2.5 grow rounded-full ${i < seen ? 'bg-[#1f9d57]' : 'bg-line'}`} />)}</div>
+        <div className="mt-1.5 flex gap-0.5" aria-hidden>{CREATURES.map((c, i) => <span key={c.id} className={`h-2.5 grow rounded-full ${i < seen ? 'bg-[#1f9d57]' : 'bg-line'}`} />)}</div>
       </div>
       <button className="btn w-full" onClick={() => document.getElementById('dragonflies')!.scrollIntoView()}>{flown ? `Count dragonflies (${flown} so far)` : 'Seen a dragonfly? Count it'}</button>
       <div role="group" aria-label="What colour was it?" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">

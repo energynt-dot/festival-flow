@@ -35,6 +35,11 @@ describe('the game', () => {
     expect(badgesOf(all)).toHaveLength(BADGES.length);
     expect(badgesOf(['crow']).map((b) => b.id)).toEqual(['first']);
   });
+  it('keeps every find and badge from when there were 13 creatures', () => {
+    const first = ['tiger', 'birdwing', 'joseph', 'slug', 'chequered', 'fuscous', 'yellow', 'cornelian', 'moonbeam', 'crow', 'orchard', 'jewel', 'cruria'];
+    expect(tally([player('ana', first)])).toMatchObject({ points: 320, count: 13 });
+    expect(badgesOf(first).map((b) => b.id)).toEqual(['first', 'rainbow', 'moths', 'twins', 'rare', 'all']);
+  });
   it('adds a crew up, counting each creature once, and leaves out whoever hasn’t found it', () => {
     const t = tally([player('ana', ['crow']), player('bo', ['crow', 'fuscous']), player('cy', [])]);
     expect(t.scores.map((p) => p.id)).toEqual(['bo', 'ana']);
@@ -66,6 +71,8 @@ describe('finds in live updates', () => {
   it('arrive, including when the last one is taken back', () => {
     expect(read(['crow', 'slug'])).toEqual(['crow', 'slug']);
     expect(read([])).toEqual([]);
+    const all = CREATURES.map((c) => c.id);
+    expect(read(all)).toEqual(all);
     expect(read()).toBeUndefined();
     expect(read(['crow'], 12)).toEqual([['crow'], 12]);
     expect(read([], 0)).toEqual([[], undefined]);
