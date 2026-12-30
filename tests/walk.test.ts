@@ -39,6 +39,9 @@ describe('the game', () => {
     const first = ['tiger', 'birdwing', 'joseph', 'slug', 'chequered', 'fuscous', 'yellow', 'cornelian', 'moonbeam', 'crow', 'orchard', 'jewel', 'cruria'];
     expect(tally([player('ana', first)])).toMatchObject({ points: 320, count: 13 });
     expect(badgesOf(first).map((b) => b.id)).toEqual(['first', 'rainbow', 'moths', 'twins', 'rare', 'all']);
+    const second = all.filter((id) => !['ochre', 'beetle'].includes(id));
+    expect(second).toHaveLength(27);
+    expect(badgesOf(second)).toHaveLength(BADGES.length);
   });
   it('adds a crew up, counting each creature once, and leaves out whoever hasn’t found it', () => {
     const t = tally([player('ana', ['crow']), player('bo', ['crow', 'fuscous']), player('cy', [])]);

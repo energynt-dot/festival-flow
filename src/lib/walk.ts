@@ -18,7 +18,7 @@ export interface Creature {
   size?: string;
   look: string;
   fact: string;
-  /** Sightings people have reported to GBIF within 50 km of the festival, all years. Looked up 27 and 29 December 2026. */
+  /** Sightings people have reported to GBIF within 50 km of the festival, all years. Looked up 27 to 30 December 2026. */
   records: number;
   /** December and January bring at least one and a half times its usual month's sightings in the same records. */
   inSeason?: boolean;
@@ -137,6 +137,17 @@ export const CREATURES: Creature[] = [
     fact: 'When its caterpillar rests, it holds its head up and looks like a twig.',
     plant: 'Climbing Senna',
     photo: { file: 'migrant', by: 'Natasha Taylor', id: 119945275, licence: 'CC BY' } },
+  { id: 'ochre', records: 301, name: 'Splendid Ochre', latin: 'Trapezites symmomus', what: 'butterfly', colours: ['red', 'yellow'], cm: 5,
+    look: 'Orange-brown and furry, with silvery spots underneath. Yellow patches on top.',
+    fact: 'It zooms along close to the ground. By day its caterpillar hides in a shelter made of leaves.',
+    plant: 'Matrushes',
+    photo: { file: 'ochre', by: 'Ian Rainbow', id: 607012338, licence: 'CC BY', shows: 'Wings closed' },
+    second: { file: 'ochre-open', by: 'Philwarb', id: 607412232, licence: 'CC BY', shows: 'Wings open' } },
+  { id: 'beetle', records: 18, name: 'Two-tailed Leaf Beetle', latin: 'Aproida balyi', what: 'bug', colours: ['green'], cm: 0.8, size: 'About 8 mm long',
+    look: 'Tiny, slim and bright green with dark edges, and two sharp points at the back.',
+    fact: 'Look closely at its feelers: they’re dark with white tips.',
+    plant: 'Wombat Berry Vine',
+    photo: { file: 'beetle', by: 'Scott W. Gavins', id: 589581619, licence: 'CC BY' } },
 
   { id: 'swordtail', records: 51, inSeason: true, name: 'Four-bar Swordtail', latin: 'Protographium leosthenes', what: 'butterfly', colours: ['dark'], cm: 5, on: 'Pale Triangle sign',
     look: 'Black and white stripes, and two very long tails.',
@@ -193,9 +204,9 @@ export const BADGES: { id: string; icon: string; name: string; how: string; won:
   { id: 'moths', icon: '🕵️', name: 'Moth Detective', how: 'Spot both moths that look like butterflies', won: (f) => f.filter((c) => c.what === 'moth').length === 2 },
   { id: 'twins', icon: '👯', name: 'Tail Teller', how: 'Spot the Fuscous and the Orchard Swallowtail', won: (f) => ['fuscous', 'orchard'].every((id) => f.some((c) => c.id === id)) },
   { id: 'rare', icon: '💎', name: 'Rare Find', how: 'Spot something worth 50 points', won: (f) => f.some((c) => rarity(c).points === 50) },
-  // The first version had 13 creatures. Whoever won this by finding them all keeps it.
+  // These were for finding every creature when there were 13, then 27. Whoever won one keeps it as the list grows.
   { id: 'all', icon: '👑', name: 'Walk Champion', how: 'Spot any 13', won: (f) => f.length >= 13 },
-  { id: 'legend', icon: '🏆', name: 'Walk Legend', how: `Spot all ${CREATURES.length}`, won: (f) => f.length === CREATURES.length },
+  { id: 'legend', icon: '🏆', name: 'Walk Legend', how: 'Spot any 27', won: (f) => f.length >= 27 },
 ];
 export const badgesOf = (spotted: string[]) => BADGES.filter((b) => b.won(found(spotted)));
 
