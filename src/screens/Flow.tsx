@@ -4,6 +4,7 @@ import { type Marker, MapView, type Trace } from '../components/MapView';
 import { Icon } from '../components/icons';
 import { DayTabs, Dot } from '../components/ui';
 import { myCamp } from '../lib/camps';
+import { CLOSED, GUEST } from '../lib/closed';
 import { whereAt } from '../lib/clash';
 import { type Fix, pollGps } from '../lib/gps';
 import { routeLine } from '../lib/graph';
@@ -12,7 +13,8 @@ import { MIN, clock, dayStart, festivalDay, isDark } from '../lib/time';
 import { onDay, saveSettings, useApp } from '../state';
 
 export function Flow({ onWalk }: { onWalk: () => void }) {
-  const { data, plans, me, day, venues, pins, now, say, settings } = useApp();
+  const { data, plans, me, lobby, day, venues, pins, now, say, settings } = useApp();
+  const guest = lobby.id === GUEST;
   const camp = useMemo(() => myCamp(settings, pins, data), [settings, pins, data]);
   const [who, setWho] = useState<string>(me.id);
   const [playing, setPlaying] = useState(false);
@@ -69,7 +71,7 @@ export function Flow({ onWalk }: { onWalk: () => void }) {
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <section className="space-y-3">
-        <DayTabs />
+        {!guest && <><DayTabs />
         <div role="group" aria-label="Whose day" className="scroller -mx-4 flex gap-1.5 px-4">
           {plans.map(({ member: m }) => (
             <button key={m.id} aria-pressed={who === m.id} onClick={() => setWho(m.id)} className={`flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 font-semibold ${who === m.id ? 'bg-ink text-bg' : 'bg-panel'}`}>
@@ -77,13 +79,13 @@ export function Flow({ onWalk }: { onWalk: () => void }) {
             </button>
           ))}
           {plans.length > 1 && <button aria-pressed={who === 'all'} onClick={() => setWho('all')} className={`min-h-11 shrink-0 rounded-lg px-4 font-semibold ${who === 'all' ? 'bg-ink text-bg' : 'bg-panel'}`}>Everyone</button>}
-        </div>
+        </div></>}
         <MapView
           data={data} dark={isDark(t)} camping={settings.camping ?? false} camp={camp} onCamping={(camping) => saveSettings({ camping })} traces={traces} stops={stops} pins={pins} onWalk={onWalk} me={data.surveyed ? fix?.at : null}
           people={places.flatMap(({ r, w }) => (w.at ? [{ key: r.member.id, at: w.at, colour: r.member.colour, label: face(r.member.name) }] : []))}
           className="-mx-4 h-[clamp(20rem,calc(100dvh-24.5rem),34rem)] lg:mx-0 lg:h-[calc(100dvh-20rem)] lg:min-h-96 lg:rounded-2xl"
         />
-        <div className="flex items-center gap-3">
+        {!guest && <><div className="flex items-center gap-3">
           <button className="btn btn-main size-12 shrink-0 p-0" disabled={!all.length} aria-label={playing ? 'Pause' : 'Play the day'}
             onClick={() => { if (!playing && t >= to) setPicked(from); setPlaying(!playing); }}><Icon name={playing ? 'pause' : 'play'} /></button>
           <input type="range" className="h-11 min-w-0 grow accent-brand" aria-label="Time of day" aria-valuetext={clock(t)} min={from} max={to} step={MIN} value={t} onChange={(e) => (setPlaying(false), setPicked(+e.target.value))} />
@@ -94,19 +96,19 @@ export function Flow({ onWalk }: { onWalk: () => void }) {
             <li key={r.member.id}><b>{splitName(r.member.name).name}</b> {w.state === 'walking' ? 'walking to' : w.state === 'waiting' ? 'free, next at' : 'at'} {venues.get(w.stop.venueId)!.name}{w.state === 'waiting' && `, ${clock(w.stop.start)}`}</li>
           ))}
         </ul>
-        <p className="text-soft">These are plans, not live locations. {data.edges.some((e) => e.stepFree === false) && 'Dotted paths have steps. '}A broken trace is a walk that won’t fit.</p>
-        <button className="btn w-full" aria-pressed={gps} onClick={() => setGps(!gps)}><Icon name="me" />{gps ? 'Stop using my location' : 'Show me on the map'}</button>
+        <p className="text-soft">These are plans, not live locations. {data.edges.some((e) => e.stepFree === false) && 'Dotted paths have steps. '}A broken trace is a walk that won’t fit.</p></>}
+        {!CLOSED && <button className="btn w-full" aria-pressed={gps} onClick={() => setGps(!gps)}><Icon name="me" />{gps ? 'Stop using my location' : 'Show me on the map'}</button>}
         {gps && <p role="status">{!fix ? 'Getting a location…' : data.surveyed ? `Accurate to about ${Math.round(fix.accuracyM)} m, updated ${clock(fix.time)}. Checks once a minute.`
           : `Your phone has a location, accurate to about ${Math.round(fix.accuracyM)} m. This map is drawn from the printed one and isn’t matched to GPS yet, so your dot is hidden rather than shown in the wrong place.`}</p>}
       </section>
-      <aside className="space-y-3">
+      {!guest && <aside className="space-y-3">
         {one ? (
           <>
             <h2 className="text-2xl">{one.member.id === me.id ? 'Your day' : `${splitName(one.member.name).name}’s day`}</h2>
             {one.stops.length ? <DayPlan stops={one.stops} legs={one.legs} colour={one.member.colour} /> : <p className="text-soft">No picks for this day yet, so there is nothing to trace.</p>}
           </>
         ) : <p className="text-soft">Choose one person to see their numbered stops.</p>}
-      </aside>
+      </aside>}
     </div>
   );
 }

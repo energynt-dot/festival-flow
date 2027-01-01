@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { db } from '../db';
 import { BOOKING_DAYS, asPick, bookingTime, calendarFile, dayUnchecked, dueSoon, googleCalendarLink, hasTickets, isEmail, past, placeFor, sessionFor, ticketLink, toShare, upcoming } from '../lib/bookings';
 import { CHECK_INS_END } from '../lib/checkins';
+import { CLOSED } from '../lib/closed';
 import { pickKey } from '../lib/clash';
 import { face, splitName } from '../lib/profile';
 import { encodeBookings, fitsLive, newId } from '../lib/share';
@@ -341,6 +342,7 @@ export function Bookings({ onPaste }: { onPaste: () => void }) {
   const list = upcoming(bookings, now);
   const mine = list.filter((b) => !b.by);
   const over = past(bookings, now);
+  if (CLOSED && !bookings.length) return null;
   return (
     <section id="bookings" className="scroll-mt-4 space-y-3">
       <h2 className="text-2xl">Your bookings</h2>
@@ -360,7 +362,7 @@ export function Bookings({ onPaste }: { onPaste: () => void }) {
                   <details>
                     <summary className="min-h-11 cursor-pointer py-2 font-semibold">More</summary>
                     <div className="space-y-2">
-                      <PickButton b={b} onAsk={() => setAsking(b)} />
+                      {!CLOSED && <PickButton b={b} onAsk={() => setAsking(b)} />}
                       <button className="btn w-full" onClick={() => addToCalendar(b, placeFor(b, events, venues))}>Remind me in my calendar</button>
                       {!b.by && !wantsCode(b) && <AddCodes b={b} />}
                       {!b.by && <button className="btn w-full" onClick={() => setOpen(b)}>Change or delete</button>}
@@ -372,11 +374,11 @@ export function Bookings({ onPaste }: { onPaste: () => void }) {
           </ul>
           {mine.length > 0 && <button className="btn w-full" onClick={() => setSharing(true)}>Share tickets with someone</button>}
         </>
-      ) : <p className="text-soft">Swims and workshops you’ve booked. They stay on this phone, and nobody sees them unless you share them.</p>}
-      <div className="flex gap-2">
+      ) : !CLOSED && <p className="text-soft">Swims and workshops you’ve booked. They stay on this phone, and nobody sees them unless you share them.</p>}
+      {!CLOSED && <div className="flex gap-2">
         <button className="btn grow" onClick={() => setOpen({ id: newId(), title: 'Swim at Lake Gkula', tickets: '', day: null, start: '', end: '' })}>Add a swim</button>
         <button className="btn grow" onClick={onPaste}>Paste bookings</button>
-      </div>
+      </div>}
       {over.length > 0 && (
         <details>
           <summary className="min-h-11 cursor-pointer py-2 font-semibold text-soft">Past ({over.length})</summary>

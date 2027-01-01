@@ -2,6 +2,7 @@ import { Choice, Sheet } from '../components/ui';
 import { db } from '../db';
 import { LIVE_URL, SAMPLE, leaveLobby, saveSettings, sendGoodbyes, useApp } from '../state';
 import { CHECK_INS_END } from '../lib/checkins';
+import { CLOSED, GUEST } from '../lib/closed';
 import { stepsAreMapped } from '../lib/graph';
 import { Version } from '../components/Version';
 import { useState } from 'react';
@@ -15,8 +16,10 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const leave = async () => (onClose(), await leaveLobby(app));
   if (leaving) return (
     <Sheet title={`Leave ${app.lobby.name}?`} onClose={() => setLeaving(false)}>
-      <p>Your picks and your own bookings stay on this phone, and come with you to your next crew.</p>
-      <p>Pins and bookings your crew sent you are removed. To come back, you’ll need their code.</p>
+      {CLOSED ? <p>The app has closed, so you can’t come back or join another crew. You won’t be able to look back at your picks or pins.</p> : <>
+        <p>Your picks and your own bookings stay on this phone, and come with you to your next crew.</p>
+        <p>Pins and bookings your crew sent you are removed. To come back, you’ll need their code.</p>
+      </>}
       <button className="btn btn-main w-full" onClick={() => setLeaving(false)}>Stay</button>
       <button className="btn w-full" onClick={leave}>Leave crew</button>
     </Sheet>
@@ -40,10 +43,10 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
       <p className="text-soft">Walks follow the lanes on the printed festival map. It doesn’t show hills, lights or steps, so {steps ? 'some paths are unchecked' : 'step-free routes are off until someone checks the paths'}. After dark, times allow for unlit paths. Accessible shuttles and buggies: ask at INFOlogy.</p>
       <div className="border-t border-line pt-4"><Version /></div>
       <div className="flex gap-2 border-t border-line pt-4">
-        <button className="btn grow" onClick={() => (app.lobby.id === SAMPLE ? leave() : setLeaving(true))}>Leave crew</button>
+        {app.lobby.id !== GUEST && <button className="btn grow" onClick={() => (app.lobby.id === SAMPLE ? leave() : setLeaving(true))}>Leave crew</button>}
         <button className={`btn grow ${sure ? 'btn-main' : ''}`} onClick={async () => {
           if (!sure) return setSure(true);
-          await leaveLobby(app);
+          if (app.lobby.id !== GUEST) await leaveLobby(app);
           await Promise.race([sendGoodbyes().catch(() => undefined), new Promise((done) => setTimeout(done, 3000))]);
           await db.delete();
           location.reload();

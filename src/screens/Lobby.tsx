@@ -7,6 +7,7 @@ import { ProfileFields } from '../components/ProfileFields';
 import { ShareCode } from '../components/ShareCode';
 import { Choice, DayTabs, Dot, Sheet, VenueSelect } from '../components/ui';
 import { CHECK_INS_END } from '../lib/checkins';
+import { CLOSED } from '../lib/closed';
 import { type Profile, face, joinName, randomAvatar, splitName } from '../lib/profile';
 import { encodeCrew } from '../lib/share';
 import { clock, dayStart, festivalDay } from '../lib/time';
@@ -176,7 +177,7 @@ export function Lobby({ onScan, onPaste, onPick }: { onScan: () => void; onPaste
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <section className="space-y-4">
         <Me />
-        <Invites />
+        {!CLOSED && <Invites />}
         <NextBooking />
         <DayTabs />
         {clashes.length > 0 && (
@@ -188,24 +189,24 @@ export function Lobby({ onScan, onPaste, onPick }: { onScan: () => void; onPaste
           </div>
         )}
         <Board onOpen={setOpenId} />
-        <button className="btn btn-main w-full" onClick={onPick}>Pick where you’ll be</button>
+        {!CLOSED && <button className="btn btn-main w-full" onClick={onPick}>Pick where you’ll be</button>}
       </section>
       <div className="space-y-8">
         <Bookings onPaste={onPaste} />
         <LiveUpdates onShare={() => setSharing(true)} />
         <section className="space-y-3">
-          <h2 className="text-2xl">{live ? 'Add people, or swap with no internet' : 'Swap plans'}</h2>
-          <p className="text-soft">Show your code, then scan theirs. It needs no internet, and carries everyone’s latest picks that your phone knows.</p>
+          <h2 className="text-2xl">{live && !CLOSED ? 'Add people, or swap with no internet' : 'Swap plans'}</h2>
+          <p className="text-soft">{CLOSED && 'For people already in your crew. '}Show your code, then scan theirs. It needs no internet, and carries everyone’s latest picks that your phone knows.</p>
           <div className="flex gap-2">
             <button className="btn grow" onClick={() => setSharing(true)}>Show my code</button>
             <button className="btn grow" onClick={onScan}>Scan a code</button>
           </div>
         </section>
-        <CheckIns />
+        {!CLOSED && <CheckIns />}
         <Version />
       </div>
       {sharing && (
-        <Sheet title={`Join ${lobby.name}`} onClose={() => setSharing(false)}>
+        <Sheet title={CLOSED ? `${lobby.name}’s plans` : `Join ${lobby.name}`} onClose={() => setSharing(false)}>
           <ShareCode code={encodeCrew(lobby, checkIns, now)} />
           <p className="text-soft">Anyone with this code can see the crew’s names, picks and current check-ins{live ? ', now and as they change. Only send it to your crew. Anyone who joined before live updates were on needs to open it once' : ''}.</p>
         </Sheet>

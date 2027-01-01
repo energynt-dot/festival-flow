@@ -3,6 +3,7 @@ import { DayPlan, legText } from '../components/DayPlan';
 import { KIND_NAME, KindIcon } from '../components/icons';
 import { ActSheet, BookLink, SessionSheet } from '../components/SessionSheet';
 import { DayTabs, Dot, Sheet, VenueSelect } from '../components/ui';
+import { CLOSED, GUEST } from '../lib/closed';
 import { type Stop, fitCandidate } from '../lib/clash';
 import { BOOKING, costText, eventTags, matches, respell } from '../lib/programme';
 import { face, splitName } from '../lib/profile';
@@ -62,7 +63,7 @@ const Row = memo(function Row({ e, venue, time, picked, going, note, level, onTo
         {note && <p className={`mt-1 text-[15px] ${level === 'bad' ? 'inline-block rounded bg-warn px-1.5 py-0.5 font-medium text-on-warn' : level === 'tight' ? 'font-semibold' : 'text-soft'}`}>{note}</p>}
         {going.length > 0 && <p className="mt-1.5 flex gap-1" aria-label={`Going: ${going.map((m) => splitName(m.name).name).join(', ')}`}>{going.map((m) => <Dot key={m.id} colour={m.colour}>{face(m.name)}</Dot>)}</p>}
       </div>
-      <button aria-pressed={picked} aria-label={`${picked ? 'Picked' : 'Pick'} ${e.title}`} onClick={() => onToggle(e.id)} className={`btn min-w-20 shrink-0 px-3 ${picked ? 'btn-main' : ''}`}>{picked ? 'Picked' : 'Pick'}</button>
+      {CLOSED ? picked && <span className="shrink-0 font-bold text-brand">Picked</span> : <button aria-pressed={picked} aria-label={`${picked ? 'Picked' : 'Pick'} ${e.title}`} onClick={() => onToggle(e.id)} className={`btn min-w-20 shrink-0 px-3 ${picked ? 'btn-main' : ''}`}>{picked ? 'Picked' : 'Pick'}</button>}
     </li>
   );
 }, (a, b) => a.e === b.e && a.picked === b.picked && a.note === b.note && a.level === b.level && a.onToggle === b.onToggle && a.onOpen === b.onOpen && a.going.map((m) => m.id + m.name).join() === b.going.map((m) => m.id + m.name).join());
@@ -74,7 +75,7 @@ export function PickVenues() {
   const [cost, setCost] = useState<CostFilter>('any');
   const [venueId, setVenueId] = useState('');
   const [typed, setTyped] = useState('');
-  const [earlier, setEarlier] = useState(false);
+  const [earlier, setEarlier] = useState(CLOSED);
   const [adding, setAdding] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [act, setAct] = useState<string | null>(null);
@@ -153,15 +154,17 @@ export function PickVenues() {
                 <p className="mt-1 text-[15px] text-soft">{note.source}</p>
               </div>
             )}
-            <p>You can still plan it: add a venue and a time, and your crew will see it.</p>
-            <button className="btn btn-main w-full" onClick={() => setAdding(true)}>Add your own venue and time</button>
+            {!CLOSED && <>
+              <p>You can still plan it: add a venue and a time, and your crew will see it.</p>
+              <button className="btn btn-main w-full" onClick={() => setAdding(true)}>Add your own venue and time</button>
+            </>}
           </div>
         ) : <p role="status" className="text-soft">{all.length} {all.length === 1 ? 'session' : 'sessions'} on {dayLabel(day).week} {dayLabel(day).date}. “Included” means no price is printed. Tap a title to read about it.</p>}
         {guess && <p role="status" className="font-semibold">Nothing is spelt “{asked.trim()}”. Showing “{guess}”.</p>}
         {elsewhere.length > 0 && (
           <p className="flex flex-wrap items-center gap-1.5">Also on{elsewhere.map((d) => <button key={d} className="min-h-11 rounded-lg bg-panel px-3 font-semibold" onClick={() => setDay(d)}>{dayLabel(d).week} ({found.get(d)!.length})</button>)}</p>
         )}
-        {list === shown && past.length > 0 && <button className="btn w-full" onClick={() => setEarlier(!earlier)}>{earlier ? 'Hide finished sessions' : `Show ${past.length} finished sessions`}</button>}
+        {!CLOSED && list === shown && past.length > 0 && <button className="btn w-full" onClick={() => setEarlier(!earlier)}>{earlier ? 'Hide finished sessions' : `Show ${past.length} finished sessions`}</button>}
         {(cost === 'paid' || cost === 'paid-workshops') && (
           <div className="rounded-lg bg-panel p-3">
             <p>Paid workshops can sell out, and this app can’t tell. Check before you count on one.</p>
@@ -184,7 +187,7 @@ export function PickVenues() {
                 const stop: Stop = { key: e.id, eventId: e.id, venueId: e.venueId, title: e.title, start, end, dropIn: e.dropIn };
                 const check = fitCandidate(stop, today.stops, settings.bufferMin, routeAt);
                 const leg = check.leg;
-                const note = check.clashWith ? `Overlaps ${check.clashWith.title}.`
+                const note = CLOSED ? '' : check.clashWith ? `Overlaps ${check.clashWith.title}.`
                   : leg ? `${leg.to.key === e.id ? `From ${leg.from.title}: ` : `Then ${leg.to.title}: `}${legText(leg, settings.stepFreeOnly)}` : '';
                 return (
                   <Row key={e.id} e={e} venue={venues.get(e.venueId)!.name} time={`${clock(start)} to ${clock(end)}`} picked={mine.stops.some((s) => s.key === e.id)}
@@ -210,15 +213,15 @@ export function PickVenues() {
           </div>
         )}
       </section>
-      <aside className="space-y-3 max-lg:order-first lg:sticky lg:top-6 lg:self-start">
+      {lobby.id !== GUEST && <aside className="space-y-3 max-lg:order-first lg:sticky lg:top-6 lg:self-start">
         <details open={today.stops.length > 0 && matchMedia('(min-width: 1024px)').matches} className="space-y-3">
           <summary className="cursor-pointer py-1 text-xl font-bold">Your day: {today.stops.length} {today.stops.length === 1 ? 'pick' : 'picks'}</summary>
           {today.stops.length ? (
-            <DayPlan {...today} colour={me.colour} onRemove={(s) => togglePick(app, s.eventId ? { eventId: s.eventId } : s)} />
+            <DayPlan {...today} colour={me.colour} onRemove={CLOSED ? undefined : (s) => togglePick(app, s.eventId ? { eventId: s.eventId } : s)} />
           ) : <p className="text-soft">Nothing picked for this day yet.</p>}
-          <button className="btn w-full" onClick={() => setAdding(true)}>Add your own venue and time</button>
+          {!CLOSED && <button className="btn w-full" onClick={() => setAdding(true)}>Add your own venue and time</button>}
         </details>
-      </aside>
+      </aside>}
       {openId && <SessionSheet id={openId} onClose={() => setOpenId(null)} />}
       {act && <ActSheet name={act} onClose={() => setAct(null)} />}
       {adding && <OwnPlan onClose={() => setAdding(false)} />}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CLOSED } from '../lib/closed';
 import { type Stop, pickKey, resolvePicks } from '../lib/clash';
 import { alsoGoing, stopPick, waitingInvites } from '../lib/invites';
 import { BOOKING } from '../lib/programme';
@@ -26,7 +27,7 @@ export function InviteButton({ pick, check, small }: { pick: Pick; /** Shown fir
   const [open, setOpen] = useState<'check' | 'sent' | null>(null);
   const key = pickKey(pick);
   const stop = resolvePicks([pick], events, venues).stops[0];
-  if (!stop || stop.end <= now) return null;
+  if (CLOSED || !stop || stop.end <= now) return null;
   const invited = Boolean(me.invites?.includes(key));
   const going = alsoGoing(plans, me.id, key);
   const alone = lobby.members.length < 2 || lobby.id === SAMPLE;

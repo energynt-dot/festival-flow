@@ -1,4 +1,5 @@
 import { BOOKING, aboutAct, aboutEvent, costText, eventTags, programmePage } from '../lib/programme';
+import { CLOSED } from '../lib/closed';
 import { clock, dayLabel, festivalDay } from '../lib/time';
 import { togglePick, useApp } from '../state';
 import type { About } from '../types';
@@ -48,7 +49,7 @@ export function SessionSheet({ id, onClose }: { id: string; onClose: () => void 
       <Descriptions list={aboutEvent(app.data, id)} title={e.title} />
       {e.note && <p className="text-soft">{e.note}</p>}
       {e.bookOnline && <BookLink to={BOOKING.workshops}>Check places and book</BookLink>}
-      <button aria-pressed={picked} className={`btn w-full ${picked ? '' : 'btn-main'}`} onClick={() => togglePick(app, { eventId: id })}>{picked ? 'Remove from my day' : 'Add to my day'}</button>
+      {CLOSED ? picked && <p className="font-semibold">This was in your picks.</p> : <button aria-pressed={picked} className={`btn w-full ${picked ? '' : 'btn-main'}`} onClick={() => togglePick(app, { eventId: id })}>{picked ? 'Remove from my day' : 'Add to my day'}</button>}
       <InviteButton pick={{ eventId: id }} />
     </Sheet>
   );

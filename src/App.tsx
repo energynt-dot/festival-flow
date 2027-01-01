@@ -9,11 +9,13 @@ import { Sheet } from './components/ui';
 import { db, notSaved } from './db';
 import { useBack } from './lib/back';
 import { CHECK_INS_END } from './lib/checkins';
+import { CLOSED, GUEST } from './lib/closed';
+import { demoCrew } from './lib/demo';
 import { waitingInvites } from './lib/invites';
 import { type Profile, freshProfile, joinName, randomAvatar, splitName } from './lib/profile';
 import { type Shared, decodeShared, encodeBookings } from './lib/share';
 import { festivalDay, isDark } from './lib/time';
-import { Closing, FESTIVAL } from './screens/Closing';
+import { Closing } from './screens/Closing';
 import { Flow } from './screens/Flow';
 import { Food } from './screens/Food';
 import { Lobby } from './screens/Lobby';
@@ -52,8 +54,7 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
   const [offered, setOffered] = useState<Pin | null>(null);
   const [booked, setBooked] = useState<Booking[] | null>(null);
   const [profile, setProfile] = useState<Profile>({ name: '', avatar: null });
-  // Null until you open or close the message here, so it closes even on a phone that won't save that you read it.
-  const [farewell, setFarewell] = useState<boolean | null>(null);
+  const [closing, setClosing] = useState(CLOSED);
   const [message, setMessage] = useState('');
   const say = useCallback((m: string) => setMessage(m), []);
 
@@ -81,6 +82,8 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
 
   const settings = app?.settings;
   const lobby = app?.lobby ?? null;
+  // From the history, Back leads to the closing page. A page that shows a preview moves through history by itself.
+  useBack(CLOSED && !closing && !__PREVIEW__, () => (setClosing(true), scrollTo(0, 0)));
   useBack(tab !== 'lobby' && Boolean(lobby), () => (setTab('lobby'), scrollTo(0, 0)));
   useBack(tab === 'walk', () => (setTab('map'), scrollTo(0, 0)));
   // Asks the phone not to clear what is saved here when it runs low on space. It may say no.
@@ -90,6 +93,9 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
   }, [keep]);
   const receive = useCallback(async (s: Shared) => {
     setOpen(null);
+    if (CLOSED && !lobby) return;
+    if (CLOSED && s.type === 'crew' && s.lobby.id !== lobby?.id) return say('The festival has finished, so nobody can join a crew now.');
+    setClosing(false);
     if (s.type === 'pin') return setOffered(s.pin);
     if (s.type === 'bookings') return setBooked(s.bookings);
     if (lobby && settings && s.lobby.id === lobby.id) {
@@ -112,6 +118,14 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
     }
   };
 
+  // The preview has no crew of its own, so it borrows the sample one. Leaving that shows what someone new sees.
+  const lent = useRef(false);
+  useEffect(() => {
+    if (!__PREVIEW__ || !app || lent.current) return;
+    lent.current = true;
+    if (!lobby) void db.lobbies.put(demoCrew(data, app.settings.memberId, Date.now())).then(() => saveSettings({ lobbyId: SAMPLE }));
+  }, [app, lobby, data]);
+
   // Opening a shared link lands here. The code is then removed from the address bar.
   const ready = Boolean(app);
   useEffect(() => {
@@ -132,17 +146,10 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
   }, [ready, receive, say]);
 
   if (!app) return null;
-  const me = lobby?.members.find((m) => m.id === app.settings.memberId);
+  const mine = lobby?.members.find((m) => m.id === app.settings.memberId);
 
   const sheets = (
     <>
-      {/* A link someone just opened comes first. The message waits until they are done with it. */}
-      {(farewell ?? app.settings.closed !== FESTIVAL) && !joining && !offered && !booked && (
-        <Closing now={app.now} hasCrew={Boolean(me)} onClose={() => {
-          setFarewell(false);
-          void saveSettings({ closed: FESTIVAL });
-        }} />
-      )}
       {open === 'scan' && <ReadCode onRead={receive} onClose={() => setOpen(null)} />}
       {joining && (
         <Sheet title={`Join ${joining.lobby.name}?`} onClose={() => setJoining(null)}>
@@ -202,40 +209,48 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
     </>
   );
 
-  if (!lobby || !me) return <><UpdateBar /><Welcome data={data} settings={app.settings} bookings={app.bookings} events={app.events} venues={app.venues} now={app.now} onScan={() => setOpen('scan')} />{sheets}</>;
+  if (closing) return <><UpdateBar /><Closing now={app.now} hasCrew={Boolean(mine)} onEnter={() => (setClosing(false), scrollTo(0, 0))} />{sheets}</>;
+  if (!CLOSED && (!lobby || !mine)) return <><UpdateBar /><Welcome data={data} settings={app.settings} bookings={app.bookings} events={app.events} venues={app.venues} now={app.now} onScan={() => setOpen('scan')} />{sheets}</>;
 
-  const invites = waitingInvites(app.plans, me.id, app.settings.answered ?? [], app.now).length;
+  // Without a crew there is only the festival to look back on, so the parts about you are left out.
+  const guest = !lobby || !mine;
+  const me = mine ?? { id: app.settings.memberId, name: 'You', colour: 0, picks: [], updatedAt: 0 };
+  const crew = guest ? { id: GUEST, name: 'Woodford 2026/27', members: [me] } : lobby;
+  const plans = guest ? [{ member: me, stops: [], legs: [], unknown: 0 }] : app.plans;
+  const tabs = TABS.filter(([id]) => !guest || (id !== 'lobby' && id !== 'pins'));
+  const at = tab === 'walk' ? 'map' : guest && tab === 'lobby' ? 'pick' : tab;
+  const invites = CLOSED ? 0 : waitingInvites(app.plans, me.id, app.settings.answered ?? [], app.now).length;
   return (
-    <AppContext value={{ ...app, live, lobby, me, day, setDay, say }}>
+    <AppContext value={{ ...app, plans, live, lobby: crew, me, day, setDay, say }}>
       <UpdateBar />
       <header className="border-b-2 border-line bg-band pt-[env(safe-area-inset-top)] text-on-band">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <div className="min-w-0 grow">
             <h1 className="text-[1.45rem] md:text-4xl">Feeling I might…</h1>
-            <p className="truncate font-medium">{lobby.name}, {lobby.members.length} {lobby.members.length === 1 ? 'person' : 'people'}</p>
+            <p className="truncate font-medium">{crew.name}{!guest && `, ${crew.members.length} ${crew.members.length === 1 ? 'person' : 'people'}`}</p>
           </div>
           <button className="grid size-12 shrink-0 place-items-center rounded-full border-2 border-current" aria-label="Walking and display settings" onClick={() => setOpen('settings')}><Icon name="settings" /></button>
         </div>
       </header>
       <div className="bg-panel px-4 text-center text-[15px]">
-        <button className="min-h-11 font-semibold underline underline-offset-4" onClick={() => setFarewell(true)}>The festival has finished. Read the closing message</button>
+        <button className="min-h-11 font-semibold underline underline-offset-4" onClick={() => (setClosing(true), scrollTo(0, 0))}>This is history now. Back to the first page</button>
         {!saved && <p className="pb-2">This browser won’t let the app save, so picks are lost when you close it.</p>}
       </div>
       <BookingReminder />
       <main className="mx-auto max-w-6xl px-4 pb-32 pt-4">
-        {tab === 'lobby' && <Lobby onScan={() => setOpen('scan')} onPaste={paste} onPick={() => setTab('pick')} />}
-        {tab === 'pick' && <PickVenues />}
+        {at === 'lobby' && <Lobby onScan={() => setOpen('scan')} onPaste={paste} onPick={() => setTab('pick')} />}
+        {at === 'pick' && <PickVenues />}
         {tab === 'map' && <Flow onWalk={() => (setTab('walk'), scrollTo(0, 0))} />}
-        {tab === 'walk' && <><button className="btn mb-4" onClick={() => (setTab('map'), scrollTo(0, 0))}>Back to the map</button><Walk spotted={app.settings.spotted ?? []} onChange={(spotted) => saveSettings({ spotted })} dragonflies={app.settings.dragonflies ?? {}} onCount={(dragonflies) => saveSettings({ dragonflies })} crew={lobby.id === SAMPLE ? undefined : { name: lobby.name, live: Boolean(live), me, others: lobby.members.filter((m) => m.id !== me.id) }} /></>}
+        {tab === 'walk' && <><button className="btn mb-4" onClick={() => (setTab('map'), scrollTo(0, 0))}>Back to the map</button><Walk spotted={app.settings.spotted ?? []} onChange={(spotted) => saveSettings({ spotted })} dragonflies={app.settings.dragonflies ?? {}} onCount={(dragonflies) => saveSettings({ dragonflies })} crew={guest || crew.id === SAMPLE ? undefined : { name: crew.name, live: Boolean(live), me, others: crew.members.filter((m) => m.id !== me.id) }} /></>}
         {tab === 'food' && <Food />}
         {tab === 'pins' && <Pins onScan={() => setOpen('scan')} />}
         {tab === 'quest' && <Quest />}
       </main>
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-bg pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto grid max-w-lg grid-cols-6">
-          {TABS.map(([id, label]) => (
-            <button key={id} aria-current={(tab === 'walk' ? 'map' : tab) === id ? 'page' : undefined} onClick={() => (setTab(id), scrollTo(0, 0))} className={`grid min-h-16 place-items-center content-center gap-0.5 font-semibold ${(tab === 'walk' ? 'map' : tab) === id ? 'text-brand' : 'text-soft'}`}>
-              <span className="relative"><Icon name={id} size={24} />{id === 'lobby' && invites > 0 && <span className="absolute -right-4 -top-1 grid size-5 place-items-center rounded-full bg-brand text-[13px] font-bold text-bg" aria-label={`${invites} ${invites === 1 ? 'invite' : 'invites'}`}>{invites}</span>}</span>{label}
+        <div className="mx-auto grid max-w-lg auto-cols-fr grid-flow-col">
+          {tabs.map(([id, label]) => (
+            <button key={id} aria-current={at === id ? 'page' : undefined} onClick={() => (setTab(id), scrollTo(0, 0))} className={`grid min-h-16 place-items-center content-center gap-0.5 font-semibold ${at === id ? 'text-brand' : 'text-soft'}`}>
+              <span className="relative"><Icon name={id} size={24} />{id === 'lobby' && invites > 0 && <span className="absolute -right-4 -top-1 grid size-5 place-items-center rounded-full bg-brand text-[13px] font-bold text-bg" aria-label={`${invites} ${invites === 1 ? 'invite' : 'invites'}`}>{invites}</span>}</span>{CLOSED && id === 'pick' ? 'Events' : CLOSED && id === 'lobby' ? 'Crew' : label}
             </button>
           ))}
         </div>

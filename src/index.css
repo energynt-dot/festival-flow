@@ -68,7 +68,7 @@
 @keyframes blink { 0%, 60%, 100% { opacity: .12; } 25%, 35% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .blink { animation: none; } }
 
-.closing { background: #000000; color: #fff3e0; &:focus { outline: none; } }
+.closing { background: #000000; color: #fff3e0; }
 .closing-note { color: #c9b8a3; }
 .closing-go { background: #ffb347; color: #1a0d00; }
 .closing :focus-visible { outline-color: #fff3e0; }
