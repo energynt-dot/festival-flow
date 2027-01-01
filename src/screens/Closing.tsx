@@ -17,7 +17,8 @@ export function Closing({ now, hasCrew, onClose }: { now: number; hasCrew: boole
   useEffect(() => {
     const d = ref.current!;
     if (!d.open) d.showModal();
-    d.focus(); // not the button, which would scroll the fire off a small screen
+    d.focus(); // opening it focuses the button, which scrolls the fire off a small screen
+    d.scrollTop = 0;
     return () => d.close();
   }, []);
   return (
