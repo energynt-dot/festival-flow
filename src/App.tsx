@@ -8,10 +8,12 @@ import { Icon } from './components/icons';
 import { Sheet } from './components/ui';
 import { db, notSaved } from './db';
 import { useBack } from './lib/back';
+import { CHECK_INS_END } from './lib/checkins';
 import { waitingInvites } from './lib/invites';
 import { type Profile, freshProfile, joinName, randomAvatar, splitName } from './lib/profile';
 import { type Shared, decodeShared, encodeBookings } from './lib/share';
 import { festivalDay, isDark } from './lib/time';
+import { Closing, FESTIVAL } from './screens/Closing';
 import { Flow } from './screens/Flow';
 import { Food } from './screens/Food';
 import { Lobby } from './screens/Lobby';
@@ -50,6 +52,8 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
   const [offered, setOffered] = useState<Pin | null>(null);
   const [booked, setBooked] = useState<Booking[] | null>(null);
   const [profile, setProfile] = useState<Profile>({ name: '', avatar: null });
+  // Null until you open or close the message here, so it closes even on a phone that won't save that you read it.
+  const [farewell, setFarewell] = useState<boolean | null>(null);
   const [message, setMessage] = useState('');
   const say = useCallback((m: string) => setMessage(m), []);
 
@@ -132,17 +136,24 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
 
   const sheets = (
     <>
+      {/* A link someone just opened comes first. The message waits until they are done with it. */}
+      {(farewell ?? app.settings.closed !== FESTIVAL) && !joining && !offered && !booked && (
+        <Closing now={app.now} hasCrew={Boolean(me)} onClose={() => {
+          setFarewell(false);
+          void saveSettings({ closed: FESTIVAL });
+        }} />
+      )}
       {open === 'scan' && <ReadCode onRead={receive} onClose={() => setOpen(null)} />}
       {joining && (
         <Sheet title={`Join ${joining.lobby.name}?`} onClose={() => setJoining(null)}>
           <p>{joining.lobby.members.map((m) => m.name).join(', ') || 'Nobody'} {joining.lobby.members.length === 1 ? 'is' : 'are'} in this crew.{lobby && ` You’ll leave ${lobby.name}.${lobby.id === SAMPLE ? '' : ' Your picks come with you.'}`}</p>
-          {LIVE_URL && joining.lobby.key && <p className="text-soft">This crew uses live updates. Your name, picks and check-ins go to everyone with the crew’s link when you have internet.</p>}
+          {LIVE_URL && joining.lobby.key && app.now < CHECK_INS_END && <p className="text-soft">This crew uses live updates. Your name, picks and check-ins go to everyone with the crew’s link when you have internet.</p>}
           <form className="space-y-4" onSubmit={async (e) => {
             e.preventDefault();
             await enterLobby(app.settings, joining.lobby, joinName(profile), lobby);
             await updateLobby({ lobby: joining.lobby, settings: app.settings }, joining);
             setJoining(null);
-            say(LIVE_URL && joining.lobby.key && app.settings.live !== false ? 'You’re in. They’ll see you once you have internet.' : 'You’re in. Show them your code so they see you too.');
+            say(LIVE_URL && joining.lobby.key && app.now < CHECK_INS_END && app.settings.live !== false ? 'You’re in. They’ll see you once you have internet.' : 'You’re in. Show them your code so they see you too.');
           }}>
             <ProfileFields id="join-name" value={profile} onChange={setProfile} />
             <button className="btn btn-main w-full" disabled={!profile.name.trim()}>Join crew</button>
@@ -206,10 +217,10 @@ export function App({ data, saved }: { data: FestivalData; saved: boolean }) {
           <button className="grid size-12 shrink-0 place-items-center rounded-full border-2 border-current" aria-label="Walking and display settings" onClick={() => setOpen('settings')}><Icon name="settings" /></button>
         </div>
       </header>
-      <p className="bg-panel px-4 py-2 text-center text-[15px]">
-          Official programme as printed. Walks are estimates.
-          {!saved && ' This browser won’t let the app save, so picks are lost when you close it.'}
-        </p>
+      <div className="bg-panel px-4 text-center text-[15px]">
+        <button className="min-h-11 font-semibold underline underline-offset-4" onClick={() => setFarewell(true)}>The festival has finished. Read the closing message</button>
+        {!saved && <p className="pb-2">This browser won’t let the app save, so picks are lost when you close it.</p>}
+      </div>
       <BookingReminder />
       <main className="mx-auto max-w-6xl px-4 pb-32 pt-4">
         {tab === 'lobby' && <Lobby onScan={() => setOpen('scan')} onPaste={paste} onPick={() => setTab('pick')} />}

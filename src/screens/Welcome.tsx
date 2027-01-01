@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BookingLine, OpenTickets } from '../components/Bookings';
 import { ProfileFields } from '../components/ProfileFields';
 import { db } from '../db';
+import { CHECK_INS_END } from '../lib/checkins';
 import { placeFor, upcoming } from '../lib/bookings';
 import { demoCrew } from '../lib/demo';
 import { newKey } from '../lib/live';
@@ -51,7 +52,7 @@ export function Welcome({ data, settings, bookings, events, venues, now, onScan 
               <input id="crew-name" className="field" value={crew} maxLength={24} onChange={(e) => setCrew(e.target.value)} autoComplete="off" /></label>
             <p className="text-[15px] text-soft">No account, email, phone number or photo needed.</p>
             <button className="btn btn-main w-full" disabled={!profile.name.trim() || !crew.trim()}>Start a crew</button>
-            {LIVE_URL && <p className="text-[15px] text-soft">With internet, your crew’s changes update live. They’re locked so only people with your crew’s link can read them. You can turn this off in settings.</p>}
+            {LIVE_URL && now < CHECK_INS_END && <p className="text-[15px] text-soft">With internet, your crew’s changes update live. They’re locked so only people with your crew’s link can read them. You can turn this off in settings.</p>}
           </form>
           <button className="btn w-full" onClick={onScan}>Join with a code</button>
           <button className="min-h-11 w-full font-semibold underline underline-offset-4" onClick={sample}>Look around with a sample crew</button>

@@ -180,6 +180,8 @@ export interface Settings {
   seal?: Seal;
   /** The first public key each crew member's phone sent. A later one is ignored, because it may not be theirs. */
   seals?: Record<string, string>;
+  /** The last festival whose closing message you read. */
+  closed?: string;
   /** Crews you left that haven't been told yet. */
   goodbyes?: { key: string; at: number }[];
 }

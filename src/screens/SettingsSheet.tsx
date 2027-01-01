@@ -1,6 +1,7 @@
 import { Choice, Sheet } from '../components/ui';
 import { db } from '../db';
 import { LIVE_URL, SAMPLE, leaveLobby, saveSettings, sendGoodbyes, useApp } from '../state';
+import { CHECK_INS_END } from '../lib/checkins';
 import { stepsAreMapped } from '../lib/graph';
 import { Version } from '../components/Version';
 import { useState } from 'react';
@@ -30,7 +31,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         Only step-free paths
       </label>
       <Choice label="Screen" value={s.theme} onChange={(theme) => saveSettings({ theme })} options={[['auto', 'Black after 7 pm'], ['day', 'Day'], ['night', 'Night']]} />
-      {LIVE_URL && app.lobby.key && (
+      {LIVE_URL && app.lobby.key && app.now < CHECK_INS_END && (
         <label className="flex min-h-11 items-center gap-3 font-semibold">
           <input id="live" type="checkbox" className="size-6 accent-brand" checked={s.live !== false} onChange={(e) => saveSettings({ live: e.target.checked })} />
           Live updates. If you turn this off, your crew keeps what they last got

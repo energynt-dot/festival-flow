@@ -67,3 +67,14 @@
 .blink { animation: blink 3.5s ease-in-out infinite; }
 @keyframes blink { 0%, 60%, 100% { opacity: .12; } 25%, 35% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .blink { animation: none; } }
+
+.closing { background: #000000; color: #fff3e0; &:focus { outline: none; } }
+.closing-note { color: #c9b8a3; }
+.closing-go { background: #ffb347; color: #1a0d00; }
+.closing :focus-visible { outline-color: #fff3e0; }
+.closing-fire { mask-image: linear-gradient(#000 80%, transparent); }
+@media (min-width: 36rem) { .closing-fire { mask-image: linear-gradient(#000 80%, transparent), linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-composite: intersect; } }
+/* Each photo fades in over the one before. The first stays put underneath, so the fire never goes dark. */
+.closing-fire img:not(:first-child) { animation: burn 8s ease-in-out infinite; }
+@keyframes burn { 0%, 50%, 100% { opacity: 0; } 25% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .closing-fire img:not(:first-child) { animation: none; opacity: 0; } }

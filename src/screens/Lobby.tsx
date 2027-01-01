@@ -138,7 +138,13 @@ function CheckIns() {
 function LiveUpdates({ onShare }: { onShare: () => void }) {
   const app = useApp();
   const { live, lobby, now } = app;
-  if (!LIVE_URL || lobby.id === SAMPLE || now >= CHECK_INS_END) return null;
+  if (!LIVE_URL || lobby.id === SAMPLE) return null;
+  if (now >= CHECK_INS_END) return lobby.key ? (
+    <section className="space-y-3">
+      <h2 className="text-2xl">Live updates</h2>
+      <p className="text-soft">These ended with the festival, after 2 January. Everything your phone already had is still here, and you can still swap plans with a code.</p>
+    </section>
+  ) : null;
   return (
     <section className="space-y-3">
       <h2 className="text-2xl">Live updates</h2>

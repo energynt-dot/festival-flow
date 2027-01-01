@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { db } from '../db';
 import { BOOKING_DAYS, asPick, bookingTime, calendarFile, dayUnchecked, dueSoon, googleCalendarLink, hasTickets, isEmail, past, placeFor, sessionFor, ticketLink, toShare, upcoming } from '../lib/bookings';
+import { CHECK_INS_END } from '../lib/checkins';
 import { pickKey } from '../lib/clash';
 import { face, splitName } from '../lib/profile';
 import { encodeBookings, fitsLive, newId } from '../lib/share';
@@ -234,7 +235,7 @@ const tick = 'flex min-h-11 items-center gap-3 border-t border-line pt-3';
 
 /** Sends chosen bookings to chosen crew members, or makes a link for someone else. */
 function ShareBookings({ list, onClose }: { list: Booking[]; onClose: () => void }) {
-  const { me, lobby, live, bookings, events, venues, say } = useApp();
+  const { me, lobby, live, bookings, events, venues, say, now } = useApp();
   const [chosen, setChosen] = useState<string[]>([]);
   const [people, setPeople] = useState<string[]>([]);
   const [withTickets, setWithTickets] = useState(false);
@@ -279,7 +280,7 @@ function ShareBookings({ list, onClose }: { list: Booking[]; onClose: () => void
               }}>{people.length > 1 ? `Send to ${people.length} people` : 'Send'}</button>
               <p className="text-[15px] text-soft">Only the people you tick can read it. They see who the tickets are for, and any changes you make.</p>
             </>
-          ) : <p>{others.length ? 'To send to crew members by name, turn on live updates in the Lobby.' : 'Nobody else is in your crew yet.'} You can still send a link.</p>}
+          ) : <p>{others.length ? now >= CHECK_INS_END ? 'Live updates ended with the festival.' : 'To send to crew members by name, turn on live updates in the Lobby.' : 'Nobody else is in your crew yet.'} You can still send a link.</p>}
           <details open={!live || !others.length} className="border-t border-line pt-3">
             <summary className="min-h-11 cursor-pointer font-semibold">Send a link instead</summary>
             <div className="space-y-3">
